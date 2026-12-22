@@ -1,0 +1,39 @@
+# BeamNG.Earth Russia
+
+An unofficial scenery add-on for **BeamNG.Earth 1.11.5 beta** on Windows. Use one checkout for playing, editing and updating. The original client stays installed.
+
+## Play
+
+1. Install BeamNG.Earth 1.11.5 beta and run it once with its unpacked client in the current BeamNG.drive user folder. Close the game and its server.
+2. Keep the original **BeamNG.Earth-1.11.5-beta.zip** in Downloads or beside **Start Russia.cmd**. The launcher checks the exact source archive before building the local runtime. An installer or a different release will not work.
+3. Install 64-bit Python 3.12 with the Windows Python launcher. Clone this repository with Git or extract a GitHub ZIP into a writable folder.
+4. Run **Start Russia.cmd**. The first launch prepares the Python environment and needs internet for packages. Wait for **earthd listening**, then launch BeamNG.drive through Steam. Enable detailed buildings, sidewalks, highway signs and direction signs.
+5. After driving, close the game and press **Ctrl+C** in the server console. Wait for the restoration message. If the console closed unexpectedly, run **Restore.cmd** with the game closed.
+
+The launcher backs up the installed building materials and temporarily adds 15 textures. It checks for conflicts before installing. Keep the trial-state folder until restoration is complete. To play standard BeamNG.Earth, stop the add-on and use the regular launcher.
+
+## Update or contribute
+
+With the game and server stopped, run **Update.cmd** in a Git clone. It uses a fast-forward pull from main. Commit or stash local changes first. ZIP users can instead extract a fresh download after restoring the old installation.
+
+Edit the files under **server/** and **textures/**. Start Russia copies the overlay into the ignored **.runtime** directory. Changes in .runtime are disposable. The original ZIP supplies the remaining server modules, native engine, client reference files and local models. Update the cache revision in blockworker.py when changing generated geometry.
+
+Run these from the checkout with the prepared Python environment.
+
+~~~powershell
+.env312\Scripts\python.exe check_scope.py
+.env312\Scripts\python.exe check_network.py
+.env312\Scripts\python.exe check_transit.py
+.env312\Scripts\python.exe check_detail.py
+.env312\Scripts\python.exe check_density.py
+~~~
+
+## Coverage
+
+Russian regions get apartment blocks, historic streets, village homes, yards, industrial and commercial buildings, churches, signs, address plates, shelters, trees, utility lines and courtyards. Some features depend on available map tags. Sign distances are estimates.
+
+The launcher enables Russia mode only. The country lookup samples the centre, corners and edge midpoints of scenery tiles. Unknown and mixed samples keep the original scenery. Building footprints and utility poles have additional location checks. Border checkpoints can appear on mixed tiles when their station area passes separate Russian-side checks. The boundary data is approximate, so some locations near shorelines or borders may keep the base appearance.
+
+## Credits
+
+Based on [BeamNG.Earth by TecnaGamer](https://github.com/TecnaGamer/BeamNG.Earth), with the upstream MIT notice in [LICENSE](LICENSE). Map data includes © OpenStreetMap contributors under [ODbL](https://www.openstreetmap.org/copyright), OSM US Layercake and Overture Maps Foundation. The regional lookup uses BeamNG.Earth country bands. Road signs reference [Road signs in Russia](https://en.wikipedia.org/wiki/Road_signs_in_Russia). Game assets remain with the game. Review the individual artwork and data licences before public distribution.

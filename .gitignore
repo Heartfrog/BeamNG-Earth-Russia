@@ -1,0 +1,10 @@
+.runtime/
+.env312/
+.venv
+.cache/
+trial-state/
+__pycache__/
+*.log
+*.zip
+*.pyc
+*.tmp

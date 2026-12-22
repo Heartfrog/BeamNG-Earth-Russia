@@ -1,0 +1,219 @@
+"""Russian direction and roadside service panels in the optional sign stream."""
+import logging, os, re
+from pathlib import Path
+from functools import lru_cache
+import numpy as np
+import dirsigns as ds, exitsigns as ex, roads, placenames, gasstations, busstationsign
+
+log=logging.getLogger('earthd.ruguides')
+WHITE=[255]*3
+BLUE=[0,78,164]
+GREEN=[0,108,64]
+STYLE=dict(ru=True,board={k:dict(bg=c,ink=ink,trim=ink) for k,c,ink in
+    [('urban',WHITE,[15]*3),('road',BLUE,WHITE),('freeway',GREEN,WHITE)]},
+    plates={'ru':[0,BLUE,WHITE,WHITE],'e':[0,GREEN,WHITE,WHITE]})
+
+def route(text):
+    s=re.sub(r'\s+','',str(text).upper()).replace('–','-').replace('Е','E')
+    if re.fullmatch(r'E-?\d{1,3}',s):return s.replace('-','')
+    s=s.translate(str.maketrans('MAPRKH','МАРРКН'))
+    m=re.fullmatch(r'(Р?\d{0,2}[МАРКН])-?(\d{1,5}(?:-\d{1,3})?)',s)
+    return '-'.join(m.groups()) if m else ''
+
+def plate(ref):
+    if ref:return (1,'e') if ref.startswith('E') else (0,'ru')
+
+@lru_cache(8)
+def reader(root,fetcher):
+    return placenames.PlaceNames(root,fetcher)
+
+def towns(md,lat,lon):
+    src=reader(md.cache_dir,md.fetcher)
+    found={}
+    nearby=set(placenames.cells_for(lat,lon,24000))
+    for key in placenames.cells_for(lat,lon,120000):
+        if not os.path.isfile(src.path(key)) and (key not in nearby or md.fetcher is None):continue
+        try:t=src.cell(key,'prefetch')[0]
+        except Exception:
+            log.debug('Locality cell unavailable %s',key,exc_info=True)
+            continue
+        for i in np.flatnonzero((t['country']=='RU') & (t['subtype']=='locality')):
+            name=str(t['name'][i]).strip()
+            pop=float(t['population'][i])
+            cls=str(t['class'][i])
+            if not re.search('[А-Яа-яЁё]',name):continue
+            if cls not in ('city','town','megacity') and not (cls=='village' and pop>=3000):continue
+            found[t['id'][i]]={'cc':'RU','name':name.upper(),'pop':int(pop) if np.isfinite(pop) else 0,
+                'class':'city' if cls=='megacity' else cls,'lon':t['lon'][i],'lat':t['lat'][i]}
+    return ds.Places(dict(places=list(found.values())))
+
+def posted(label):
+    names=[str(s).strip().upper() for s in label.get('names',()) if re.search('[А-Яа-яЁё]',str(s)) and '|' not in str(s)]
+    refs=list(dict.fromkeys(filter(None,map(route,label.get('routes',())))))
+    return names[:2],refs[:2]
+
+def exits(md,frame,box):
+    x,y,X,Y=box
+    la,lo,_=frame.enu_to_geodetic(np.array([x-600,X+600]),np.array([y-600,Y+600]),0.)
+    for obj in md.highway_signs.tags.query(lo.min(),la.min(),lo.max(),la.max(),{'exit','through'}):
+        a=obj.get('exit') or obj.get('through')
+        if not a or not a.get('approach'):continue
+        names,refs=posted(a['label'])
+        if not names and not refs:continue
+        path=ex._xy(frame,a['approach'])
+        end=ex._station(path,1e9)
+        if not end:continue
+        if 'through' in obj:
+            q=ex._xy(frame,[a['point']])[0]
+            yield q,ex._nearest(q,[('',None,path,0)])[7],0,names,refs,''
+        else:
+            for offset in (500,45):
+                if end[2]<offset+15:continue
+                q,d,_=ex._station(path,end[2]-offset)
+                yield q,d,int(a['side']),names,refs,'500 м' if offset==500 else ''
+
+CATEGORIES={'gas_station':'fuel','fueling_station':'fuel','restaurant':'food','cafe':'food',
+            'fast_food_restaurant':'food','motel':'bed','hotel':'bed','auto_repair':'repair',
+            'auto_repair_shop':'repair','car_wash':'wash'}
+
+def facilities(md,frame,tx,ty):
+    keys=roads.cells_of_tile(frame,tx,ty,margin=165)
+    seen=set()
+    if hasattr(md,'osm_fuel_cached'):
+        for row in gasstations._osm_points(frame,[md.osm_fuel_cached(k) for k in keys]):
+            yield np.array([row['x'],row['y']]),'fuel'
+    for key in keys:
+        f=md.cell(key,layers=('places',),kind='prefetch').layers.get('places')
+        if f is None or 'basic_category' not in f.attrs:continue
+        xy=None
+        for i in np.flatnonzero(np.isin(f.attrs['basic_category'],list(CATEGORIES))):
+            if f.ids[i] in seen:continue
+            seen.add(f.ids[i])
+            if 'operating_status' in f.attrs and 'closed' in str(f.attrs['operating_status'][i]).lower():continue
+            if 'confidence' in f.attrs and float(f.attrs['confidence'][i] or 1)<.65:continue
+            if xy is None:xy=f.xy_in(frame)
+            yield xy[f.coord_off[f.ring_off[f.part_off[i]]],:2],CATEGORIES[f.attrs['basic_category'][i]]
+
+def service(pin,main):
+    near=ex._nearest(pin,main)
+    if near is None or near[0]>65:return
+    dist,fid,sp,line,k,t,at,d=near
+    side=(pin-at)@np.array([d[1],-d[0]])
+    if abs(side)<sp.width/2+2 or (sp.oneway and side*(sp.dir or 1)<0):return
+    if side<0:
+        line=line[::-1];k=len(line)-2-k;t=1-t
+    lengths=np.linalg.norm(np.diff(line[:,:2],axis=0),axis=1)
+    along=lengths[:k].sum()+lengths[k]*t
+    if along<21 or abs(side)<dist*.88:return
+    step=100 if along>110 else 50 if along>60 else 15
+    q,v,_=ex._station(line,along-step)
+    return q[:2],v,sp,str(step)+' м' if step>=50 else ''
+
+def icon(kind,metres,out,vfs):
+    import imagery
+    from PIL import Image,ImageDraw,ImageFont
+    key='bne_dir_ru24_'+kind+metres.split(' ')[0]
+    file=Path(out)/(key+'.dds')
+    if not file.exists():
+        im=Image.new('RGB',(384,576),tuple(BLUE));g=ImageDraw.Draw(im)
+        g.rectangle((32,32,352,352),'white')
+        def line(*points,w=15):g.line(points,'black',w,joint='curve')
+        if kind=='fuel':
+            g.rounded_rectangle((100,88,230,282),12,'black');g.rectangle((115,108,215,170),'white')
+            g.rectangle((82,277,246,295),'black')
+            line((224,189),(247,189),(251,259),(286,259),(286,146),(249,106))
+            line((262,125),(262,160),(286,160))
+        elif kind=='food':
+            for x in (95,126,157):line((x,83),(x,158),(126,185))
+            line((126,156),(126,303),w=22)
+            g.polygon([(213,196),(222,132),(255,78),(255,302),(232,302),(232,200)],'black')
+        elif kind=='bed':
+            line((75,113),(75,273));line((306,168),(306,273));line((74,229),(304,229),w=23)
+            g.ellipse((96,150,146,200),'black');g.rounded_rectangle((154,160,300,201),9,'black')
+        elif kind=='repair':
+            line((122,263),(239,146),w=34);g.ellipse((86,233,149,296),'black')
+            g.ellipse((104,251,131,278),'white');g.ellipse((184,82,286,184),'black')
+            g.polygon([(215,137),(258,75),(302,114),(246,159)],'white')
+        else:
+            g.rounded_rectangle((75,201,309,260),12,'black')
+            line((94,210),(121,155),(266,155),(294,210))
+            for x in (105,277):
+                g.rectangle((x-12,250,x+12,278),'black');g.ellipse((x-9,212,x+9,230),'white')
+            for x in range(100,301,45):line((x,81),(x-20,125),w=9)
+        if metres:g.text((192,450),metres,'white',font=ImageFont.truetype(ds.FONTS[1],84),anchor='mm')
+        imagery.write_dds(str(file),np.asarray(im.resize((512,512),Image.Resampling.LANCZOS)))
+    return key,vfs+'/'+file.name,1.02,1.53
+
+def panel(turn,names,refs,metres,kind,out,vfs):
+    ds._set_fonts()
+    marks=[(plate(r)[1],r) for r in refs]
+    dests=[(n,'',metres if i==0 else '') for i,n in enumerate(names)]
+    if not dests: dests=[(refs[0],'',metres)];marks=marks[1:]
+    return ds._face(out,vfs,STYLE,sorted({k for k,_ in marks}),kind,
+                    [(turn,marks,dests)],dict(ds.styles()['face'],cap_m=.27))
+
+def build(md,frame,tx,ty,elev,ctx,decks,out,vfs,dirs,aid):
+    box=roads.tile_bbox(tx,ty)
+    x,y,X,Y=box
+    lat,lon,_=frame.enu_to_geodetic((x+X)/2,(y+Y)/2,0.)
+    la,lo,_=frame.enu_to_geodetic(np.array([x,X,x,X]),np.array([y,y,Y,Y]),0.)
+    pav=ctx.pavements(frame,np.c_[lo,la],margin=210)
+    idx=ex._near_rows(pav,[(x+X)/2,(y+Y)/2],max(X-x,Y-y)/2+220)
+    main=[r for r in (pav[i] for i in idx) if r[1].cls in ('motorway','trunk','primary') and not r[1].link]
+    from rugantry import Gantries
+    overhead=Gantries(frame,box,elev,pav,decks)
+    used=[];frames=[];pics={};mats=[ds.METAL]
+    def put(q,d,sp,face,desc):
+        name,path,w,h=face
+        p=q+np.array([d[1],-d[0]])*(sp.width/2+1.9+w/2)
+        if not roads.box_owns(box,*p) or any(np.linalg.norm(p-b)<70 for b in used):return
+        if isinstance(desc,tuple) and overhead.add(q,d,lambda room:[face]):
+            used.append(p);return
+        if ex._on_deck(p,decks,w/2+1) or not ex._clear(p,w/2+.35,ex._outlines(pav)):return
+        zg=ex._ground_z(frame,elev,p);zr=ex._ground_z(frame,elev,q)
+        if not np.isfinite([zg,zr]).all() or abs(zg-zr)>2.3:return
+        if name not in mats:mats.append(name)
+        frames.append([*p,zg,zr,*d,w,h,mats.index(name),2.15])
+        pics[name]=path;used.append(p)
+        log.info('RU guide %s near %.4f %.4f',desc,lat,lon)
+    if dirs and main:
+        try:
+            for q,d,turn,names,refs,metres in exits(md,frame,box):
+                if not (x-35<q[0]<X+35 and y-35<q[1]<Y+35):continue
+                near=ex._nearest(q,main)
+                if near[0]>10:continue
+                sp=near[2]
+                v=near[7]*(sp.dir or 1) if sp.oneway else ex._travel(near,d)
+                if v@d<.85:continue
+                kind='freeway' if sp.cls=='motorway' else 'road'
+                put(near[6],v,sp,panel(turn,names,refs,metres,kind,out,vfs),(names,refs,metres))
+        except Exception:log.warning('RU exit data unavailable',exc_info=True)
+    base=None;faces={}
+    if dirs:
+        try:
+            pl=towns(md,lat,lon)
+            if len(pl.names):
+                base,faces=ds.build_tile(md,frame,tx,ty,elev,ctx,decks,False,False,out,vfs,
+                                        show_en=False,aid=aid,russian=(pl,STYLE,used,overhead))
+        except Exception:log.warning('RU junction data unavailable',exc_info=True)
+    if main:
+        try:
+            for pin,kind in facilities(md,frame,tx,ty):
+                if not (x-150<pin[0]<X+150 and y-150<pin[1]<Y+150):continue
+                hit=service(pin,main)
+                if not hit:continue
+                q,d,sp,metres=hit
+                if sp.cls=='primary' and (sp.kmh or 0)<70 and kind!='fuel':continue
+                if kind!='fuel' and (sp.kmh or 0)<70 and sp.cls!='motorway':continue
+                # A separate parallel street beside the pin makes highway access ambiguous.
+                nearby=[pav[i] for i in ex._near_rows(pav,pin,65) if pav[i][1].cls in
+                        ('residential','secondary','tertiary') and not pav[i][1].link]
+                other=ex._nearest(pin,nearby)
+                if other and other[0]+8 < ex._nearest(pin,main)[0]:continue
+                if any(np.linalg.norm(q-b)<175 for b in used):continue
+                put(q,d,sp,icon(kind,metres,out,vfs),kind)
+        except Exception:log.warning('RU service data unavailable',exc_info=True)
+    if frames:
+        p,t,u,m=ds.fast._ef.dirsign_mesh(np.asarray(frames,float),[float(x),float(y),0.])
+        base=busstationsign.merge(base,(p,t,u,mats,m))
+    return busstationsign.merge(base,overhead.mesh),{**faces,**pics,**overhead.faces}

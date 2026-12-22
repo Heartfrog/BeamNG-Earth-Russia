@@ -1,0 +1,34 @@
+"""Build an isolated server from the user's matching BeamNG.Earth download."""
+import hashlib, os, shutil, zipfile
+from pathlib import Path
+
+ROOT=Path(__file__).resolve().parent
+RUN=ROOT/'.runtime'
+BASE='BeamNG.Earth-1.11.5-beta'
+SHA='a53f1684bae436d473dc218a38cf926d2fd031548525641bb7adf7ca30bf8f35'
+
+def build():
+    marker=RUN/'base-version'
+    if not marker.exists() or marker.read_text()!=SHA:
+        archive=next((d/(BASE+'.zip') for d in (ROOT,Path.home()/'Downloads') if (d/(BASE+'.zip')).is_file()),None)
+        if not archive:raise SystemExit('Place '+BASE+'.zip alongside Start Russia.cmd or in Downloads.')
+        with archive.open('rb') as f:
+            if hashlib.file_digest(f,'sha256').hexdigest()!=SHA:
+                raise SystemExit('The base ZIP does not match the supported 1.11.5 beta. No game files changed.')
+        with zipfile.ZipFile(archive) as z:
+            for info in z.infolist():
+                if info.is_dir() or not info.filename.startswith(BASE+'/'):continue
+                rel=info.filename[len(BASE)+1:]
+                if not rel.startswith(('server/','local_models/','mod/beamng_earth/lua/')) and rel not in ('VERSION','apppaths.py'):continue
+                target=RUN/rel
+                if not target.resolve().is_relative_to(RUN.resolve()):raise ValueError(rel)
+                target.parent.mkdir(parents=True,exist_ok=True)
+                with z.open(info) as data,target.open('wb') as out:shutil.copyfileobj(data,out)
+        marker.write_text(SHA)
+    for src in (ROOT/'server').rglob('*'):
+        if src.is_file() and src.suffix in ('.py','.bin','.json'):
+            dst=RUN/src.relative_to(ROOT)
+            dst.parent.mkdir(parents=True,exist_ok=True)
+            if not dst.exists() or src.read_bytes()!=dst.read_bytes():shutil.copyfile(src,dst)
+
+if __name__=='__main__':build()

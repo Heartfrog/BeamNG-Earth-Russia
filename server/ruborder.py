@@ -1,0 +1,215 @@
+"""Drive-through border facilities at mapped road checkpoints."""
+import json,logging
+from pathlib import Path
+import numpy as np
+import roads,signroads,exitsigns as ex,streetkit,works
+MAT='bne_border'
+LOG=logging.getLogger('earthd.border')
+LANG={
+ 'KZ':('КАЗАХСТАН','РЕСЕЙ   •   ҚАЗАҚСТАН','ШЕКАРАЛЫҚ БАҚЫЛАУ'),
+ 'FI':('ФИНЛЯНДИЯ','VENÄJÄ   •   SUOMI','RAJATARKASTUS'),
+ 'NO':('НОРВЕГИЯ','RUSSLAND   •   NORGE','GRENSEKONTROLL'),
+ 'EE':('ЭСТОНИЯ','VENEMAA   •   EESTI','PIIRIKONTROLL'),
+ 'LV':('ЛАТВИЯ','KRIEVIJA   •   LATVIJA','ROBEŽKONTROLE'),
+ 'LT':('ЛИТВА','RUSIJA   •   LIETUVA','PASIENIO KONTROLĖ'),
+ 'PL':('ПОЛЬША','ROSJA   •   POLSKA','KONTROLA GRANICZNA'),
+ 'UA':('УКРАИНА','РОСІЯ   •   УКРАЇНА','ПРИКОРДОННИЙ КОНТРОЛЬ'),
+ 'GE':('ГРУЗИЯ','რუსეთი   •   საქართველო','სასაზღვრო კონტროლი'),
+ 'AZ':('АЗЕРБАЙДЖАН','RUSİYA   •   AZƏRBAYCAN','SƏRHƏD NƏZARƏTİ'),
+ 'CN':('КИТАЙ','俄罗斯   •   中国','边防检查'),
+ 'MN':('МОНГОЛИЯ','ОРОС   •   МОНГОЛ','ХИЛИЙН ХЯНАЛТ')}
+SITES=json.loads((Path(__file__).parent/'data/ru_crossings.json').read_bytes())
+LL=np.array([r[:2] for r in SITES])
+COL=['ffffff','203348','e7e8e1','386487','142938','7095a3','e3ac30','b72329','244778','5ee999','566574','989f9d','f7faf8']
+class Kit(streetkit.Kit):
+    def q(self,pts,t,c=0):self.faces.append((pts,0 if t==51 else t,c))
+    def mesh(self,Mesh,mats,collision=False):
+        if not self.faces:return None
+        p,t,c=zip(*self.faces)
+        m=Mesh()
+        if collision:
+            m.quads(np.asarray(p,float),np.zeros((len(p),4,2)),np.zeros(len(p),np.int64),[(mats.index(works.MAT),(255,)*4)])
+        else:
+            mats=(MAT,)
+            uv=[]
+            for k in t:
+                x=(k%2)*1024;y=k//2*256
+                uv.append([((x+6+1012*u)/2048,1-(y+250-244*v)/4096) for u,v in ((0,0),(1,0),(1,1),(0,1))])
+            m.quads(np.asarray(p,float),np.asarray(uv,float),np.array(c,np.int64),[(0,tuple(bytes.fromhex(j))+(255,)) for j in COL])
+        P,U,T,M,C=m.arrays()
+        return P,U,T,M,mats,C
+
+def draw(m,code,w,base,roof,paired,collision=False,lite=False):
+    # Local x across the carriageway, y towards the arriving driver.
+    k=2+list(LANG).index(code)*2
+    half=w*.5;edge=half+1.75
+    def block(x,X,y,Y,z,Z,c):
+        m.solid(x,X,y,Y,z,Z,0,c)
+    left=-edge-1.24 if paired else -half-.14
+    right=edge+1.24
+    if not collision:
+        block(left,right,-4.3,4.3,roof+.18,roof+1.04,2)
+        block(left-.08,right+.08,-4.4,4.4,roof+1.04,roof+1.19,8)
+        block(left,right,-4.31,4.31,roof+.18,roof+.31,1)
+        for yy in (-3.05,3.05):
+            block(left+.1,right-.1,yy-.15,yy+.15,roof,roof+.18,10)
+        for side in (-1,1):
+            sw=min(6.8,w-.38)
+            block(-sw/2-.055,sw/2+.055,side*4.36-.07,side*4.36+.07,roof+.07,roof+1.48,1)
+            m.panel(-side*sw/2,side*sw/2,side*4.445,roof+.125,roof+1.425,k)
+            for post in ((edge,-edge) if paired else (edge,)):
+                m.panel(post-side*1.18,post+side*1.18,side*4.322,roof+.35,roof+.99,k+1)
+            if not lite:
+                for lane in ((.25*side,) if paired else (-.25,.25)):
+                    if not paired and side<0:continue
+                    xx=w*lane
+                    block(xx-.32,xx+.32,side*3.95-.1,side*3.95+.1,roof-.71,roof+.17,4)
+                    m.panel(xx-side*.29,xx+side*.29,side*4.07,roof-.67,roof-.09,26)
+                    block(xx-.65,xx+.65,side*1.75-.16,side*1.75+.16,roof+.11,roof+.18,12)
+    for side in ([1,-1] if paired else [1]):
+        x=side*edge
+        def b(a,A,y,Y,z,Z,c):block(x+a,x+A,y,Y,base+z,base+Z,c)
+        b(-1.15,1.15,-4.95,4.95,-1.25,.18,11)
+        b(-1.,1.,-1.94,1.94,.18,3.06,2)
+        for yy in (-3.05,3.05):
+            b(-.24,.24,yy-.24,yy+.24,.17,roof-base+.04,10)
+        if collision:continue
+        b(-1.09,1.09,-2.03,2.03,3.06,3.26,8)
+        b(-1.01,1.01,-1.95,1.95,.19,.49,1)
+        b(-1.012,1.012,-1.953,1.953,1.12,2.43,4)
+        for face in (-1,1):
+            for xx in (-.46,.46):
+                b(xx-.414,xx+.414,face*1.965-.009,face*1.965+.009,1.22,2.34,5)
+            for yy in (-1.35,-.45,.45,1.35):
+                b(face*1.025-.009,face*1.025+.009,yy-.408,yy+.408,1.22,2.34,5)
+        # Lane-side service window with a slim transaction ledge.
+        b(-side*1.1-.09,-side*1.1+.09,-.82,.82,1.08,1.14,10)
+        if lite:continue
+        for yy in (-3.05,3.05):
+            # Diagonal struts from the post to the transverse beams.
+            m.tube((x,yy,roof-1.55),(x-side*1.72,yy,roof+.06),.113,10)
+            for j,col in enumerate((7,8,0)):
+                b(-.255,.255,yy-.255,yy+.255,3.55+j*.26,3.808+j*.26,col)
+        # Raised boom, signal and striped protective bollards remain on the island.
+        xx=-side*.74
+        b(xx-.23,xx+.23,side*4-.24,side*4+.24,.18,1.25,6)
+        for j in range(9):
+            b(xx-.068,xx+.068,side*4-.068,side*4+.068,1.25+j*.39,1.64+j*.39,7 if j%2 else 0)
+        for yy in (-2.36,2.36):
+            for j,col in enumerate((6,1,6,1,6)):
+                b(xx-.09,xx+.09,yy-.09,yy+.09,.18+j*.2,.38+j*.2,col)
+        b(-.12,.12,side*4.47-.10,side*4.47+.10,.18,2.88,10)
+        b(-.24,.24,side*4.47-.15,side*4.47+.15,2.03,2.93,4)
+        for z,col in ((2.16,9),(2.57,1)):
+            b(-.145,.145,side*4.64-.017,side*4.64+.017,z,z+.265,col)
+
+def choose(pav,point,buildings):
+    """Best through road and, where divided, one adjacent opposing carriageway."""
+    ranks={'motorway':0,'trunk':0,'primary':1,'secondary':2,'tertiary':3,'unclassified':4}
+    candidates=[]
+    for i in ex._near_rows(pav,point,155):
+        fid,sp,line,w=pav[i]
+        if sp.link or sp.cls not in ranks or not 4.8<=w<=18:continue
+        hit=ex._nearest(point,[pav[i]])
+        if hit is None or hit[0]>145:continue
+        lengths=np.linalg.norm(np.diff(line[:,:2],axis=0),axis=1)
+        arc=lengths.sum()
+        if arc<15:continue
+        at=lengths[:hit[4]].sum()+lengths[hit[4]]*hit[5]
+        for shift in (0,12,-12,24,-24,40,-40,60,-60,82,-82,105,-105):
+            s=float(np.clip(at+shift,7.,arc-7))
+            c,v,_=ex._station(line,s)
+            c=c[:2];v=v*(sp.dir or 1)
+            dist=np.linalg.norm(c-point)
+            if dist>155 or v@v<.99:continue
+            ends=np.array([ex._station(line,s+d)[0][:2] for d in (-6.,6.)])
+            if np.linalg.norm(ends[1]-ends[0])<11.96:continue
+            score=dist+ranks[sp.cls]*15
+            candidates.append((score,str(fid),s,c,v,w,sp.oneway))
+    out=[]
+    asphalt=ex._outlines(pav)
+    for score,fid,s,c,v,w,oneway in sorted(candidates,key=lambda r:r[:3]):
+        u=np.array([v[1],-v[0]])
+        if out:
+            p,d,width,_,_=out[0]
+            if not oneway or v@d>-.84 or abs((p-c)@v)>90 or abs((p-c)@u)>95:continue
+            if abs((p-c)@u)<(w+width)*.5-.5:continue
+        # Sweep both islands and the full roof against existing footprints.
+        if any(not ex._clear(c+v*t,3.1,buildings) for t in (-2,2)):continue
+        def free(side):
+            q=c+side*u*(w/2+1.75)
+            return all(ex._clear(q+v*y,1.52,asphalt) and ex._clear(q+v*y,1.62,buildings)
+                       for y in (-4.4,-2.2,0.,2.2,4.4))
+        if not free(1):continue
+        paired=not oneway
+        if paired and not free(-1):continue
+        if any(not ex._clear(c+u*x+v*y,2.,buildings)
+               for x in np.linspace(-w/2,w/2,int(w/2)+2) for y in (-3.4,-1.1,1.1,3.4)):continue
+        out.append((c,v,w,paired,oneway))
+        if paired or len(out)==2:break
+    return out
+
+def plan(md,frame,box,ground,sign_inputs,scenery):
+    if not md or not sign_inputs:return []
+    x,y,X,Y=box
+    la,lo,_=frame.enu_to_geodetic((x+X)/2,(y+Y)/2,0.)
+    if not 39<la<72 or not 17<lo<136:return []
+    ids=np.flatnonzero((abs(LL[:,0]-la)<.009)&(abs(LL[:,1]-lo)<.025))
+    if not len(ids):return []
+    result=[]
+    for idx in ids:
+        lat,lon,code,name=SITES[idx]
+        point=np.array(frame.geodetic_to_enu(lat,lon,0.)[:2])
+        if np.any(point<np.array([x,y])-160) or np.any(point>np.array([X,Y])+160):continue
+        cells={}
+        def load(key):
+            if key not in cells:
+                cells[key]=md.cell(key,layers=('roads','buildings'),kind='prefetch').layers
+            return cells[key].get('roads')
+        pav=signroads.Context(load,*sign_inputs).pavements(frame,[(lon,lat)],margin=195)
+        polys=[]
+        for layer in cells.values():
+            f=layer.get('buildings')
+            if f is None:continue
+            xy=f.xy_in(frame)
+            for i in range(len(f)):
+                for part in f.parts(i,xy):
+                    if part and len(part[0])>=3:
+                        ring=part[0]
+                        polys.append(np.vstack([ring,ring[0]]))
+        for c,v,w,paired,_ in choose(pav,point,signroads.Outlines(polys)):
+            if not roads.box_owns(box,*c):continue
+            radius=w/2+6
+            if not streetkit.inside(frame,(*(c-radius),*(c+radius))):continue
+            u=np.array([v[1],-v[0]])
+            extent=w/2+3.1
+            if ex._on_deck(c,[dict(o,deck=True) for o in scenery[4]],extent+2):continue
+            sides=(1,-1) if paired else (1,)
+            feet=[c+side*u*(w/2+1.75) for side in sides]
+            if any(abs((np.asarray(p[1:3],float)-q)@u)<1.65 and abs((np.asarray(p[1:3],float)-q)@v)<5.4
+                   for p in scenery[3] if len(p)>=3 and isinstance(p[1],(int,float,np.number)) and isinstance(p[2],(int,float,np.number))
+                   for q in feet):continue
+            grid=np.array([c+u*a+v*b for a in np.linspace(-w/2,w/2,7) for b in (-4.,0.,4.)]+
+                          [q+v*b for q in feet for b in (-4.,0.,4.)])
+            lats,lons,_=frame.enu_to_geodetic(grid[:,0],grid[:,1],0.)
+            if not all(code=='RU' for code in streetkit.russian.borders().codes_at(np.column_stack((lats,lons)))):continue
+            z=np.asarray(frame.geodetic_to_enu(lats,lons,np.asarray(ground(lats,lons),float))[2])
+            if not np.isfinite(z).all() or np.ptp(z)>1.15:continue
+            base=float(z[21:].max());roof=max(base+6.65,float(z.max())+6.8)
+            result.append((c-np.array([x,y]),u,code,w,base,roof,paired))
+            LOG.info('RU crossing %s %s %.5f %.5f width %.1f',name,code,lat,lon,w)
+    return result
+
+def mesh(jobs,Mesh,mats,collision=False,lite=False):
+    kit=Kit(lite)
+    for c,u,*args in jobs:
+        kit.wall(c,u)
+        draw(kit,*args,collision=collision,lite=lite)
+    return kit.mesh(Mesh,mats,collision)
+
+def guards(jobs,origin):
+    for c,u,code,w,base,roof,paired in jobs:
+        for side in ((1,-1) if paired else (1,)):
+            middle=c+origin+u*side*(w/2+1.75)
+            half=abs(u)*1.15+abs(u[::-1])*4.95
+            yield [*(middle-half),base-1.25,*(middle+half),roof+.04]
