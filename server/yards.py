@@ -221,10 +221,11 @@ def elevations(items,frame,x0,y0,ground):
 
     gardens.fit(active,frame,x0,y0,ground)
 
-def border(run,g,lite=False,collision=False,masonry=False,infill="solid"):
+def border(run,g,lite=False,collision=False,masonry=False,infill="solid",wood=False):
     w,seed=run[2],run[5]
     rng,c,age,h=finish(seed)
     b=Builder()
+    if wood:h=1.27+.065*(seed%4)
     count=4 if collision else 4*max(1,round(w/10))
     cuts=np.linspace(-w/2,w/2,count+1)
     for l,r in zip(cuts,cuts[1:]):
@@ -247,9 +248,16 @@ def transform(p,yard,g):
     p[:,:,:2]=p[:,:,:2]@np.array([u,[-u[1],u[0]]])+c
     return p
 
+def wooden(s):
+    return isinstance(getattr(s,'rural',None),dict) and s.rural['wood']
+
 def draw_fence(m,s,g,lite,materials):
     c,u,w,offset,angle,seed,profile=s.ps_yard[:7]
     if len(s.ps_yard)>8:gardens.draw(m,s.ps_yard[8],lite,materials)
+    if isinstance(getattr(s,'rural',None),dict):
+        import rural
+        rural.draw(m,s,g,lite,materials)
+        if wooden(s):return
     import ps_flats,streetkit
     if ps_flats.MODE=='russia' and getattr(s,'street_ads',False):streetkit.ad_on_yard(m,s,g,materials)
     south=getattr(s,'ru_zone',None) in ('South','Coast')
@@ -263,10 +271,10 @@ def draw_fence(m,s,g,lite,materials):
     ids=np.array([int(finishes.tile(q[0],8)<56) for q in uv],np.int64)
     m.quads(p,np.asarray(uv,float),ids,[(materials.index(MAT),color) for color in ((255,255,255,255),finishes.colors(seed)[4])])
 
-def solids(yard,g):
+def solids(yard,g,wood=False):
     """Closed, outward-facing prisms. No single span across an open entrance."""
     c,u,w,offset,angle,seed,profile=yard[:7]
-    h=finish(seed)[3]
+    h=1.27+.065*(seed%4) if wood else finish(seed)[3]
     b=Builder()
     def prism(l,r,y0,y1,top,bottom=-.19):
         b.box(l,r,y0,y1,bottom,top,59,True,True)
@@ -290,7 +298,7 @@ def solids(yard,g):
         raise ValueError("Unsupported gate position")
     front=transform(np.array([q[0] for q in b.faces],float),yard,g)
     if len(yard)<8 or not yard[7]:return front
-    rows=[front]+[border(run,g,collision=True)[0] for run in yard[7]]
+    rows=[front]+[border(run,g,collision=True,wood=wood)[0] for run in yard[7]]
     for kind,pos,axis,width,depth,_,base in yard[8] if len(yard)>8 else ():
         if kind=='beds':continue
         block=Builder()
@@ -306,12 +314,12 @@ def solids(yard,g):
         rows.append(np.asarray([q[0] for q in block.faces],float))
     return np.concatenate(rows)
 
-def collide(m,yard,g,tok):
-    p=solids(yard,g)
+def collide(m,yard,g,tok,wood=False):
+    p=solids(yard,g,wood)
     m.quads(p,np.zeros((len(p),4,2),float),np.zeros(len(p),np.int64),[tok])
 
-def guard_boxes(yard,g,x0,y0):
+def guard_boxes(yard,g,x0,y0,wood=False):
     # Keep the spawn guard on individual solids instead of enclosing the driveway.
-    for part in solids(yard,g).reshape(-1,24,3):
+    for part in solids(yard,g,wood).reshape(-1,24,3):
         pts=part+(x0,y0,0)
         yield np.round(np.r_[pts.min(0),pts.max(0)],2).tolist()

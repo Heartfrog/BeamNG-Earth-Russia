@@ -160,7 +160,7 @@ MATERIALS = (FACADE, SHOP, OFFICE, ROOF_FLAT, ROOF_SLATE, ROOF_SHINGLE, SIDING, 
              STONE, MARBLE, BRICK_WALL, CONCRETE, SKY_WALL, LANDMARK_IRON, LANDMARK_STONE, LANDMARK_LAMP,
              LANDMARK_FLOODLIT, LANDMARK_DIAL) + francehouses.MATERIALS + (GLASSHOUSE, ROOF_TILES, LOBBY, ROOF_SLATE_ROUND,
                                                                   ROOF_SLATE_DARK, ROOF_WOOD, STONE_RUBBLE, CINDER,
-                                                                  SKY_WALL_DAY, ROOF_CORRUGATED) + ps5.MATS + (village.MAT,yards.MAT,metro.MAT,pale.MAT,business.MAT,arcade.MAT,works.MAT,heritage.MAT,russian.MAT,streetkit.MAT,ruhomes.MAT)
+                                                                  SKY_WALL_DAY, ROOF_CORRUGATED) + ps5.MATS + (village.MAT,yards.MAT,metro.MAT,pale.MAT,business.MAT,arcade.MAT,works.MAT,heritage.MAT,russian.MAT,streetkit.MAT,ruhomes.MAT,"bne_village_verge")
 LOOKS = {
     "bne_bridge_steel": (METALWALL, (0.50, 0.52, 0.54)),
     "bne_marble": (MARBLE, (1.0, 1.0, 1.0)),
@@ -887,7 +887,7 @@ class Spec:
     """What is built for one footprint (decided by plan())."""
     __slots__ = ("ring", "floors", "floor_h", "height", "roof", "roof_mat", "facade", "band", "shop", "plain", "min_h", "wall", "door", "windows", "front", "steeple", "stoop",
                  "sign", "porch", "cls", "seed", "deck", "pitch", "portal", "gring", "ship", "fr_house", "across", "hi",
-                 "roof_h", "hf", "holes", "skel", "skel_cap", "tank", "street", "slope_dir", "ml", "eave", "pp", "ps_yard", "historic", "ru_zone", "ru_site", "street_ads", "ru_older")
+                 "roof_h", "hf", "holes", "skel", "skel_cap", "tank", "street", "slope_dir", "ml", "eave", "pp", "ps_yard", "historic", "ru_zone", "ru_site", "street_ads", "ru_older", "rural")
 
     def __init__(self, **kw):
         for k in self.__slots__:
@@ -3594,7 +3594,7 @@ def collision_mesh(specs_and_ground,stepped=False):
     zero = (0.0, 0.0)
     for spec, gmin, gmax in specs_and_ground:
         if spec.ps_yard is not None:
-            yards.collide(m,spec.ps_yard,gmin,tok)
+            yards.collide(m,spec.ps_yard,gmin,tok,yards.wooden(spec))
         if spec.fr_house:
             import francehouse_mesh
             francehouse_mesh.draw(m, spec, gmin, gmax, _Looks(spec.seed), collision=True)
@@ -6203,7 +6203,7 @@ def collider_boxes(items, x0, y0):
     out = []
     for spec, gmin, gmax in items:
         if spec.ps_yard is not None:
-            out.extend(yards.guard_boxes(spec.ps_yard,gmin,x0,y0))
+            out.extend(yards.guard_boxes(spec.ps_yard,gmin,x0,y0,yards.wooden(spec)))
         if deck_plan(spec, gmin, gmax) is not None:     # an open parking deck: driven into on purpose
             continue
         if spec.ru_site and ps5.MODE=="russia" and spec.cls in ("crane","gantry_crane","port_crane") and russian.choose(spec,gmin,gmax)=="crane":continue
@@ -6350,6 +6350,7 @@ def doors(items, lines, x0, y0, drives=None, infer_fences=True, bands=None, ps_f
         return []
     segs, smain, shalf, sminor = [], [], [], []
     smajor = []
+    rural_segments = []
     for ln in lines:
         pts, half = ln[0], ln[1]
         main = len(ln) > 3 and ln[3] and ln[2] in MAIN_STREET_CLASSES     # an urban main street
@@ -6357,6 +6358,8 @@ def doors(items, lines, x0, y0, drives=None, infer_fences=True, bands=None, ps_f
         if len(p) >= 2:
             segs.append(np.concatenate([p[:-1], p[1:]], 1))
             smain.append(np.full(len(p) - 1, bool(main)))
+            rural_segments.extend([(bool(ln[3]) if len(ln)>3 else False)
+                                   if len(ln)>2 and ln[2] in ('residential','unclassified','living_street','minor') else None]*(len(p)-1))
             smajor.append(np.full(len(p) - 1, streetkit.major_road(ln)))
             shalf.append(np.full(len(p) - 1, float(half)))
             sminor.append(np.full(len(p) - 1, len(ln) > 2 and ln[2] in BACK_ROAD_CLASSES))
@@ -6445,6 +6448,8 @@ def doors(items, lines, x0, y0, drives=None, infer_fences=True, bands=None, ps_f
             driveway=small is None and drives is not None and spec.wall and Le>=9
             if not (small is None and spec.wall and drives is not None and Le<9):
                 yards.place(spec,a,d,Le,kseg,A,B,D,L2,SHALF,np.array([x0,y0]),others,used_yards,bands,fast._ef,driveway)
+                if spec.ps_yard and ps5.MODE=='russia' and rural_segments[kseg] is not None:
+                    spec.rural=(A[kseg],B[kseg],SHALF[kseg],rural_segments[kseg])
         if fitted:
             spec.front = edge
             if on_main and small is None: spec.shop = True
@@ -7606,7 +7611,7 @@ def road_tile(
             if ps5.MODE=='russia' and any(s.ps_yard for s,_,_ in items):
                 ads=streetkit.inside(frame,(x0,y0,x1,y1))
                 for s,_,_ in items:
-                    if s.ps_yard:s.street_ads=ads
+                    if s.ps_yard:s.street_ads=ads and not yards.wooden(s)
             nf=sum(s.ps_yard is not None for s,_,_ in items)
             ng=sum(bool(yards.is_garage(*item)) for item in items)
             enclosed=sum(bool(s.ps_yard and len(s.ps_yard)>7 and s.ps_yard[7]) for s,_,_ in items)

@@ -626,5 +626,48 @@
       }
     ],
     "class": "Material"
+  },
+  "bne_kilometres": {
+    "name": "bne_kilometres",
+    "mapTo": "bne_kilometres",
+    "version": 1.5,
+    "persistentId": "9883069e-ecd9-578d-95ce-edd347b15fec",
+    "Stages": [
+      {
+        "baseColorMap": "/levels/beamng_earth/art/shapes/beamngEarth/bne_kilometres.color.png",
+        "baseColorFactor": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "roughnessFactor": 0.56,
+        "metallicFactor": 0.08
+      }
+    ],
+    "class": "Material"
+  },
+  "bne_village_verge": {
+    "name": "bne_village_verge",
+    "mapTo": "bne_village_verge",
+    "version": 1.5,
+    "persistentId": "4ca64c02-1c49-5853-a691-6ec9ecb06f9c",
+    "Stages": [
+      {
+        "baseColorMap": "/levels/beamng_earth/art/shapes/beamngEarth/bne_village_verge.color.png",
+        "baseColorFactor": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "roughnessFactor": 0.56,
+        "metallicFactor": 0.08
+      }
+    ],
+    "class": "Material",
+    "doubleSided": true,
+    "alphaTest": true,
+    "alphaRef": 100
   }
 }

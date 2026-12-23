@@ -6,6 +6,18 @@ The goal is to bring local scenery to **every country in BeamNG.Earth**, one cou
 
 This unofficial add-on works with **BeamNG.Earth 1.11.5 beta** on Windows. Use **Start Russia.cmd** for both supported countries. The original client stays installed.
 
+## Village streets and kilometre plates
+
+With detailed buildings enabled, look for low wooden picket fences with matching gates, postboxes and occasional flower beds on local roads. Paint can vary by property or repeat along a short stretch, particularly in Belarus. Existing metal and masonry styles remain in the mix.
+
+Gravel approaches follow gate openings. Closed gates stay closed. Open gates keep roughly 3.75 m of clear width. The generator skips new approaches where it detects a conflicting path or sidewalk. On suitable shoulders it adds shallow drainage channels with concrete pipe ends beside the entrance. These are visual banks and channels on the terrain. They do not excavate the driving surface or add collision.
+
+![Village mesh previews and sample kilometre plates](docs/villages.png)
+
+Blue kilometre plates use mapped whole-kilometre distances. Try the [Russian M-3 at km 42](https://www.openstreetmap.org/node/3239770909) near **55.548062, 37.118822** or the [Belarusian M1 at km 319](https://www.openstreetmap.org/node/2342420373) near **53.660062, 27.131273**. The game checks nearby road geometry, traffic direction, obstacles and terrain before placing each plate. Coverage varies and missing numbers are never filled in by starting a count at the tile boundary.
+
+The offline milestone database in `server/data/ru_by_km.bin` contains modified data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), distributed under the [Open Database License 1.0](https://opendatacommons.org/licenses/odbl/1-0/). It is gzip-compressed JSON. Each record contains latitude, longitude, kilometres and the source node ID. The extract contains 16,507 Russian and 11,967 Belarusian records, including opposite carriageways. See `pack_milestones.py` for the Overpass query and conversion. No runtime requests are needed. Plate artwork takes cues from [Russian 6.13](https://commons.wikimedia.org/wiki/Category:6.13_(road_sign,_Russia)) and [Belarusian 5.28](https://commons.wikimedia.org/wiki/File:BY_road_sign_5.28_A.svg).
+
 ## City centres and apartment streets
 
 Enable **detailed buildings** and **sidewalks**. Try central Moscow (55.753, 37.621) or Minsk (53.904, 27.557), then drive towards blocks of flats. Exact placement depends on the map.
@@ -64,6 +76,7 @@ Run these from the checkout with the prepared Python environment.
 .env312\Scripts\python.exe check_density.py
 .env312\Scripts\python.exe check_verges.py
 .env312\Scripts\python.exe check_districts.py
+.env312\Scripts\python.exe check_villages.py
 .env312\Scripts\python.exe check_homes.py
 .env312\Scripts\python.exe check_belarus.py
 ~~~

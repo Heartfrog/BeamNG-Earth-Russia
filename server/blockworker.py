@@ -1728,7 +1728,7 @@ def _md_versions(buildings=False):
 def _plate_key(frame,box,cache_dir=None):
     if os.environ.get('BNE_PS_FLATS')!='russia':return None
     import ruaddressdata
-    return 'ru-by-districts-v9',ruaddressdata.stamp(cache_dir or getattr(getattr(_s,'md',None),'cache_dir',None),frame,box)
+    return 'ru-by-villages-v10',ruaddressdata.stamp(cache_dir or getattr(getattr(_s,'md',None),'cache_dir',None),frame,box)
 
 def _nyc_key(frame, box, cache_dir=None):
     """New York's shard datasets' identities (nycmassing's setbacks, nyctanks' tanks) for the key of a tile that draws
@@ -2283,6 +2283,13 @@ def _tile_parts(mark, frame, tile, zoom, g, buildings, left_hand, mph, gas_stati
         props.extend(buildingsmod.doors(items, lines, x0, y0, drives, ps_frame=frame, ps_box=box, infer_fences=frontage_country != "FR", bands=bands))
         props.extend(buildingsmod.toll_booth_rows(items, x0, y0))
         drives.extend(buildingsmod.garage_drives(items, lines, x0, y0))
+        if os.environ.get('BNE_PS_FLATS')=='russia':
+            try:
+                import rural
+                rural.prepare(items,frame,box,frontage_walks,drives,props,lines,
+                              lambda xy:roadmeshmod.drawn_ground(frame,drawn,xy,q),bands)
+            except Exception:
+                log.exception('Village approaches skipped')
         chunks += drives
         if drives and roadsmod._sw_v2():    # (sidewalks v2: a lowered kerb and apron where a house's drive crosses)
             roadsmod.walk_drive_ranges(walks, drives)

@@ -131,7 +131,7 @@ def frontage(s,ground,a,b):
     xs=np.linspace(x-width/2,x+width/2,5)
     bases=np.interp(xs,np.linspace(-w/2,w/2,5),profile) if profile is not None else np.full(5,ground)
     if np.ptp(bases)>.23:return
-    z=bases.min()+yards.finish(k)[3]-.46
+    z=bases.min()+(1.27+.065*(k%4) if yards.wooden(s) else yards.finish(k)[3])-.46
     return np.r_[c+u*x+n*(.066 if gate else .081),z],n,width/2.56,'gate' if gate else 'fence'
 
 class Batch:

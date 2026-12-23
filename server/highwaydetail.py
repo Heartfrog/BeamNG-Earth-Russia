@@ -1,6 +1,6 @@
 """Country-specific highway furniture on the existing render-only sign mesh."""
 from dataclasses import dataclass
-import math
+import math,kmplates,itertools
 import numpy as np
 import furniture,fast,signmesh,euguardrails,islands,russian
 
@@ -85,12 +85,14 @@ def plan(frame,box,roads,props,barriers,obstacles,rings,ground,bands=None):
     limits=np.array([22 if str(r[0]).startswith('eu_chevron') else
                      17 if str(r[0]).startswith('eu_marker') else 3 for r in existing])
     sites=[]
-    for kind,xy,travel,road,divided,fid in candidates(roads,box,style):
+    for kind,xy,travel,road,divided,fid in itertools.chain(
+            kmplates.candidates(frame,box,roads,cc), candidates(roads,box,style)):
         if not pavement.clear(xy,fid,5.):continue
         if not pavement.clear(xy,None,.85) or not blocked.clear(xy,None,3.):continue
-        if euguardrails._near_barrier(xy,rails,2.2):continue
+        if euguardrails._near_barrier(xy,rails,.88 if isinstance(kind,int) else 2.2):continue
         if np.any(((xy>walls[:,0]-1.4)&(xy<walls[:,1]+1.4)).all(1)):continue
-        if np.any(((pts-xy)**2).sum(1)<limits**2):continue
+        radius=np.minimum(limits,2.8) if isinstance(kind,int) else limits
+        if np.any(((pts-xy)**2).sum(1)<radius**2):continue
         if any(np.linalg.norm(xy-p[1])<9 for p in sites):continue
         sites.append((kind,xy,travel,road,divided))
         if len(sites)>=96:break
@@ -143,7 +145,11 @@ def append(signs,jobs,box):
     mesh=signmesh.Mesh(target.origin)
     base=len(target.p)
     for job in jobs:
-        if base+len(mesh.p)+40>60000:break
+        if base+len(mesh.p)+88>60000:break
+        if isinstance(job[0],int):
+            if kmplates.MAT not in names:names.append(kmplates.MAT)
+            kmplates.draw(mesh,names.index(kmplates.MAT),job)
+            continue
         draw(mesh,names.index(MATERIAL),job)
     if not mesh.p:return signs
     target.materials=names
