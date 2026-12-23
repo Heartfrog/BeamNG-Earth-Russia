@@ -35,6 +35,8 @@ On Russian streets with detailed scenery and sidewalks enabled, about 90% of eli
 
 Eligible streets mix two-bar, three-bar and cross-braced steel railings with maintained, patchy and sun-dried grass. Near major city centres, 1% of eligible street sides target gravel and 5% cracked concrete. Farther out those targets rise to 15% and 27%. These are visual finishes on the raised sidewalk with the same collision profile. City centres use approximate radii from the regional hub list. The textures are included. Developers can rebuild them with `make_street_textures.py` using NumPy and Pillow.
 
+On longer, nearly straight runs, 52% of eligible street sides are considered for wider planting strips. Where space and slope allow, the path shifts out by 1.6 or 2.8 metres, tapering back near crossings, accesses and ends. Regional trees may line the verge and occasionally the far side of the path. Clearance estimates use nearby road lines, building bounds, terrain samples and existing props.
+
 Narrow, detached, explicitly mapped and median paths keep their original layout. Crossings, detected driveways and bus stops have openings. Short sections or dense tiles may omit railings. The placement rules live in `server/ruverge.py`.
 
 ## Coverage

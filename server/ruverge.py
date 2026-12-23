@@ -60,13 +60,14 @@ def prepare(walks,drives,props,frame=None):
                     cuts.append((float(s)-4,float(s)+4))
         w["ru_cuts"]=cuts
 
-def split_access(piece,cuts):
+def split_access(piece,cuts,profile=None):
     """Add stations on long spans so one driveway does not pave the entire block."""
-    if not cuts:return piece
+    if not cuts and profile is None:return piece
     curb,out=piece[1:3]
     s=np.r_[0.,np.cumsum(np.linalg.norm(np.diff(curb[:,:2],axis=0),axis=1))]
     if np.min(np.diff(s))<1e-5:return piece
     add=[x for a,b in cuts for x in (a-1.,b+1.) if 0<x<s[-1] and np.min(abs(s-x))>.1]
+    if profile is not None:add.extend(x for x in profile[0] if np.min(abs(s-x))>.1)
     if not add:return piece
     stations=np.unique(np.r_[s,add])
     def sample(col):return np.interp(stations,s,col)
@@ -199,3 +200,92 @@ def rail_mesh(paths,material,limit):
         uv=(xyz-xyz[0])@np.array([[1.,.22],[-.32,1.],[.52,1.18]])
         return xyz,np.array(f,np.int64),uv,np.full(len(f),mat,np.int64)
     if sf:return mesh(vertices,faces,material),mesh(solid,sf,0)
+
+def boulevard(walks,props,frame,box,elev,rings,lines):
+    """Plan the same tapered offsets for the skin, collision and tree rows."""
+    import sidewalks,roads,furniture,russian,rudetail,fast
+    bounds=[(np.min(r,axis=0)[:2],np.max(r,axis=0)[:2]) for r in rings if len(r)]
+    walls=np.array(bounds).reshape(-1,2,2)
+    obstacles=[(np.asarray(q)[:,:2],float(r)) for q,r,*_ in lines if len(q)>1]
+    if obstacles:
+        starts=np.ascontiguousarray(np.vstack([q[:-1] for q,r in obstacles]),float)
+        ends=np.ascontiguousarray(np.vstack([q[1:] for q,r in obstacles]),float)
+        widths=np.concatenate([np.full(len(q)-1,r+1.25) for q,r in obstacles])
+    def clear(xy):
+        ok=np.ones(len(xy),bool)
+        if obstacles:
+            ok &= ~np.asarray(fast._ef.points_near_segments(np.ascontiguousarray(xy),starts,ends,widths),bool)
+        for lo,hi in walls[((walls[:,0]<xy.max(0)+1.6)&(walls[:,1]>xy.min(0)-1.6)).all(1)]:
+            ok &= ~((xy>lo-1.6)&(xy<hi+1.6)).all(1)
+        return ok
+    for w in walks or ():
+        if 'ru_style' not in w or w.get('marks'):continue
+        key=w['fid'],w['side']
+        if roll(key,'avenue')>=52:continue
+        width=w.get('w',roads.SIDEWALK['w'])
+        curb,n=sidewalks.run_geometry(w['pts'],w['side'],width,w.get('end_n'))
+        xy=curb[:,:2]
+        axis=xy[-1]-xy[0]
+        size=np.linalg.norm(axis)
+        if size<29:continue
+        axis/=size
+        normal=np.array([-axis[1],axis[0]])*w['side']
+        along=(xy-xy[0])@axis
+        lengths=np.linalg.norm(np.diff(xy,axis=0),axis=1)
+        if np.any(np.diff(along)<=.98*lengths) or np.min(lengths)<.01:continue
+        s=np.linspace(0,size,math.ceil(size/2)+1)
+        base=xy[0]+s[:,None]*axis+np.interp(s,along,(xy-xy[0])@normal)[:,None]*normal
+        arc=np.interp(s,along,np.r_[0.,lengths.cumsum()])
+        extra=1.6 if roll(key,'breadth')<55 else 2.8
+        free=np.minimum(s,size-s)-3
+        for a,b in [*w.get('ramps',()),*w.get('ru_cuts',())]:
+            free=np.minimum(free,np.maximum(a-arc,arc-b)-2)
+        back=base+(width+extra)*normal
+        rear=back+1.9*normal
+        ok=clear(back)&clear(back-extra*.5*normal)
+        def ground(points):
+            lat,lon,_=frame.enu_to_geodetic(*points.T,0.)
+            return np.asarray(frame.geodetic_to_enu(lat,lon,elev(lat,lon))[2])
+        if not ok.any():continue
+        z,zb,zr=np.split(ground(np.vstack([base,back,rear])),3)
+        ok &= abs(z-zb)<.24
+        for stop in s[~ok]:free=np.minimum(free,abs(s-stop)-2)
+        offset=extra*np.clip(free/6,0,1)
+        if not np.any(offset>=extra):continue
+        w['ru_extra']=(s,offset)
+        lat,lon,_=frame.enu_to_geodetic(*base[len(s)//2],0.)
+        zone=russian.zone(float(lat),float(lon))
+        for row in range(2):
+            if roll(key,'backline' if row else 'frontline')>=(30 if row else 82):continue
+            sites=rear if row else base+(extra*.5+.46)*normal
+            valid=clear(sites)&(offset>=extra)&np.isfinite(zr if row else z)
+            trees=np.array([p[1:3] for p in props if len(p)>=3 and isinstance(p[1],(int,float,np.number))],float).reshape(-1,2)
+            step=4+roll(key,('spacing',row))%3
+            for i in range(5+row*2,len(s)-4,step):
+                if not valid[i]:continue
+                x,y=sites[i]
+                if not furniture._owns(box,x,y) or np.any(((trees-sites[i])**2).sum(1)<6.25):continue
+                token=key,row,i
+                h=(zr[i] if row else z[i]+.10)-.06
+                props.append([rudetail.species(zone,(key,row)),float(x),float(y),float(h),
+                              roll(token,'turn')*3.6,1.,6.5+roll(token,'size')*.035,roll(token,'rank')*.01])
+
+def widen(mesh,piece,origin,profile,grass=None):
+    if mesh is None:return mesh
+    p,t,uv,m=mesh
+    if not len(p):return mesh
+    curb=piece[1][:,:2]-origin[:2]
+    axis=curb[-1]-curb[0]
+    axis/=np.linalg.norm(axis)
+    normal=np.array([-axis[1],axis[0]])
+    if normal@piece[2][0]<0:normal=-normal
+    dist=(p[:,:2]-curb[0])@axis
+    across=p[:,:2]@normal-np.interp(dist,(curb-curb[0])@axis,curb@normal)
+    shift=np.interp(dist,*profile)*np.clip((across-.15)/.60,0,1)
+    p=p.copy()
+    p[:,:2]+=shift[:,None]*normal
+    if grass is not None:
+        ids=np.unique(t[m==grass])
+        uv=uv.copy()
+        uv[ids]=(p[ids,:2]+origin[:2])/3
+    return p,t,uv,m

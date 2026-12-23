@@ -347,7 +347,7 @@ class Builder:
             import ruverge
             rail=ruverge.choice(walk,width)
             if rail is not None:
-                self.verges[id(self.pieces[-1])]=(rail,walk.get("ru_cuts",walk.get("drives",())),walk.get("ru_style",(0,0,0)))
+                self.verges[id(self.pieces[-1])]=(rail,walk.get("ru_cuts",walk.get("drives",())),walk.get("ru_style",(0,0,0)),walk.get("ru_extra"))
 
     def _v2_last(self, v2):
         """Attach sidewalks v2's per-vertex data to the piece just added (its 14th field)."""
@@ -519,7 +519,8 @@ class Builder:
                 pieces, tips = [], []
                 for p in ps:
                     if id(p) in self.verges:
-                        p=ruverge.split_access(p,self.verges[id(p)][1])
+                        cuts,_,profile=self.verges[id(p)][1:]
+                        p=ruverge.split_access(p,cuts,profile)
                     middle, ends = _soft_parts(p)
                     pieces.append(middle)
                     tips.extend(ends)
@@ -553,7 +554,14 @@ class Builder:
                     drawn = P, T, UV, np.where(M == BRICK, mat, M)
                 settings=self.verges.get(id(ps[0])) if ps else None
                 if settings is not None:
-                    drawn,path=ruverge.decorate(drawn,ps[0],self.origin,settings,base)
+                    drawn,path=ruverge.decorate(drawn,ps[0],self.origin,settings[:3],base)
+                    if settings[3] is not None:
+                        grass=settings[2][0]
+                        drawn=ruverge.widen(drawn,ps[0],self.origin,settings[3],base+grass-1 if grass else ruverge.LAWN)
+                        # Native collision drops intermediate stations on straight roads.
+                        if self.col is not None:
+                            points,faces,uv,indices=drawn
+                            collision=(points,faces,uv,np.zeros_like(indices))
                     if path is not None:paths.append(path)
                 full.append(drawn)
                 lean.append(collision)       # palette never changes collision geometry/materials

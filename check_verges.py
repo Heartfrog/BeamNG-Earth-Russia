@@ -96,3 +96,32 @@ for version in (False,True):
             b.write(out)
             assert used<={item['name'] for item in cdae.read(out)['materials']}
 print('Street material exports passed')
+
+def avenue(fid,side=1,rings=()):
+    w=street(fid,side)
+    w['pts']=w['pts'][[0,-1]]
+    props=[]
+    rv.prepare([w],[],props,frame)
+    road=(np.array([[0.,-5*side],[80.,-5*side]]),3.,'residential',True)
+    rv.boulevard([w],props,frame,(-100,-100,100,100),lambda a,b:a*0,rings,[road])
+    return w,props
+
+for side in (1,-1):
+    for i in range(200):
+        w,props=avenue(i,side)
+        if any(p[2]*side>4 for p in props) and any(p[2]*side<1 for p in props):break
+    else:raise AssertionError('Missing second tree line')
+    assert all(abs(p[1]-38)>6 for p in props)
+    wall=[np.array([[0,1],[80,1],[80,10],[0,10]])*[1,side]]
+    assert 'ru_extra' not in avenue(i,side,wall)[0]
+    for version in (True,False):
+        sw.V2=version
+        b=sw.Builder((0,0,0),collision=True)
+        b.add_walk(w,2.5)
+        p,t,u,m=b.arrays()
+        cp,ct,_,_=b.col.arrays()
+        assert np.isclose(max(cp[:,1]*side),max(p[:,1]*side))
+        assert max(cp[:,1]*side)>3.3
+        assert max(p[abs(p[:,0]-38)<2.1,1]*side)<2
+        assert np.isfinite(cp).all() and ct.max()<len(cp)
+print('Boulevard tests passed')
