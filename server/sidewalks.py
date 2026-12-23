@@ -288,6 +288,7 @@ class Builder:
         self.ground = ground
         self.pieces = []            # (kind 0 run / 1 corner, points (k, 3), dirs (k, 2), outer (m, 3), ramps, w, h, caps,
         self._built = None          # slab, europe, mat, surface, taper); the Rust meshes once built (full, lean)
+        self.verges = {}
         self.areas = []
         self.materials = TOWN_MATERIALS if V2 else MATERIALS
         self.discs = []             # island plantings (add_disc)
@@ -341,6 +342,12 @@ class Builder:
             self._v2_last({"hv": walk.get("hv"), "drop": walk.get("drop"),
                            "roll": np.broadcast_to(np.asarray(roll, np.float64), (k,)) if np.ndim(roll) == 0 else roll,
                            "drives": drives, "marks": walk.get("marks", ()), "front_widths": walk.get("front_widths", ())})
+
+        if walk.get("ru_kerb") and len(curb)>=2:
+            import ruverge
+            rail=ruverge.choice(walk,width)
+            if rail is not None:
+                self.verges[id(self.pieces[-1])]=(rail,walk.get("ru_cuts",walk.get("drives",())))
 
     def _v2_last(self, v2):
         """Attach sidewalks v2's per-vertex data to the piece just added (its 14th field)."""
@@ -497,13 +504,20 @@ class Builder:
         if self._built is None:
             # Keep contiguous batches to preserve the order of the mesh pieces.
             from itertools import groupby
-            batches = [(style, list(ps)) for style, ps in groupby(self.pieces, key=lambda p: p[9:12])]
+            import ruverge
+            paths=[]
+            # Keep each verge with its own station ranges.
+            def group(piece):
+                return piece[9:12],id(piece) if id(piece) in self.verges else None
+            batches = [(style, list(ps)) for (style,_), ps in groupby(self.pieces, key=group)]
             if not batches:
                 batches = [((False, 0, None), [])]
             full, lean = [], []
             for (european, mat, surface), ps in batches:
                 pieces, tips = [], []
                 for p in ps:
+                    if id(p) in self.verges:
+                        p=ruverge.split_access(p,self.verges[id(p)][1])
                     middle, ends = _soft_parts(p)
                     pieces.append(middle)
                     tips.extend(ends)
@@ -535,6 +549,10 @@ class Builder:
                         slab = np.setdiff1d(np.unique(T[M == BRICK]), np.unique(T[M != BRICK]))
                         UV[slab] = P[slab, :2] / PLANT_REPEAT_M[PLANTINGS.index(mat)]
                     drawn = P, T, UV, np.where(M == BRICK, mat, M)
+                settings=self.verges.get(id(ps[0])) if ps else None
+                if settings is not None:
+                    drawn,path=ruverge.decorate(drawn,ps[0],self.origin,settings)
+                    if path is not None:paths.append(path)
                 full.append(drawn)
                 lean.append(collision)       # palette never changes collision geometry/materials
             disc = self._disc_mesh()
@@ -549,6 +567,12 @@ class Builder:
             if V2:
                 fast.require(561, "weld district sidewalks")
                 self._built = tuple(_ef.town_weld(*mesh, collision, self.origin) for mesh, collision in zip(self._built, (False, True)))
+            if paths:
+                shown,physical=self._built
+                rails=ruverge.rail_mesh(paths,len(self.materials),56000-len(shown[0]))
+                if rails:
+                    self.materials=(*self.materials,ruverge.METAL)
+                    self._built=(self._join([shown,rails[0]]),self._join([physical,rails[1]]) if self.col else physical)
         return self._built
 
     def _with_tips(self, drawn, collision, tips):

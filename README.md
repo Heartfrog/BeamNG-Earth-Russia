@@ -26,7 +26,14 @@ Run these from the checkout with the prepared Python environment.
 .env312\Scripts\python.exe check_transit.py
 .env312\Scripts\python.exe check_detail.py
 .env312\Scripts\python.exe check_density.py
+.env312\Scripts\python.exe check_verges.py
 ~~~
+
+## Grass verges and pedestrian railings
+
+On Russian streets with detailed scenery and sidewalks enabled, about 90% of eligible sidewalk runs have a 60 cm grass strip level with the pavement. About half of those runs also have a low two-rail barrier with vehicle collision. The choice stays consistent by road ID and side. The grass uses the existing raised slab, leaving roughly 1.75 m of paving on a standard 2.5 m sidewalk.
+
+Narrow, detached, explicitly mapped and median paths keep their original layout. Crossings, detected driveways and bus stops have openings. Short sections or dense tiles may omit railings. The placement rules live in `server/ruverge.py`.
 
 ## Coverage
 

@@ -1728,7 +1728,7 @@ def _md_versions(buildings=False):
 def _plate_key(frame,box,cache_dir=None):
     if os.environ.get('BNE_PS_FLATS')!='russia':return None
     import ruaddressdata
-    return 'russia-v1',ruaddressdata.stamp(cache_dir or getattr(getattr(_s,'md',None),'cache_dir',None),frame,box)
+    return 'russia-verges-v2',ruaddressdata.stamp(cache_dir or getattr(getattr(_s,'md',None),'cache_dir',None),frame,box)
 
 def _nyc_key(frame, box, cache_dir=None):
     """New York's shard datasets' identities (nycmassing's setbacks, nyctanks' tanks) for the key of a tile that draws
@@ -2611,10 +2611,13 @@ def _tile_parts(mark, frame, tile, zoom, g, buildings, left_hand, mph, gas_stati
                 import rudetail
                 rudetail.plant(props,wires.street_trees,frame,box)
                 wires=list(wires)
-                bld=rutransit.apply(bld,props,lines,frame,box,elev,items,rings,drives+rail_decks+guardrail_decks)
+                import ruverge
+                # Service approaches also cover mapped accesses when European walks are off.
+                access=drives+[dict(n=line[0],w=2*line[1]) for line in lines
+                               if len(line)>2 and line[2] in ('service','track','driveway')]
                 for collection in (walks,walks_raw):
-                    for walk in collection or ():
-                        walk['ru_kerb']=True
+                    ruverge.prepare(collection,access,props)
+                bld=rutransit.apply(bld,props,lines,frame,box,elev,items,rings,drives+rail_decks+guardrail_decks)
             except Exception:
                 log.exception('Russian transit scenery skipped')
     P.bld, P.props, P.wires, P.park, P.fuel, P.fuel_pads = bld, props, wires, park, fuel, fuel_pads
