@@ -1,6 +1,10 @@
-# BeamNG.Earth Russia and Belarus
+# BeamNG.Earth Regional Scenery
 
-An unofficial scenery add-on for **BeamNG.Earth 1.11.5 beta** on Windows. Use one checkout for playing, editing and updating. The original client stays installed.
+**The add-on currently supports only Russia and Belarus.**
+
+The goal is to bring local scenery to **every country in BeamNG.Earth**, one country at a time. Each region gets buildings, road signs, street furniture and highway details that reflect its architecture, language and roads.
+
+This unofficial add-on works with **BeamNG.Earth 1.11.5 beta** on Windows. Use **Start Russia.cmd** for both supported countries. The original client stays installed.
 
 ## Highway details
 
