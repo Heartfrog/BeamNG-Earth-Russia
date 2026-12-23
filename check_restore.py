@@ -4,6 +4,8 @@ import tempfile,json
 import launcher as app
 
 with tempfile.TemporaryDirectory() as td:
+    banner=app.welcome_zip()
+    app.welcome_zip=lambda:banner
     app.ROOT=Path(td)
     app.SOURCE=app.ROOT/'empty'
     app.STATE=app.ROOT/'trial-state'
@@ -40,5 +42,20 @@ with tempfile.TemporaryDirectory() as td:
     app.restore()
     app.install(user)
     app.restore()
-    assert list(dest.iterdir())==[mat]
-print('Update, backup, edit preservation and retry passed')
+    assert list(dest.iterdir())==[mat] and not (user/'mods'/app.HUD).exists()
+    hud=user/'mods'/app.HUD
+    hud.write_bytes(b'pre-existing')
+    try:app.install(user)
+    except RuntimeError as err:assert str(hud) in str(err)
+    else:raise AssertionError
+    assert hud.read_bytes()==b'pre-existing' and not (app.STATE/'pending.json').exists()
+    hud.unlink()
+    app.install(user)
+    hud.write_bytes(b'changed')
+    try:app.restore()
+    except RuntimeError as err:assert str(hud) in str(err)
+    else:raise AssertionError
+    assert hud.read_bytes()==b'changed' and (app.STATE/'pending.json').exists()
+    hud.unlink()
+    app.restore()
+print('Update, backup, HUD conflict, edit preservation and retry passed')

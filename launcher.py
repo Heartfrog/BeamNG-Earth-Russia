@@ -1,5 +1,5 @@
 """Reversible Windows launcher for BeamNG.Earth Russia."""
-import os,sys,json,shutil,subprocess,socket,hashlib,tempfile
+import os,sys,json,shutil,subprocess,socket,hashlib,tempfile,zipfile,io
 from pathlib import Path
 ROOT=Path(__file__).resolve().parent
 REL=Path('levels/beamng_earth/art/shapes/beamngEarth')
@@ -40,6 +40,15 @@ def conflicts(dest,added,mats):
         raise RuntimeError(f'Conflicting files or materials in {dest}: '+', '.join(names+files)+
                            '. Kept these unchanged. Check for a pending restore in another add-on folder.')
 
+HUD='bne_region_welcome.zip'
+
+def welcome_zip():
+    data=io.BytesIO((ROOT/'welcome.dat').read_bytes())
+    with zipfile.ZipFile(data,'a',zipfile.ZIP_DEFLATED) as z:
+        z.write(ROOT/'bneWelcome.lua','lua/ge/extensions/bneWelcome.lua')
+        z.writestr('scripts/bneWelcome/modScript.lua',"setExtensionUnloadMode('bneWelcome', 'manual')\n")
+    return data.getvalue()
+
 def restore():
     record=STATE/'pending.json'
     if not record.exists():return
@@ -72,8 +81,13 @@ def restore():
             continue  # main backs up the unreferenced legacy file after restoration
         if not target.is_symlink() and expected and actual==expected:target.unlink()
         else:changed.append(file)
+    if state.get('hud'):
+        hud=dest.parents[len(REL.parts)+1]/HUD
+        if hud.exists():
+            if not hud.is_symlink() and digest(hud)==state['hud']:hud.unlink()
+            else:changed.append(str(hud))
     if changed:
-        raise RuntimeError('Kept modified textures and pending recovery record. Move these files to a backup folder before retrying Restore: '+', '.join(changed))
+        raise RuntimeError('Kept modified files and pending recovery record. Move these files to a backup folder before retrying Restore: '+', '.join(changed))
     record.unlink()
     print('Original material list restored.')
 def install(user):
@@ -88,12 +102,16 @@ def install(user):
     added=json.loads((ASSETS/'materials.json').read_bytes())
     files=[key+'.color.png' for key in added]
     conflicts(dest,added,mats)
+    hud=user/'mods'/HUD
+    if hud.exists():raise RuntimeError(f'Existing welcome mod kept at {hud}. Restore its original add-on first.')
+    banner=welcome_zip()
     hashes={name:digest(ROOT/'textures'/name) for name in files}
     raw=json.dumps(mats|added,indent=2,ensure_ascii=False).encode()
     STATE.mkdir(exist_ok=True)
     (STATE/'original.json').write_bytes(old)
     (STATE/'trial.json').write_bytes(raw)
-    with (STATE/'pending.json').open('x') as f:json.dump(dict(dest=str(dest),files=files,hashes=hashes,backup=hashlib.sha256(old).hexdigest()),f)
+    with (STATE/'pending.json').open('x') as f:json.dump(dict(dest=str(dest),files=files,hud=hashlib.sha256(banner).hexdigest(),hashes=hashes,backup=hashlib.sha256(old).hexdigest()),f)
+    with hud.open('xb') as f:f.write(banner)
     for name in files:
         with (dest/name).open('xb') as f:f.write((ROOT/'textures'/name).read_bytes())
     replace(mat,raw)

@@ -6,6 +6,14 @@ The goal is to bring local scenery to **every country in BeamNG.Earth**, one cou
 
 This unofficial add-on works with **BeamNG.Earth 1.11.5 beta** on Windows. Use **Start Russia.cmd** for both supported countries. The original client stays installed.
 
+## Industrial outskirts and welcome banner
+
+Look around mapped warehouses and factories in Russia and Belarus for stacked freight containers, pipe racks, storage tanks and small gatehouses. Precast diamond-pattern concrete walls and vented transformer cabins also appear around garage rows and workshops. The placement checks nearby roads, driveways, footways, buildings, parked cars and slopes. The objects have simpler distant models and collision meshes.
+
+The launcher includes a small **Welcome to** banner at the top of the screen. It appears for five seconds on arrival in a country or on crossing into another region of the same country. Country arrivals take priority. The banner uses the regional flag when available and falls back to the country's flag. You don't need to add an app to your UI layout.
+
+The banner works beyond the two scenery countries. [Offline boundaries and flags](docs/welcome.md) are approximate and coverage varies. Close the game and stop the server normally to remove the temporary welcome mod along with the scenery materials.
+
 ## Apartment courtyards and Belarusian borders
 
 With detailed buildings and sidewalks enabled, look around groups of flats of three or more storeys. Larger level spaces can fit a fenced basketball court with a two-metre entrance. Smaller spaces can get exercise bars, benches, open or covered communal bins, or a kiosk selling groceries, coffee, flowers or newspapers. Kiosk and bin signs change language by country.

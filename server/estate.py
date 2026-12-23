@@ -1,7 +1,7 @@
 """Shared low-poly courtyard furniture. Local positive Y faces the pedestrian approach."""
 import math
 import numpy as np
-import streetkit as st,works,russian
+import streetkit as st,works,russian,industrial
 from rudetail import roll
 
 MAT='bne_estate'
@@ -24,7 +24,9 @@ def draw(a,kind,g,k,col):
         a.panel(x,X,y,g+z,g+Z,100+t,0)
     def floor(x,y,t,z=.063):
         a.q([a.pt(-x,y,g+z),a.pt(x,y,g+z),a.pt(x,-y,g+z),a.pt(-x,-y,g+z)],100+t,0)
-    if kind=='pitch':
+    if kind in industrial.SIZES:
+        industrial.draw(a,kind,g,k,col,box)
+    elif kind=='pitch':
         # Continuous ball-stop fence except for a 2 m pedestrian entrance.
         if col:box(-9,9,-5.3,5.3,-.45,.063,11)
         else:
@@ -181,12 +183,13 @@ def plan(frame,box,items,lines,rings,drives,props,boxes,previous,context):
     origin=np.asarray(box[:2])
     apartments=[s for s,*_ in items or () if getattr(s,'ru_site',False) and
                 s.cls in ('residential','apartments','mixed_use') and (s.floors or 0)>=3]
-    if not apartments or not russian.interior(frame,box):return [],[],[]
+    sites=[s for s,*_ in items or () if getattr(s,'ru_site',False) and s.cls in industrial.CLASSES]
+    if not (apartments or sites) or not russian.interior(frame,box):return [],[],[]
     lat,lon,_=frame.enu_to_geodetic(*((origin+box[2:])/2),0.)
     cc=russian.country(float(lat),float(lon))
     if cc not in RATES:return [],[],[]
     walls=[(np.asarray(b[:2]),np.asarray(b[3:5])) for b in boxes]
-    for r in [*rings,*(s.ring+origin for s in apartments)]:
+    for r in [*rings,*(s.ring+origin for s in apartments+sites)]:
         if len(r):walls.append((np.min(r,axis=0)[:2],np.max(r,axis=0)[:2]))
     for what,c,u,w,g,k in previous:
         pad=abs(u)*w/2+abs(u[::-1])*(3 if what=='court' else 1)
@@ -208,16 +211,23 @@ def plan(frame,box,items,lines,rings,drives,props,boxes,previous,context):
     jobs=[];guards=[];paths=[];probes=[];anchors=[]
     for what,c,u,w,g,k in previous:
         if what=='court':anchors.append((c+origin,np.array([u[1],-u[0]]),3.))
-    for s in apartments:
+    sizes=SIZES|industrial.SIZES
+    for s in apartments+sites:
+        depot=s.cls in industrial.CLASSES
+        choices=industrial.SIZES if depot else SIZES
+        rates=industrial.RATES[cc] if depot else RATES[cc]
+        fringe=s.cls in industrial.OUTSKIRTS
         k=int(s.seed*1000000007)
         ring=s.ring+origin
-        for a,b in zip(ring,np.roll(ring,-1,axis=0)):
+        for wall,(a,b) in enumerate(zip(ring,np.roll(ring,-1,axis=0))):
             length=np.linalg.norm(b-a)
             if length<10:continue
             u=(b-a)/length
             if (ring.mean(0)-a)@np.array([u[1],-u[0]])>0:u=-u
             n=np.array([u[1],-u[0]])
-            for (kind,(w,h,height,cap,spacing)),rate in zip(SIZES.items(),RATES[cc]):
+            for (kind,(w,h,height,cap,spacing)),rate in zip(choices.items(),rates):
+                if fringe and kind not in ('panels','powerbox'):continue
+                if kind=='panels' and wall==getattr(s,'front',None):continue
                 if length<2*w or roll(k,kind)>=rate:continue
                 for offset in ((17,24) if kind=='pitch' else (8,13,19)):
                     p=(a+b)/2+offset*n
@@ -228,18 +238,18 @@ def plan(frame,box,items,lines,rings,drives,props,boxes,previous,context):
                     if blocked(p,pad):continue
                     radius=math.hypot(w,h)+.65
                     if not roads.clear(p,None,radius) or not walks_index.clear(p,None,radius):continue
-                    if kind in ('shoplet','refuse') and roads.clear(p,None,16 if kind=='shoplet' else 23):continue
+                    if kind in ('watch','shoplet','refuse') and roads.clear(p,None,16 if kind in ('shoplet','watch') else 23):continue
                     if kind=='shoplet' and (edges is None or np.linalg.norm(p-closest(p,edges))>13):continue
                     if bands and bands.points([p],radius)[0]:continue
                     probes.append((kind,p,u,k,pad,id(s)))
                     break
         if len(probes)>=72:break
-    grids=[np.array([p+x*SIZES[kind][0]*u+y*SIZES[kind][1]*np.array([u[1],-u[0]])
+    grids=[np.array([p+x*sizes[kind][0]*u+y*sizes[kind][1]*np.array([u[1],-u[0]])
            for x in (-1,-.5,0,.5,1) for y in (-1,0,1)]) for kind,p,u,*_ in probes]
     heights=np.asarray(ground(np.vstack(grids)),float).reshape(-1,15) if grids else []
     used=set()
     for (kind,p,u,k,pad,owner),z in zip(probes,heights):
-        w,h,height,cap,spacing=SIZES[kind]
+        w,h,height,cap,spacing=sizes[kind]
         if (owner,kind) in used or not np.isfinite(z).all() or np.ptp(z)>(.19 if kind=='pitch' else .28):continue
         same=[c for j,c,*_ in jobs if j==kind]
         if len(same)>=cap or any(np.linalg.norm(p-origin-c)<spacing for c in same):continue
@@ -250,7 +260,7 @@ def plan(frame,box,items,lines,rings,drives,props,boxes,previous,context):
         jobs.append((kind,p-origin,u,g,k))
         used.add((owner,kind))
         guards.append(np.r_[p-pad,g-.45,p+pad,g+height])
-        anchors.append((p,np.array([u[1],-u[0]]),h))
+        if kind not in industrial.SIZES:anchors.append((p,np.array([u[1],-u[0]]),h))
     for s in apartments:
         entry=getattr(s,'estate_entry',None)
         if entry is not None and roll(int(s.seed*1000000007),'shortcut')<57:
