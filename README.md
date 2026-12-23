@@ -6,6 +6,18 @@ The goal is to bring local scenery to **every country in BeamNG.Earth**, one cou
 
 This unofficial add-on works with **BeamNG.Earth 1.11.5 beta** on Windows. Use **Start Russia.cmd** for both supported countries. The original client stays installed.
 
+## City centres and apartment streets
+
+Enable **detailed buildings** and **sidewalks**. Try central Moscow (55.753, 37.621) or Minsk (53.904, 27.557), then drive towards blocks of flats. Exact placement depends on the map.
+
+Each side of the street is checked separately. Seven samples measure the gap between the kerb and nearby walls. A dense row of buildings favours continuous paving. Near a known centre, that can include stone or patterned pavers. On long, straight stretches with enough clearance, the pavement can widen by 1 to 1.6 metres. More open central avenues can still have grass.
+
+Set-back apartment blocks favour wider green verges, occasional trees and fewer railings. Paved gaps accommodate driveways, bus stops and intersecting paths where the road data provides them. Short runs and streets with insufficient building information retain the fallback rules below.
+
+![Regional street furniture mesh previews](docs/districts.png)
+
+The single and twin lanterns, benches and bins are decorative. They have no collision and the lamps do not cast light. The pavement and existing railings retain collision. Country palettes, planting probabilities, fixture spacing and lamp styles live in `server/districts.py`. Future countries need a supported boundary lookup and a profile. The shared geometry lives in `server/districtmesh.py`. Rebuild the texture with `make_district_texture.py`.
+
 ## Highway details
 
 With detailed buildings enabled, look along open stretches of paved motorways, trunk roads, primary roads and some secondary roads. Russian posts have a sloped crown and a diagonal band. Belarusian posts use paired discs. Northern Russia, Siberia and Sakhalin also get striped snow poles.
@@ -51,17 +63,18 @@ Run these from the checkout with the prepared Python environment.
 .env312\Scripts\python.exe check_detail.py
 .env312\Scripts\python.exe check_density.py
 .env312\Scripts\python.exe check_verges.py
+.env312\Scripts\python.exe check_districts.py
 .env312\Scripts\python.exe check_homes.py
 .env312\Scripts\python.exe check_belarus.py
 ~~~
 
 ## Grass verges and pedestrian railings
 
-On Russian and Belarusian streets with detailed scenery and sidewalks enabled, about 90% of eligible sidewalk runs have a 60 cm grass strip level with the pavement. About half of those runs also have a low two-rail barrier with vehicle collision. The choice stays consistent by road ID and side. The grass uses the existing raised slab, leaving roughly 1.75 m of paving on a standard 2.5 m sidewalk.
+Under the fallback rules, about 90% of eligible sidewalk runs have a 60 cm grass strip level with the pavement. About half of those runs also have a low barrier with vehicle collision. The choice stays consistent by road ID and side. The grass uses the existing raised slab, leaving roughly 1.75 m of paving on a standard 2.5 m sidewalk.
 
-Eligible streets mix two-bar, three-bar and cross-braced steel railings with maintained, patchy and sun-dried grass. Near major city centres, 1% of eligible street sides target gravel and 5% cracked concrete. Farther out those targets rise to 15% and 27%. These are visual finishes on the raised sidewalk with the same collision profile. City centres use approximate radii from the regional hub list. The textures are included. Developers can rebuild them with `make_street_textures.py` using NumPy and Pillow.
+Eligible streets mix two-bar, three-bar and cross-braced steel railings with maintained, patchy and sun-dried grass. For fallback paving near major city centres, 1% of eligible street sides target gravel and 5% cracked concrete. Farther out those targets rise to 15% and 27%. These are visual finishes on the raised sidewalk with the same collision profile. City centres use approximate radii from the regional hub list. The textures are included. Developers can rebuild them with `make_street_textures.py` using NumPy and Pillow.
 
-On longer, nearly straight runs, 52% of eligible street sides are considered for wider planting strips. Where space and slope allow, the path shifts out by 1.6 or 2.8 metres, tapering back near crossings, accesses and ends. Regional trees may line the verge and occasionally the far side of the path. Clearance estimates use nearby road lines, building bounds, terrain samples and existing props.
+On longer, nearly straight runs under the fallback rules, 52% of eligible street sides are considered for wider planting strips. Where space and slope allow, the path shifts out by 1.6 or 2.8 metres, tapering back near crossings, accesses and ends. Regional trees may line the verge and occasionally the far side of the path. Clearance estimates use nearby road lines, building bounds, terrain samples and existing props.
 
 Narrow, detached, explicitly mapped and median paths keep their original layout. Crossings, detected driveways and bus stops have openings. Short sections or dense tiles may omit railings. The placement rules live in `server/ruverge.py`.
 

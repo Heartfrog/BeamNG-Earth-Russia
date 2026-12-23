@@ -1728,7 +1728,7 @@ def _md_versions(buildings=False):
 def _plate_key(frame,box,cache_dir=None):
     if os.environ.get('BNE_PS_FLATS')!='russia':return None
     import ruaddressdata
-    return 'ru-by-highways-v8',ruaddressdata.stamp(cache_dir or getattr(getattr(_s,'md',None),'cache_dir',None),frame,box)
+    return 'ru-by-districts-v9',ruaddressdata.stamp(cache_dir or getattr(getattr(_s,'md',None),'cache_dir',None),frame,box)
 
 def _nyc_key(frame, box, cache_dir=None):
     """New York's shard datasets' identities (nycmassing's setbacks, nyctanks' tanks) for the key of a tile that draws
@@ -2623,8 +2623,17 @@ def _tile_parts(mark, frame, tile, zoom, g, buildings, left_hand, mph, gas_stati
                 # Service approaches also cover mapped accesses when European walks are off.
                 access=drives+[dict(n=line[0],w=2*line[1]) for line in lines
                                if len(line)>2 and line[2] in ('service','track','driveway')]
+                district=None
+                try:
+                    import districts
+                    config=districts.region(frame,box)
+                    if config:
+                        district=districts.District(frame,box,config,rings,items,props,lines)
+                except Exception:
+                    log.exception('District classification unavailable')
                 for collection in (walks,walks_raw):
-                    ruverge.prepare(collection,access,props,frame)
+                    if district:district.taken.clear()
+                    ruverge.prepare(collection,access,props,frame,district)
                 try:
                     ruverge.boulevard(walks if walks_raw is None else walks_raw,props,frame,box,elev,rings,lines)
                 except Exception:

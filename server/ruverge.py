@@ -23,15 +23,17 @@ def style(w,frame):
             0 if fence<44 else 1 if fence<72 else 2)
 
 def choice(walk,width):
-    if (not walk.get("ru_kerb") or walk.get("fid") is None or width<2.1
+    if (walk.get("district_keep") or not walk.get("ru_kerb") or walk.get("fid") is None or width<2.1
         or any(walk.get(k) for k in ("mapped","detached","median","mat","front_widths"))
         or walk.get("height",walk.get("h",.15))<.09):
         return None
     key=(walk["fid"],walk["side"])
-    if roll(key,"verge")>=90:return None
-    return roll(key,"rails")<50
+    lawn,rail,_=walk.get("district_rates",(90,50,52))
+    if not lawn:return False  # fully paved, still eligible for widening
+    if roll(key,"verge")>=lawn:return None
+    return roll(key,"rails")<rail
 
-def prepare(walks,drives,props,frame=None):
+def prepare(walks,drives,props,frame=None,district=None):
     import roads,sidewalks
     # Store distances along the kerb so geotile frame changes preserve openings.
     lines=[(np.asarray(d["n"])[:,:2],float(d["w"])/2) for d in drives
@@ -41,10 +43,24 @@ def prepare(walks,drives,props,frame=None):
         w["ru_kerb"]=True
         if "pts" not in w or "side" not in w or len(w["pts"])<2:continue
         width=w.get("w",roads.SIDEWALK["w"])
+        if district and (w.get('mapped') or w.get('surface') or w.get('detached')
+                         or w.get('median') or w.get('mat') or w.get('front_widths')
+                         or w.get('town_mat',1)!=1 or w.get('brick')):
+            w['district_keep']=True
+            continue
+        curb,n=sidewalks.run_geometry(w["pts"],w["side"],width,w.get("end_n"))
+        arc=None
+        if district and w.get('fid') is not None and width>=2.1:
+            try:
+                arc=district.classify(w,curb,n,width)
+            except Exception:
+                import logging
+                logging.getLogger(__name__).exception('Street context skipped')
         if choice(w,width) is None:continue
         w["ru_style"]=style(w,frame)
-        curb,n=sidewalks.run_geometry(w["pts"],w["side"],width,w.get("end_n"))
-        cuts=list(w.get("drives",()))
+        if w.get('district') in ('historic','frontage'):w['ru_style']=(-1,0,0)
+        elif w.get('district')=='avenue':w['ru_style']=(0,0,0)
+        cuts=[*w.get("drives",()),*w.get('path_cuts',())]
         if lines:cuts.extend(roads.walk_drives(w["pts"],lines,curb))
         if stops:
             a=curb[:-1,:2]
@@ -59,6 +75,7 @@ def prepare(walks,drives,props,frame=None):
                     s=starts[j]+t[j]*lengths[j]
                     cuts.append((float(s)-4,float(s)+4))
         w["ru_cuts"]=cuts
+        if arc is not None:district.furnish(w,curb,n,width,arc)
 
 def split_access(piece,cuts,profile=None):
     """Add stations on long spans so one driveway does not pave the entire block."""
@@ -86,6 +103,7 @@ def split_access(piece,cuts,profile=None):
 def decorate(mesh,piece,origin,settings,base):
     """Reassign the inner slab triangles, retaining the exact road grade and crossfall."""
     rail,cuts,(grass,paving,fence)=settings
+    if grass<0:return mesh,None
     p,t,uv,m=mesh
     curb=piece[1]-origin
     out=piece[2]
@@ -221,7 +239,7 @@ def boulevard(walks,props,frame,box,elev,rings,lines):
     for w in walks or ():
         if 'ru_style' not in w or w.get('marks'):continue
         key=w['fid'],w['side']
-        if roll(key,'avenue')>=52:continue
+        if roll(key,'avenue')>=w.get('district_rates',(90,50,52))[2]:continue
         width=w.get('w',roads.SIDEWALK['w'])
         curb,n=sidewalks.run_geometry(w['pts'],w['side'],width,w.get('end_n'))
         xy=curb[:,:2]
@@ -237,6 +255,8 @@ def boulevard(walks,props,frame,box,elev,rings,lines):
         base=xy[0]+s[:,None]*axis+np.interp(s,along,(xy-xy[0])@normal)[:,None]*normal
         arc=np.interp(s,along,np.r_[0.,lengths.cumsum()])
         extra=1.6 if roll(key,'breadth')<55 else 2.8
+        paved=w['ru_style'][0]<0
+        if paved:extra=1.0 if width>=3 else 1.6
         free=np.minimum(s,size-s)-3
         for a,b in [*w.get('ramps',()),*w.get('ru_cuts',())]:
             free=np.minimum(free,np.maximum(a-arc,arc-b)-2)
@@ -253,6 +273,7 @@ def boulevard(walks,props,frame,box,elev,rings,lines):
         offset=extra*np.clip(free/6,0,1)
         if not np.any(offset>=extra):continue
         w['ru_extra']=(s,offset)
+        if paved:continue
         lat,lon,_=frame.enu_to_geodetic(*base[len(s)//2],0.)
         zone=russian.zone(float(lat),float(lon))
         for row in range(2):
@@ -285,7 +306,11 @@ def widen(mesh,piece,origin,profile,grass=None):
     p=p.copy()
     p[:,:2]+=shift[:,None]*normal
     if grass is not None:
-        ids=np.unique(t[m==grass])
+        if grass<0:
+            # Keep stone courses at their original scale through a taper.
+            top=(m==1)|(m==3)|(m==5)|(m>=12)
+            ids=np.setdiff1d(np.unique(t[top]),np.unique(t[~top]))
+        else:ids=np.unique(t[m==grass])
         uv=uv.copy()
-        uv[ids]=(p[ids,:2]+origin[:2])/3
+        uv[ids]=(p[ids,:2]+origin[:2])/(2 if grass<0 else 3)
     return p,t,uv,m

@@ -289,6 +289,7 @@ class Builder:
         self.pieces = []            # (kind 0 run / 1 corner, points (k, 3), dirs (k, 2), outer (m, 3), ramps, w, h, caps,
         self._built = None          # slab, europe, mat, surface, taper); the Rust meshes once built (full, lean)
         self.verges = {}
+        self.seats = {}
         self.areas = []
         self.materials = TOWN_MATERIALS if V2 else MATERIALS
         self.discs = []             # island plantings (add_disc)
@@ -313,7 +314,7 @@ class Builder:
         town_mat = walk.get("town_mat", 1) if V2 else 1
         if walk.get("ru_kerb"):
             import rudetail
-            surface=rudetail.paving(walk)
+            surface=walk.get("district_paving") or (None if walk.get("district_keep") else rudetail.paving(walk))
             if surface:town_mat=EU_SLAB[surface]
         if V2 and style["surface"]:
             town_mat = TOWN_FOOTWAY.get(style["surface"]) or _ef.town_slab(style["surface"], "", False)
@@ -345,6 +346,7 @@ class Builder:
 
         if walk.get("ru_kerb") and len(curb)>=2:
             import ruverge
+            if walk.get("district_seats"):self.seats[id(self.pieces[-1])]=walk["district_seats"]
             rail=ruverge.choice(walk,width)
             if rail is not None:
                 self.verges[id(self.pieces[-1])]=(rail,walk.get("ru_cuts",walk.get("drives",())),walk.get("ru_style",(0,0,0)),walk.get("ru_extra"))
@@ -506,6 +508,7 @@ class Builder:
             from itertools import groupby
             import ruverge
             paths=[]
+            furniture=[]
             base=len(self.materials)
             if self.verges:self.materials=(*self.materials,*ruverge.SURFACES)
             # Keep each verge with its own station ranges.
@@ -563,6 +566,9 @@ class Builder:
                             points,faces,uv,indices=drawn
                             collision=(points,faces,uv,np.zeros_like(indices))
                     if path is not None:paths.append(path)
+                    if id(ps[0]) in self.seats:
+                        import districtmesh
+                        districtmesh.place(furniture,drawn,ps[0],self.origin,self.seats[id(ps[0])])
                 full.append(drawn)
                 lean.append(collision)       # palette never changes collision geometry/materials
             disc = self._disc_mesh()
@@ -583,6 +589,12 @@ class Builder:
                 if rails:
                     self.materials=(*self.materials,ruverge.METAL)
                     self._built=(self._join([shown,rails[0]]),self._join([physical,rails[1]]) if self.col else physical)
+            if furniture:
+                shown,physical=self._built
+                extra=districtmesh.build(furniture,len(self.materials),59000-len(shown[0]))
+                if extra is not None:
+                    self.materials=(*self.materials,districtmesh.MATERIAL)
+                    self._built=self._join([shown,extra]),physical
         return self._built
 
     def _with_tips(self, drawn, collision, tips):

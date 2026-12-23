@@ -606,5 +606,25 @@
       }
     ],
     "class": "Material"
+  },
+  "bne_district_furniture": {
+    "name": "bne_district_furniture",
+    "mapTo": "bne_district_furniture",
+    "version": 1.5,
+    "persistentId": "e0560dae-ca61-545c-abaf-056d22e23de6",
+    "Stages": [
+      {
+        "baseColorMap": "/levels/beamng_earth/art/shapes/beamngEarth/bne_district_furniture.color.png",
+        "baseColorFactor": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "roughnessFactor": 0.56,
+        "metallicFactor": 0.08
+      }
+    ],
+    "class": "Material"
   }
 }
