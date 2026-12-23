@@ -42,7 +42,7 @@ def draw(a,kind,w,g,k,collision):
             for z in np.arange(.35,2,.3):block(-3,-2.91,.19,1.3,z,z+.05,5)
         return
     h=w/2
-    village=kind=='rural'
+    village=kind in ('rural','mosaic')
     block(-h,h,-.69,.69,-.39,.08,2,11)
     block(-h,h,-.68,-.55,.08,2.38,2 if village else 0,11)
     block(-h,h,-.7,.71,2.38,2.56,accent)
@@ -55,8 +55,12 @@ def draw(a,kind,w,g,k,collision):
     block(-h+.23,h-.23,-.48,-.06,.47,.56,3)
     for x in (-h+.32,h-.43):block(x,x+.11,-.46,-.09,.08,.47)
     if not collision:
-        a.panel(-h+.19,h-.19,-.535,g+.86,g+2.22,16+k%128)
-        a.panel(h-.12,-h+.12,-.696,g+.59,g+2.25,16+(k+31)%128)
+        if kind=='mosaic':
+            a.panel(-h+.16,h-.16,-.53,g+.95,g+2.31,144+k%4)
+            a.panel(h-.09,-h+.09,-.70,g+.46,g+2.29,144+(k+1)%4)
+        else:
+            a.panel(-h+.19,h-.19,-.535,g+.86,g+2.22,16+k%128)
+            a.panel(h-.12,-h+.12,-.696,g+.59,g+2.25,16+(k+31)%128)
     if detail:
         for z in (.66,.81):block(-h+.23,h-.23,-.54,-.49,z,z+.11,3)
         if village:
@@ -87,7 +91,10 @@ def stops(props,lines,frame,origin):
         k=zlib.crc32(f'{lat:.5f}/{lon:.5f}'.encode())
         rad=math.radians(yaw)
         u=np.array([math.sin(rad),-math.cos(rad)])
-        jobs.append(('urban' if town else 'rural',p-origin,u,min(4.3 if town else 2.88,2*d.half),z-d.lift,k))
+        kind='urban' if town else 'rural'
+        if not town and st.russian.country(float(lat),float(lon))=='UA':
+            if k//4%100 < (65 if lon<27 else 30):kind='mosaic'
+        jobs.append((kind,p-origin,u,min(4.3 if town else 2.88,2*d.half),z-d.lift,k))
         taken.add(i)
     return jobs,taken
 

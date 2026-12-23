@@ -8,7 +8,13 @@ This unofficial add-on works with **BeamNG.Earth 1.11.5 beta** on Windows. Use *
 
 ## Roundabout and airport signs
 
-Enable **direction signs** to see approach diagrams at major roundabouts in Russia, Belarus and Ukraine. Each diagram shows the mapped exits and their route shields. The generator skips ambiguous layouts, approaches without enough room and junctions with no usable route numbers.
+Enable **direction signs** for major roundabouts in Russia, Belarus and Ukraine. Signs can show towns, landmarks, route shields or a combination. Three-arm circles with two onward choices and circles with three onward choices are supported. A single named exit can qualify the junction. The remaining arrows still show the road layout.
+
+The generator prefers a posted destination matched to the exit. It can also label an airport, station, hospital, stadium or ferry terminal close to the outgoing road. As a fallback it looks for a town or city in the same country aligned with a long, straight departure. These bearings are approximate and do not guarantee a road connection. Ambiguous layouts and approaches without enough space are skipped.
+
+![Generated Ukrainian models and sample Russian, Belarusian and Ukrainian direction boards](docs/destinations.png)
+
+These are offline model previews with illustrative destinations. [Project notes](PROJECT_NOTES.md) cover country profiles, tests and the upgrade workflow.
 
 Airport directions use posted destinations. A nearby mapped airport or terminal can also trigger a simple plane pictogram on a suitable major road. Proximity alone never determines a turn.
 
@@ -17,6 +23,8 @@ Airport directions use posted destinations. A nearby mapped airport or terminal 
 The preview uses sample routes. For another supported country, register a profile in `server/ruguides.py` with its airport label, local destination and route rules, and shield palette. The shared renderer in `server/uajunction.py` handles the geometry. Run `check_guides.py` to test placement and texture selection.
 
 ## Ukraine
+
+Some rural stops get one of four original geometric mosaics inspired by [a Ternopil-region shelter](https://sovietmosaicsinukraine.org/en/mosaic/623). Look for floral bands on selected houses around Petrykivka, inspired by [the local painting tradition](https://ich.unesco.org/en/RL/petrykivka-decorative-painting-as-a-phenomenon-of-the-ukrainian-ornamental-folk-art-00893). In Podillia, [painted homes and stone fences](https://www.pyrohiv.com/exposition/podillya) and [a house from Yaryshiv](https://www.pyrohiv.com/exponat/khata-iz-sela-yarishiv) informed the masonry and stone bases. Tree mixes vary by region, with more pines in Polissia and firs in the Carpathians. The [Ukrainian forestry overview](https://forest.gov.ua/en/areas-activity/forests-ukraine/general-characteristic-ukrainian-forests) informed the species selection. The regional boundaries and frequencies are artistic approximations.
 
 Start the same launcher and travel to Ukraine. Try **49.842, 24.031** in Lviv for narrow pastel façades, **46.485, 30.738** in Odesa for light masonry and cornices, or **50.451, 30.522** in Kyiv for brick detailing. The generator uses footprint, age when available, floor count and broad regional presets. Individual buildings are procedural interpretations.
 

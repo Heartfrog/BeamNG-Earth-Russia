@@ -255,10 +255,14 @@ def build(md,frame,tx,ty,elev,ctx,decks,out,vfs,dirs,aid):
         frames.append([*p,zg,zr,*d,w,h,mats.index(name),2.15])
         pics[name]=path;used.append(p)
         log.info('%s guide %s near %.4f %.4f',profile.code,desc,lat,lon)
+    pl=None
+    if dirs:
+        try:pl=towns(md,lat,lon)
+        except Exception:log.warning('Regional locality data unavailable',exc_info=True)
     if dirs and main:
         try:
             import uajunction
-            for q,d,sp,arms in uajunction.boards(md,frame,tx,ty,[pav[i] for i in idx],profile):
+            for q,d,sp,arms in uajunction.boards(md,frame,tx,ty,[pav[i] for i in idx],profile,pl):
                 put(q,d,sp,uajunction.face(arms,out,vfs,profile),'roundabout')
         except Exception:log.warning('%s roundabout data unavailable',profile.code,exc_info=True)
         try:
@@ -273,9 +277,8 @@ def build(md,frame,tx,ty,elev,ctx,decks,out,vfs,dirs,aid):
                 put(near[6],v,sp,panel(turn,names,refs,metres,kind,out,vfs,profile),(names,refs,metres))
         except Exception:log.warning('RU exit data unavailable',exc_info=True)
     base=None;faces={}
-    if dirs:
+    if pl is not None:
         try:
-            pl=towns(md,lat,lon)
             if len(pl.names):
                 base,faces=ds.build_tile(md,frame,tx,ty,elev,ctx,decks,False,False,out,vfs,
                                         show_en=False,aid=aid,russian=(pl,profile.style,used,overhead))

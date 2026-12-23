@@ -7,6 +7,10 @@ def roll(fid,salt):
 
 def species(zone,fid):
     n=roll(fid,'grove')
+    if zone=='Polissia':return 'pine' if n<39 else 'birch' if n<62 else 'oak' if n<80 else 'deciduous'
+    if zone=='Carpathians':return 'fir' if n<38 else 'pine' if n<53 else 'deciduous'
+    if zone in ('Dnipro','Petrykivka','Podillia'):return 'oak' if n<27 else 'poplar' if n<49 else 'deciduous'
+    if zone=='BlackSea':return 'poplar' if n<32 else 'deciduous'
     if zone=='Belarus':return 'birch' if n<34 else 'oak' if n<52 else 'poplar' if n<74 else 'deciduous'
     if zone in ('North','Karelia','Siberia'):
         return 'birch' if n<36 else 'pine' if n<57 else 'fir' if n<68 else 'deciduous'

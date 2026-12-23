@@ -19,7 +19,8 @@ for lat,lon,style in [(50.451,30.522,7),(49.842,24.031,5),(46.485,30.738,6)]:
     verify(mesh)
     assert 'bne_heritage' in {mesh[4][i] for i in mesh[3]}
     assert 'bne_ua_street' in mesh[4] and 'bne_street' not in mesh[4]
-for lat,lon,zone in [(48.3,24.56,'Carpathians'),(49.6,34.54,'Dnipro'),(46.6,30.65,'BlackSea')]:
+for lat,lon,zone in [(48.3,24.56,'Carpathians'),(49.6,34.54,'Dnipro'),(46.6,30.65,'BlackSea'),
+                     (48.73,34.63,'Petrykivka'),(49.2,28.45,'Podillia'),(51.1,28.4,'Polissia')]:
     s=b.plan(np.array([[40.,40.],[52.,40.],[52.,49.],[40.,49.]]),{'class':'house','num_floors':1,'height':3.5,'roof_shape':'gabled'},lat=lat,lon=lon)
     s.seed=.00000001
     assert s.ru_zone==zone and russian.choose(s,0,0)=='home',(s.ru_zone,s.cls,s.windows,s.plain)
@@ -27,6 +28,13 @@ for lat,lon,zone in [(48.3,24.56,'Carpathians'),(49.6,34.54,'Dnipro'),(46.6,30.6
     assert russian.draw(mesh,s,s.ring,-1.,3.5,False,b.MATERIALS,'home')
     p,u,t,m,c=mesh.arrays()
     verify((p,u,t,m,b.MATERIALS,c))
+    assert (ukraine.FOLK in {b.MATERIALS[i] for i in m}) == (zone in ('Petrykivka','Podillia'))
+import streetkit
+for k in range(4):
+    for lite,collision in [(False,False),(True,False),(True,True)]:
+        mesh=streetkit.mesh([('mosaic',np.zeros(2),np.array([1.,0.]),2.88,0,k)],b.Mesh,b.MATERIALS,lite,collision)
+        verify(mesh)
+        assert (ukraine.FOLK in {mesh[4][i] for i in mesh[3]}) != collision
 assert sum(russian.country(*row[:2])=='UA' for rows in kmplates.index().values() for row in rows)==862
 assert not russian.contains(47.01,28.86)
 assert ukraine.street('вулиця Лесі Українки')=='ВУЛ. ЛЕСІ УКРАЇНКИ'
@@ -50,7 +58,7 @@ refs={str(j):[('UA:national',r,0,1)] for j,r in enumerate(['М-06','H01','P03','
 with patch.object(dirsigns,'_route_rows',return_value=refs):
     boards=list(uajunction.boards(None,frame,0,0,pav,profile))
     assert len(boards)==4,boards
-    assert boards[0][3]==[(-1,'Т-25-01'),(0,'Р-03'),(1,'Н-01')],boards[0]
+    assert boards[0][3]==[(-1,'Т-25-01',''),(0,'Р-03',''),(1,'Н-01','')],boards[0]
 with patch.object(dirsigns,'_route_rows',return_value={}):
     assert not list(uajunction.boards(None,frame,0,0,pav,profile))
 with tempfile.TemporaryDirectory() as td:

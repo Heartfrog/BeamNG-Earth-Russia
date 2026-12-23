@@ -76,7 +76,7 @@ def choose(s,lo,hi):
     if s.shop or s.plain or s.windows is False or not 2.35<=s.height/f<=4.35:return ''
     if f<=2 and area<=280 and (s.cls in ('house','residential','detached','dacha','cabin','bungalow') or (unknown and area>=50)) and k%100<75 and hi-lo<2.8:return 'home'
     if not (unknown or s.cls in ('apartments','residential')) or f<2 or area<105:return ''
-    if z in ('Carpathians','Dnipro','BlackSea') and (f>12 or k%100>=33):return ''
+    if z in ('Carpathians','Dnipro','BlackSea','Polissia','Podillia','Petrykivka') and (f>12 or k%100>=33):return ''
     if z=='Belarus' and (f>5 or k%100>=23):return ''
     if z in ('Baltic','Karelia') and f>5 or z=='Siberia' and f>9:return ''
     if k%100>=(72 if z=='North' else 52):return ''
@@ -90,9 +90,9 @@ class Kit(works.Kit):
         p,t,c=zip(*self.faces)
         if tok is not None:
             m.quads(np.asarray(p,float),np.zeros((len(p),4,2)),np.zeros(len(p),np.int64),[tok]);return
-        uv=np.array([works.UV[i%16] if i<32 else arcade.UV[i-32] for i in t])
-        ids=np.array([min(i//16,2)*len(colors)+j for i,j in zip(t,c)],np.int64)
-        m.quads(np.asarray(p,float),uv,ids,[(materials.index(mat),tuple(bytes.fromhex(x))+(255,)) for mat in (MAT,works.MAT,arcade.MAT) for x in colors])
+        uv=np.array([ukraine.ART[i-100] if i>=100 else works.UV[i%16] if i<32 else arcade.UV[i-32] for i in t])
+        ids=np.array([(3 if i>=100 else min(i//16,2))*len(colors)+j for i,j in zip(t,c)],np.int64)
+        m.quads(np.asarray(p,float),uv,ids,[(materials.index(mat),tuple(bytes.fromhex(x))+(255,)) for mat in ((MAT,works.MAT,arcade.MAT,ukraine.FOLK) if max(t)>=100 else (MAT,works.MAT,arcade.MAT)) for x in colors])
 
 def pitched(a,r,top,hip,t,wall,col,steep):
     L=np.linalg.norm(np.roll(r,-1,axis=0)-r,axis=1)
@@ -114,6 +114,9 @@ def pipe(a,x,X,y,z,r):
 
 def draw(m,s,r,z0,top,lite,materials,kind,tok=None):
     z=s.ru_zone;k=seed(s);a=Kit(lite)
+    podillia=z=='Podillia'
+    painted=(z=='Petrykivka' and k//100%100<48) or (podillia and k//100%100<22)
+    if z in ('Petrykivka','Podillia','Polissia'):z='Dnipro'
     north=z in ('North','Siberia');south=z in ('South','Coast','BlackSea');east=z in ('Pacific','Sakhalin')
     home=kind=='home';shop=kind=='shop';plant=kind=='works';raised=kind=='piles'
     f=s.floors;H=s.height;g=top-H
@@ -185,6 +188,10 @@ def draw(m,s,r,z0,top,lite,materials,kind,tok=None):
                 a.panel(x,X,0,lo,hi,t,col)
                 if w<1.8:continue
                 entry=main and i==n//2 and not b
+                if home and painted and main and b==f-1 and h>=2 and (not entry or h>=3.1):
+                    a.panel(x+.025,X-.025,.039,hi-.125*h,hi-.018*h,104+k//23%2)
+                if home and podillia and b==0 and not entry:
+                    a.box(x,X,0,.21,g-.17,base+.155,106,0)
                 if plant:
                     if main and not b and i%2==0:
                         a.panel(x+.55,X-.55,.06,g,lo+min(h*.8,5),23)
@@ -233,7 +240,7 @@ def draw(m,s,r,z0,top,lite,materials,kind,tok=None):
                             for xx in (x+.09,X-.16):a.box(xx,xx+.07,0,depth-.04,lo+.16,lo+1.1,15,3)
                             a.box(x+.08,X-.08,0,depth,lo+1.1,lo+1.16,15,3)
                             if south:a.box(x+.11,X-.11,0,.88,head,head+.11,12 if z=='South' else 15)
-        if home and z in ('Dnipro','BlackSea'):a.box(0,length,0,.055,base,base+.17,15,5)
+        if home and not podillia and z in ('Dnipro','BlackSea'):a.box(0,length,0,.055,base,base+.17,15,5)
         if home and z=='Carpathians' and main:
             a.box(0,length,0,.88,top-.38,top-.25,15,2)
             for post in (.19,length-.29):a.box(post,post+.1,.66,.76,g,top-.38,15,2)

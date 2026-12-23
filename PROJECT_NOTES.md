@@ -1,0 +1,33 @@
+# Regional scenery handoff
+
+Start with [the player guide](README.md), then check `git status --short` and `git log -5 --oneline`. Keep updates in this repository. The long-term goal is worldwide coverage, with shared generators and country-specific language, designs and placement.
+
+## Current scope
+
+* Russia, Belarus and Ukraine have scenery profiles. The welcome banner has wider coverage. Country boundaries gate additions. Keep the normal BeamNG.Earth fallback for other countries and for unsuitable footprints.
+* The shared library covers older panel blocks, modern towers, historic centres, shops, schools, houses, fenced gardens, garages, churches, industry and border stations. Preserve variation, low polygon counts, simplified collision and drivable gate openings.
+* Streets include grass verges, paths, trees, shelters, courtyards, utility lines, advertising and regional details for villages, industrial districts and highways. Prefer stable seeds and mapped features. Avoid placing clutter on fast roads.
+* The original repository name, launcher name and mode value `russia` are retained for compatibility. All three countries use the same launcher.
+
+## Where to edit
+
+| Area | Source |
+| --- | --- |
+| Runtime overlay | `prepare.py` builds from BeamNG.Earth 1.11.5 beta and the tracked files in `server/`. Edit the tracked files. Generated `.runtime/` content gets replaced. |
+| Country and buildings | `server/russian.py` for scope and regional kits, `belarus.py` and `ukraine.py` for profiles, `buildings.py` for selection and materials, `yards.py` for fencing |
+| Roadside meshes | `streetkit.py`, `rutransit.py`, `rudetail.py`, `runetwork.py` and `estate.py` |
+| Signs | `ruguides.PROFILES` for localization, `uajunction.py` for shared diagrams, `roundaboutnames.py` for destination matching, `rusigns.py` for regulatory signs |
+| Assets | `textures/` and `server/ps_assets/materials.json` ship together. Run `make_ua_folk.py` to regenerate the Ukrainian rural atlas. |
+| Cache | Review the affected keys in `server/blockworker.py` when changing generated geometry or signs. |
+
+## Verification and upgrades
+
+Use Python 3.12 from the prepared environment at the repository root. Run `check_guides.py` and `check_ukraine.py` first. Run the remaining `check_*.py` scripts sequentially as several rebuild the same runtime. Check the country boundary, neighboring profiles, near and distant meshes, collision and material paths. Keep personal paths, the source archive, generated runtime and restore state out of commits.
+
+Close BeamNG.drive and stop the server with Ctrl+C. Wait for restoration before replacing or deleting an installation. If interrupted, use Restore.cmd from the same folder. Preserve trial-state until recovery completes. Start Russia.cmd prepares the next session.
+
+## Latest changes and open checks
+
+Roundabouts accept names alone or alongside route shields. Use posted OSM exits first, then nearby mapped facilities, then aligned Overture towns. Bearings cannot verify a full route. Future profiles need localized landmark labels and a country-specific sign test. Ukrainian regional scenery adds painted house trim, Podillia stonework, mosaic shelters and tree mixes. Regional zones are approximate.
+
+Offline fixtures cover the sign layouts and rural meshes. For a driving check, enable direction signs and detailed scenery, inspect a three-arm junction from several approaches, and compare rural stops in western Ukraine with those in Belarus. Capture coordinates and approach direction for misplaced labels.

@@ -4,6 +4,12 @@ from pathlib import Path
 import belarus
 
 ATLAS={k:v.replace('bne_by_','bne_ua_') for k,v in belarus.ATLAS.items()}
+FOLK='bne_ua_folk'
+def rect(x,y,w,h):
+    return [((x+4+a*(w-8))/1024,1-(y+4+b*(h-8))/1024) for a,b in ((0,1),(1,1),(1,0),(0,0))]
+ART=[rect(i%2*512,i//2*256,512,256) for i in range(4)]
+ART.extend([rect(0,512,1024,128),rect(0,640,1024,128),rect(0,768,1024,256)])
+
 CENTRES=((50.451,30.522,2.5),(49.842,24.031,1.7),(46.485,30.738,2.1),
          (48.292,25.935,1.2),(48.622,22.3,.9),(49.55,25.59,1.05),
          (49.589,34.553,1.1),(48.922,24.711,1.1),(49.994,36.23,1.7))
@@ -19,6 +25,9 @@ def historic(lat,lon,year,floors):
 def zone(y,x):
     if x<25.7 and y<49.55:return 'Carpathians'
     if y<47.65:return 'BlackSea'
+    if 47.95<=y<=49.35 and 33.65<=x<=35.65:return 'Petrykivka'
+    if 48.0<=y<=49.75 and 25.7<=x<=29.7:return 'Podillia'
+    if y>=50.8 and x<=33.8:return 'Polissia'
     return 'Dnipro'
 
 TOWNS=dict(pair.split(':') for pair in (

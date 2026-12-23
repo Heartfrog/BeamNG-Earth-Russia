@@ -898,5 +898,26 @@
     "doubleSided": true,
     "alphaTest": true,
     "alphaRef": 100
+  },
+  "bne_ua_folk": {
+    "name": "bne_ua_folk",
+    "mapTo": "bne_ua_folk",
+    "version": 1.5,
+    "persistentId": "a096ac45-90ac-53a4-a6d3-a06fb95db23f",
+    "Stages": [
+      {
+        "baseColorMap": "/levels/beamng_earth/art/shapes/beamngEarth/bne_ua_folk.color.png",
+        "baseColorFactor": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "roughnessFactor": 0.86,
+        "metallicFactor": 0,
+        "vertColor": true
+      }
+    ],
+    "class": "Material"
   }
 }

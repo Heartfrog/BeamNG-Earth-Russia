@@ -1,7 +1,7 @@
 """Seeded Russian roadside props in local tile metres. Billboard artwork lives in one atlas."""
 import math,zlib,logging
 import numpy as np
-import works,russian,yards,ironwork
+import works,russian,yards,ironwork,ukraine
 MAT='bne_street'
 UV=np.array([[((i%8*512+9+494*x)/4096,1-(i//8*256+247-238*z)/4096) for x,z in [(0,0),(1,0),(1,1),(0,1)]] for i in range(128)])
 COL=['ffffff','48505a','bfc9c8','955039','3f7869','d6b057','507a96','7b8785','cf4d32','ff631a','42612c','739042']
@@ -12,8 +12,9 @@ class Kit(works.Kit):
         p,t,c=zip(*self.faces)
         if tok is not None:
             m.quads(np.asarray(p,float),np.zeros((len(p),4,2)),np.zeros(len(p),np.int64),[tok]);return
-        ids=[j+(len(COL) if i>=16 else 0) for i,j in zip(t,c)]
-        m.quads(np.asarray(p,float),np.asarray([UV[i-16] if i>=16 else works.UV[i] for i in t]),np.asarray(ids,np.int64),[(materials.index(mat),tuple(bytes.fromhex(x))+(255,)) for mat in (works.MAT,MAT) for x in COL])
+        sheets=(works.MAT,MAT,ukraine.FOLK) if max(t)>=144 else (works.MAT,MAT)
+        ids=[j+len(COL)*(2 if i>=144 else 1 if i>=16 else 0) for i,j in zip(t,c)]
+        m.quads(np.asarray(p,float),np.asarray([ukraine.ART[i-144] if i>=144 else UV[i-16] if i>=16 else works.UV[i] for i in t]),np.asarray(ids,np.int64),[(materials.index(mat),tuple(bytes.fromhex(x))+(255,)) for mat in sheets for x in COL])
     def solid(self,x,X,y,Y,z,Z,t=0,c=1):
         self.box(x,X,y,Y,z,Z,t,c,True)
     def board(self,w,z,H,key,y=.17):
@@ -30,7 +31,7 @@ class Kit(works.Kit):
 
 def draw(a,kind,w,g,k,collision=False):
     h=w/2;detail=not (a.lite or collision)
-    if kind in ('urban','rural','court'):
+    if kind in ('urban','rural','court','mosaic'):
         import rutransit
         rutransit.draw(a,kind,w,g,k,collision)
     elif kind in SMALL:

@@ -1,17 +1,18 @@
 """Regional advance signs for simple, mapped major roundabouts."""
-import hashlib,json
+import hashlib,json,roundaboutnames,math
 from pathlib import Path
 import numpy as np
 import islands,roads,dirsigns as ds,exitsigns as ex
 
-def boards(md,frame,tx,ty,pav,profile):
+def boards(md,frame,tx,ty,pav,profile,places=None):
     ring=islands.ring_fids(pav)
     if not ring:return
     connected=islands.ring_approaches(pav,ring)
     if len(connected)<3:return
     def key(fid):return str(fid).split(':',2)[-1] if str(fid).startswith('osm:w') else str(fid)
-    routes=ds._route_rows(md,roads.cells_of_tile(frame,tx,ty,margin=215),{key(f) for f in connected})
-    if not routes:return
+    keys=list(roads.cells_of_tile(frame,tx,ty,margin=215))
+    routes=ds._route_rows(md,keys,{key(f) for f in connected})
+    points=list(roundaboutnames.landmarks(md,keys,frame,profile)) if md is not None else []
     # Keep separate circles separate, including two in the same tile.
     segments=[p[[0,-1],:2] for fid,sp,p,w in pav if fid in ring]
     while segments:
@@ -38,28 +39,41 @@ def boards(md,frame,tx,ty,pav,profile):
                 if net and net[:2].isalpha() and net[2:3]==':' and net[:2].upper()!=profile.code:continue
                 code=profile.parse(ref,net)
                 if code:refs.append(code)
-            arms.append((sp,line,length,ray/np.linalg.norm(ray),direction,min(refs,key=profile.shield,default='')))
-        for sp,line,length,outgoing,way,_ in arms:
+            arms.append((sp,line,length,ray/np.linalg.norm(ray),direction,min(refs,key=profile.shield,default=''),fid))
+        if len(arms)<3:continue
+        names=roundaboutnames.labels(md,frame,ends,arms,profile,points,places)
+        for sp,line,length,outgoing,way,_,_ in arms:
             if sp.cls not in ('primary','trunk','motorway') or way>0 or length<50 or sp.link:continue
             ahead=-outgoing
-            exits={}
-            for _,other,_,ray,d,ref in arms:
+            departures=[]
+            for _,other,_,ray,d,ref,fid in arms:
                 if other is line or d<0:continue
                 along=ray@ahead
-                if along<-.52:continue
-                side=0 if along>.76 else (1 if ray@[ahead[1],-ahead[0]]>0 else -1)
-                if side in exits:break
-                exits[side]=ref
-            else:
-                if len(exits)<2 or not any(exits.values()):continue
-                q,v,_=ex._station(line,min(95,length-10))
-                if -v@ahead>.88:yield q[:2],-v,sp,sorted(exits.items())
+                if along<-.85:continue
+                angle=math.degrees(math.atan2(ray@[ahead[1],-ahead[0]],along))
+                departures.append((angle,ref,names.get(fid,'')))
+            departures.sort()
+            if not 2<=len(departures)<=3:continue
+            if not any(ref or name for _,ref,name in departures):continue
+            angles=[a for a,_,_ in departures]
+            if min(np.diff(angles))<30:continue
+            # Three roads total give two choices. Also support three outbound choices.
+            if len(angles)==3:
+                if not (angles[0]<-30 and abs(angles[1])<46 and angles[2]>30):continue
+                sides=(-1,0,1)
+            elif abs(angles[0])<39 and angles[1]>39:sides=(0,1)
+            elif abs(angles[1])<39 and angles[0]<-39:sides=(-1,0)
+            elif angles[0]<-24 and angles[1]>24:sides=(-1,1)
+            else:continue
+            exits=[(side,ref,name) for side,(_,ref,name) in zip(sides,departures)]
+            q,v,_=ex._station(line,min(95,length-10))
+            if -v@ahead>.88:yield q[:2],-v,sp,exits
 
 def face(arms,out,vfs,profile):
     style=profile.style
     from PIL import Image,ImageFont,ImageDraw
     import imagery
-    colors={ref:style['plates'][profile.shield(ref)[1]][1] for _,ref in arms if ref}
+    colors={ref:style['plates'][profile.shield(ref)[1]][1] for _,ref,_ in arms if ref}
     payload=json.dumps([arms,colors,style['board']['road']]).encode()
     key='bne_dir_'+profile.code.lower()+'_ring_'+hashlib.sha1(payload).hexdigest()[:14]
     path=Path(out)/(key+'.dds')
@@ -70,16 +84,30 @@ def face(arms,out,vfs,profile):
         g.line((512,934,512,723),'white',34)
         g.arc((340,398,684,742),112,450,'white',34)
         g.polygon([(460,751),(396,727),(433,686)],'white')
-        for side,ref in arms:
+        for side,ref,label in arms:
             if side:
                 x=512+side*395
                 g.line((512+side*152,570,x,570),'white',34)
                 g.polygon([(x+side*42,570),(x-side*25,520),(x-side*25,620)],'white')
-                cx,cy=512+side*313,327
+                cx,cy=512+side*262,398
             else:
-                g.line((512,415,512,234),'white',34)
-                g.polygon([(512,192),(462,262),(562,262)],'white')
-                cx,cy=512,111
+                g.line((512,415,512,290),'white',34)
+                g.polygon([(512,245),(462,315),(562,315)],'white')
+                cx,cy=512,161 if label else 111
+            if label:
+                width=426 if side else 906
+                y=(286 if ref else 354) if side else (62 if ref else 132)
+                font=ImageFont.truetype(ds.FONTS[1],68)
+                lines=[label]
+                if side and font.getlength(label)>width and ' ' in label:
+                    cut=min((i for i,c in enumerate(label) if c==' '),key=lambda i:abs(i-len(label)/2))
+                    lines=[label[:cut],label[cut+1:]]
+                    y-=49
+                longest=max(font.getlength(part) for part in lines)
+                size=min(58 if len(lines)>1 else 68,int(68*width/max(1,longest)))
+                font=ImageFont.truetype(ds.FONTS[1],max(1,size))
+                for i,part in enumerate(lines):
+                    g.text((cx,y+60*i),part,'white',font=font,anchor='mm')
             if ref:
                 color=colors[ref]
                 g.rounded_rectangle((cx-159,cy-59,cx+159,cy+59),14,fill=tuple(color),outline='white',width=7)
@@ -88,4 +116,5 @@ def face(arms,out,vfs,profile):
                     font=ImageFont.truetype(ds.FONTS[1],int(86*290/font.getlength(ref)))
                 g.text((cx,cy),ref,'white',font=font,anchor='mm')
         imagery.write_dds(str(path),np.asarray(im))
-    return key,vfs+'/'+path.name,2.85,2.85
+    size=3.65 if any(name for _,_,name in arms) else 2.85
+    return key,vfs+'/'+path.name,size,size
