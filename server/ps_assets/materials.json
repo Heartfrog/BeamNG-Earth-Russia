@@ -669,5 +669,51 @@
     "doubleSided": true,
     "alphaTest": true,
     "alphaRef": 100
+  },
+  "bne_estate": {
+    "name": "bne_estate",
+    "mapTo": "bne_estate",
+    "version": 1.5,
+    "persistentId": "370cfdcc-bbb1-588c-9dae-9d5cbbb0418d",
+    "Stages": [
+      {
+        "baseColorMap": "/levels/beamng_earth/art/shapes/beamngEarth/bne_estate.color.png",
+        "baseColorFactor": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "roughnessFactor": 0.56,
+        "metallicFactor": 0.08
+      }
+    ],
+    "class": "Material",
+    "doubleSided": true,
+    "alphaTest": true,
+    "alphaRef": 100
+  },
+  "bne_by_estate": {
+    "name": "bne_by_estate",
+    "mapTo": "bne_by_estate",
+    "version": 1.5,
+    "persistentId": "aa4085a6-b4ab-5147-ae08-05db9a4a145f",
+    "Stages": [
+      {
+        "baseColorMap": "/levels/beamng_earth/art/shapes/beamngEarth/bne_by_estate.color.png",
+        "baseColorFactor": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "roughnessFactor": 0.56,
+        "metallicFactor": 0.08
+      }
+    ],
+    "class": "Material",
+    "doubleSided": true,
+    "alphaTest": true,
+    "alphaRef": 100
   }
 }

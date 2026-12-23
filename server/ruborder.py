@@ -20,8 +20,9 @@ LANG={
  'MN':('МОНГОЛИЯ','ОРОС   •   МОНГОЛ','ХИЛИЙН ХЯНАЛТ')}
 SITES=json.loads((Path(__file__).parent/'data/ru_crossings.json').read_bytes())
 RU_COUNT=len(SITES)
-SITES.extend([[54.54267,25.70504,'LT','Каменны Лог'],[55.82089,27.63393,'LV','Грыгароўшчына'],
-              [52.1237,23.57778,'PL','Казловічы']])
+SITES.extend([[54.54267,25.70504,'LT','Каменны Лог'],[55.82089,27.63393,'LV','Грыгароўшчына']])
+for site in json.loads((Path(__file__).parent/'data/by_crossings.json').read_bytes()):
+    SITES.append([site['lat'],site['lon'],site['neighbour'],site['name']])
 LL=np.array([r[:2] for r in SITES])
 COL=['ffffff','203348','e7e8e1','386487','142938','7095a3','e3ac30','b72329','244778','5ee999','566574','989f9d','f7faf8','287048']
 class Kit(streetkit.Kit):
@@ -45,7 +46,7 @@ class Kit(streetkit.Kit):
 def draw(m,code,w,base,roof,paired,collision=False,lite=False):
     # Local x across the carriageway, y towards the arriving driver.
     by=code.startswith('BY-')
-    k=2+list(LANG).index(code.split('-')[-1])*2
+    k=28 if code=='BY-RU' else 2+list(LANG).index(code.split('-')[-1])*2
     half=w*.5;edge=half+1.75
     def block(x,X,y,Y,z,Z,c):
         m.solid(x,X,y,Y,z,Z,0,c)
@@ -201,7 +202,7 @@ def plan(md,frame,box,ground,sign_inputs,scenery):
             if not np.isfinite(z).all() or np.ptp(z)>1.15:continue
             base=float(z[21:].max());roof=max(base+6.65,float(z.max())+6.8)
             result.append((c-np.array([x,y]),u,code if idx<RU_COUNT else 'BY-'+code,w,base,roof,paired))
-            LOG.info('RU crossing %s %s %.5f %.5f width %.1f',name,code,lat,lon,w)
+            LOG.info('Crossing %s %s %.5f %.5f width %.1f',name,code,lat,lon,w)
     return result
 
 def mesh(jobs,Mesh,mats,collision=False,lite=False):

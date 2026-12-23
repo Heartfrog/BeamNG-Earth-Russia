@@ -6,6 +6,18 @@ The goal is to bring local scenery to **every country in BeamNG.Earth**, one cou
 
 This unofficial add-on works with **BeamNG.Earth 1.11.5 beta** on Windows. Use **Start Russia.cmd** for both supported countries. The original client stays installed.
 
+## Apartment courtyards and Belarusian borders
+
+With detailed buildings and sidewalks enabled, look around groups of flats of three or more storeys. Larger level spaces can fit a fenced basketball court with a two-metre entrance. Smaller spaces can get exercise bars, benches, open or covered communal bins, or a kiosk selling groceries, coffee, flowers or newspapers. Kiosk and bin signs change language by country.
+
+Worn dirt shortcuts connect selected stair entrances and courtyard amenities to nearby footways. Their edges follow the terrain. They are visual paths and do not change vehicle routing. The courts, bins, kiosks and exercise equipment have simplified collision. Placement uses the surrounding geometry and available space, so individual objects are not surveyed replicas.
+
+![Apartment amenities and Belarusian drive-through checkpoint models](docs/estates.png)
+
+The add-on checks 26 candidate road locations in Belarus across all five neighbouring countries. The existing Russian checkpoint kit uses Belarusian and the neighbouring language. Try the M1 towards Russia at **54.690693, 30.982736** or the Brest approach towards Poland at **52.0729, 23.6561**. Coverage depends on local clearance. These are scenery references only and say nothing about whether a real crossing is open.
+
+The country settings are in `server/estate.py`. To change artwork, run `make_estate_textures.py` with Pillow, NumPy and Arial Bold available.
+
 ## Village streets and kilometre plates
 
 With detailed buildings enabled, look for low wooden picket fences with matching gates, postboxes and occasional flower beds on local roads. Paint can vary by property or repeat along a short stretch, particularly in Belarus. Existing metal and masonry styles remain in the mix.
@@ -77,6 +89,7 @@ Run these from the checkout with the prepared Python environment.
 .env312\Scripts\python.exe check_verges.py
 .env312\Scripts\python.exe check_districts.py
 .env312\Scripts\python.exe check_villages.py
+.env312\Scripts\python.exe check_estates.py
 .env312\Scripts\python.exe check_homes.py
 .env312\Scripts\python.exe check_belarus.py
 ~~~
@@ -111,4 +124,4 @@ Based on [BeamNG.Earth by TecnaGamer](https://github.com/TecnaGamer/BeamNG.Earth
 
 The [Belarus sign catalogue](https://en.wikipedia.org/wiki/Road_signs_in_Belarus#Information_signs) informs the sign selection. The shared sign atlas incorporates the Wikimedia Commons graphics for [roundabout 4.3](https://commons.wikimedia.org/wiki/File:BY_road_sign_4.3.svg), [crossing 5.16.1](https://commons.wikimedia.org/wiki/File:BY_RS_5161.svg) and [crossing 5.16.3](https://commons.wikimedia.org/wiki/File:BY_RS_5162.svg).
 
-Three candidate border locations use OpenStreetMap data via Mapcarta for [Kamienny Loh](https://mapcarta.com/ru/N5136041511), [Hryhoraŭščyna](https://mapcarta.com/28761270) and [Kazlovičy](https://mapcarta.com/N5065834375). Stations require adequate through-road clearance. They do not indicate crossing availability.
+[Kamienny Loh](https://mapcarta.com/ru/N5136041511) and [Hryhoraŭščyna](https://mapcarta.com/28761270) use OpenStreetMap locations via Mapcarta. The other 24 Belarusian approach positions in `server/data/by_crossings.json` use modified data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), distributed under the [Open Database License 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Each entry includes a source node or way. Some anchors follow the approach road to leave room for the canopy and booths.

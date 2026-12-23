@@ -144,7 +144,7 @@ def courtyard(items,lines,origin,size,frame,elev,props,boxes,rings,drives):
             if len(result)==2:break
     return result
 
-def apply(bld,props,lines,frame,box,elev,items,rings,drives,fuel=()):
+def apply(bld,props,lines,frame,box,elev,items,rings,drives,fuel=(),context=None):
     import buildings as b
     origin=np.array(box[:2])
     meshes,boxes,col=bld or ([],[],None)
@@ -155,10 +155,30 @@ def apply(bld,props,lines,frame,box,elev,items,rings,drives,fuel=()):
         st.logging.getLogger('earthd.transit').exception('Courtyard skipped')
     import ruhomes
     fascia=ruhomes.station_mesh(fuel,origin,b,False)
-    if not jobs and fascia is None:return bld
+    additions=None
+    if context is not None:
+        try:
+            import estate
+            features,paths,reserved=estate.plan(frame,box,items,lines,rings,drives,props,boxes,jobs,context)
+            if features or paths:
+                additions=(estate.mesh(features,paths,b.Mesh,b.MATERIALS),
+                           estate.mesh(features,paths,b.Mesh,b.MATERIALS,lite=True),
+                           estate.mesh(features,paths,b.Mesh,b.MATERIALS,collision=True),reserved)
+        except Exception:
+            st.logging.getLogger('earthd.transit').exception('Apartment grounds skipped')
+    if not jobs and fascia is None and additions is None:return bld
     near=st.mesh(jobs,b.Mesh,b.MATERIALS)
     far=st.mesh(jobs,b.Mesh,b.MATERIALS,lite=True)
     extra=st.mesh(jobs,b.Mesh,b.MATERIALS,collision=True)
+    guards=[]
+    if additions is not None:
+        def join(a,bmesh):
+            if a is None:return bmesh
+            return a if bmesh is None else b._concat([a,bmesh])
+        near=join(near,additions[0])
+        far=join(far,additions[1])
+        extra=join(extra,additions[2])
+        guards.extend(additions[3])
     if fascia is not None:
         distant=ruhomes.station_mesh(fuel,origin,b,True)
         near=b._concat([near,fascia]) if near is not None else fascia
@@ -167,7 +187,6 @@ def apply(bld,props,lines,frame,box,elev,items,rings,drives,fuel=()):
     if frame is not None and st.russian.is_by(frame,box):
         import belarus
         near,far=belarus.local_mesh(near),belarus.local_mesh(far)
-    guards=[]
     for kind,c,u,w,g,k in jobs:
         radius=abs(u)*w/2+abs(u[::-1])*(3 if kind=='court' else .72)
         guards.append([*(origin+c-radius),g-.4,*(origin+c+radius),g+2.7])

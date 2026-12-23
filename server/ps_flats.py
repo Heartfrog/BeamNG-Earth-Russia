@@ -101,6 +101,11 @@ def draw(m,s,r,z0,top,lite,materials):
         n=max(1,round(L/3.2))
         p,u,t=pattern(style,n,f,(seed+i*13)%53,i==front,i==front and retail,lite,L<6 or (L<16 and i!=front and f<=6))
         dx,dy=d/L
+        if i==front and not lite and hasattr(s,'estate_entry'):
+            # Match the active template's stair bays, avoiding shop displays.
+            entries=list(range(2,n,5)) or [n//2]
+            bay=entries[seed%len(entries)]
+            s.estate_entry=(a+d*((bay+.5)/n),np.array([dy,-dx]))
         q=p@np.array([[d[0]/(3.2*n),d[1]/(3.2*n),0],[-dy,dx,0],[0,0,(top-base)/(3*f)]])
         q+=(a[0],a[1],base)
         q[p[:,2]<0,2]=base+p[p[:,2]<0,2]

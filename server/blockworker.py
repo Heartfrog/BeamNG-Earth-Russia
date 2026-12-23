@@ -1728,7 +1728,7 @@ def _md_versions(buildings=False):
 def _plate_key(frame,box,cache_dir=None):
     if os.environ.get('BNE_PS_FLATS')!='russia':return None
     import ruaddressdata
-    return 'ru-by-villages-v10',ruaddressdata.stamp(cache_dir or getattr(getattr(_s,'md',None),'cache_dir',None),frame,box)
+    return 'ru-by-estates-v11',ruaddressdata.stamp(cache_dir or getattr(getattr(_s,'md',None),'cache_dir',None),frame,box)
 
 def _nyc_key(frame, box, cache_dir=None):
     """New York's shard datasets' identities (nycmassing's setbacks, nyctanks' tanks) for the key of a tile that draws
@@ -2645,7 +2645,9 @@ def _tile_parts(mark, frame, tile, zoom, g, buildings, left_hand, mph, gas_stati
                     ruverge.boulevard(walks if walks_raw is None else walks_raw,props,frame,box,elev,rings,lines)
                 except Exception:
                     log.exception('Russian boulevard planting skipped')
-                bld=rutransit.apply(bld,props,lines,frame,box,elev,items,rings,drives+rail_decks+guardrail_decks,fuel)
+                bld=rutransit.apply(bld,props,lines,frame,box,elev,items,rings,drives+rail_decks+guardrail_decks,fuel,
+                    context=(walks if walks_raw is None else walks_raw,
+                             lambda xy:roadmeshmod.drawn_ground(frame,drawn,xy,q),park,bands))
             except Exception:
                 log.exception('Russian transit scenery skipped')
     P.bld, P.props, P.wires, P.park, P.fuel, P.fuel_pads = bld, props, wires, park, fuel, fuel_pads

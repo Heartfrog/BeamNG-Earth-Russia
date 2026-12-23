@@ -17,7 +17,7 @@ def historic(lat,lon,year,floors):
     return 0
 
 ATLAS={'bne_'+x:'bne_by_'+x.removeprefix('ru_') for x in
-       ('arcade','business','ps5_shops','street','ru_addresses','ru_lettering','ru_traffic','border')}
+       ('arcade','business','ps5_shops','street','ru_addresses','ru_lettering','ru_traffic','border','estate')}
 def local_mesh(mesh):
     if mesh is None:return None
     names=[ATLAS.get(n,n) for n in mesh[4]]
