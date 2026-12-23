@@ -1,6 +1,14 @@
-# BeamNG.Earth Russia
+# BeamNG.Earth Russia and Belarus
 
 An unofficial scenery add-on for **BeamNG.Earth 1.11.5 beta** on Windows. Use one checkout for playing, editing and updating. The original client stays installed.
+
+## Belarus
+
+Use the existing **Start Russia.cmd** launcher. Try **53.904, 27.557** in central Minsk or **53.679, 23.830** in Hrodna. The generator uses approximate central districts, building dates when present and floor counts to mix stepped gables and postwar façades with existing buildings. These are generated streets, not landmark replicas.
+
+Belarusian shops, advertisements, street plates, fuel trims, school signs and road faces use separate materials. The shared poles and gantries keep their placement rules. New Overture cells request Belarusian place and road names. Older cells and OSM labels use known local translations where available and retain other proper names as supplied. House numbers still require mapped address data. Sign coverage depends on the source tags and the base game settings.
+
+![Belarus mesh and texture samples](docs/belarus.png)
 
 ## Play
 
@@ -10,7 +18,7 @@ An unofficial scenery add-on for **BeamNG.Earth 1.11.5 beta** on Windows. Use on
 4. Run **Start Russia.cmd**. The first launch prepares the Python environment and needs internet for packages. Wait for **earthd listening**, then launch BeamNG.drive through Steam. Enable detailed buildings, sidewalks, highway signs and direction signs.
 5. After driving, close the game and press **Ctrl+C** in the server console. Wait for the restoration message. If the console closed unexpectedly, run **Restore.cmd** with the game closed.
 
-The launcher backs up the installed building materials and temporarily adds 15 textures. It checks for conflicts before installing. Keep the trial-state folder until restoration is complete. To play standard BeamNG.Earth, stop the add-on and use the regular launcher.
+The launcher backs up the installed building materials and temporarily adds the regional textures. It checks for conflicts before installing. Keep the trial-state folder until restoration is complete. To play standard BeamNG.Earth, stop the add-on and use the regular launcher.
 
 ## Update or contribute
 
@@ -27,11 +35,13 @@ Run these from the checkout with the prepared Python environment.
 .env312\Scripts\python.exe check_detail.py
 .env312\Scripts\python.exe check_density.py
 .env312\Scripts\python.exe check_verges.py
+.env312\Scripts\python.exe check_homes.py
+.env312\Scripts\python.exe check_belarus.py
 ~~~
 
 ## Grass verges and pedestrian railings
 
-On Russian streets with detailed scenery and sidewalks enabled, about 90% of eligible sidewalk runs have a 60 cm grass strip level with the pavement. About half of those runs also have a low two-rail barrier with vehicle collision. The choice stays consistent by road ID and side. The grass uses the existing raised slab, leaving roughly 1.75 m of paving on a standard 2.5 m sidewalk.
+On Russian and Belarusian streets with detailed scenery and sidewalks enabled, about 90% of eligible sidewalk runs have a 60 cm grass strip level with the pavement. About half of those runs also have a low two-rail barrier with vehicle collision. The choice stays consistent by road ID and side. The grass uses the existing raised slab, leaving roughly 1.75 m of paving on a standard 2.5 m sidewalk.
 
 Eligible streets mix two-bar, three-bar and cross-braced steel railings with maintained, patchy and sun-dried grass. Near major city centres, 1% of eligible street sides target gravel and 5% cracked concrete. Farther out those targets rise to 15% and 27%. These are visual finishes on the raised sidewalk with the same collision profile. City centres use approximate radii from the regional hub list. The textures are included. Developers can rebuild them with `make_street_textures.py` using NumPy and Pillow.
 
@@ -41,9 +51,9 @@ Narrow, detached, explicitly mapped and median paths keep their original layout.
 
 ## Coverage
 
-Russian regions get apartment blocks, historic streets, village homes, yards, industrial and commercial buildings, churches, signs, address plates, shelters, trees, utility lines and courtyards. Some features depend on available map tags. Sign distances are estimates.
+Russia and Belarus share apartment blocks, historic streets, village homes, yards, industrial and commercial buildings, churches, signs, address plates, shelters, trees, utility lines and courtyards. Some features depend on available map tags. Sign distances are estimates.
 
-The launcher enables Russia mode only. The country lookup samples the centre, corners and edge midpoints of scenery tiles. Unknown and mixed samples keep the original scenery. Building footprints and utility poles have additional location checks. Border checkpoints can appear on mixed tiles when their station area passes separate Russian-side checks. The boundary data is approximate, so some locations near shorelines or borders may keep the base appearance.
+Start Russia.cmd selects Russia or Belarus automatically by location. The country lookup samples the centre, corners and edge midpoints of scenery tiles. Unknown and mixed samples keep the original scenery. Building footprints and utility poles have additional location checks. Border checkpoints can appear on mixed tiles when their station area passes separate country checks. The boundary data is approximate, so some locations near shorelines or borders may keep the base appearance.
 
 ## Residential and civic buildings
 
@@ -54,3 +64,9 @@ Run `check_homes.py` in the prepared environment to exercise the near and distan
 ## Credits
 
 Based on [BeamNG.Earth by TecnaGamer](https://github.com/TecnaGamer/BeamNG.Earth), with the upstream MIT notice in [LICENSE](LICENSE). Map data includes © OpenStreetMap contributors under [ODbL](https://www.openstreetmap.org/copyright), OSM US Layercake and Overture Maps Foundation. The regional lookup uses BeamNG.Earth country bands. Road signs reference [Road signs in Russia](https://en.wikipedia.org/wiki/Road_signs_in_Russia). Game assets remain with the game. Review the individual artwork and data licences before public distribution.
+
+### Belarus sources
+
+The [Belarus sign catalogue](https://en.wikipedia.org/wiki/Road_signs_in_Belarus#Information_signs) informs the sign selection. The shared sign atlas incorporates the Wikimedia Commons graphics for [roundabout 4.3](https://commons.wikimedia.org/wiki/File:BY_road_sign_4.3.svg), [crossing 5.16.1](https://commons.wikimedia.org/wiki/File:BY_RS_5161.svg) and [crossing 5.16.3](https://commons.wikimedia.org/wiki/File:BY_RS_5162.svg).
+
+Three candidate border locations use OpenStreetMap data via Mapcarta for [Kamienny Loh](https://mapcarta.com/ru/N5136041511), [Hryhoraŭščyna](https://mapcarta.com/28761270) and [Kazlovičy](https://mapcarta.com/N5065834375). Stations require adequate through-road clearance. They do not indicate crossing availability.

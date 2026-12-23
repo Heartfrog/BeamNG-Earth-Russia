@@ -14,19 +14,23 @@ def district(lat,lon,year):
     return any(((lat-y)*111)**2+((lon-x)*111*math.cos(math.radians(y)))**2<r*r for y,x,r in CENTRES)
 def choose(s,lo,hi):
     if not getattr(s,'historic',False) or s.cls not in ('','building','residential','apartments','mixed_use','house','commercial','office','hotel','retail'):return False
-    if not 2<=(s.floors or 0)<=7 or s.shop or s.ps_yard is not None or s.plain or s.windows is False or s.deck or s.portal or s.steeple or s.min_h or hi-lo>4:return False
+    if not 2<=(s.floors or 0)<=7 or (s.shop and s.historic<3) or s.ps_yard is not None or s.plain or s.windows is False or s.deck or s.portal or s.steeple or s.min_h or hi-lo>4:return False
     if s.roof not in ('flat','hipped','gabled','mansard') or not 2.5<=s.height/s.floors<=5:return False
     r=s.ring
     if not 4<=len(r)<=80:return False
     e=np.roll(r,-1,axis=0)-r
     L=np.linalg.norm(e,axis=1)
     area=abs(r[:,0]@e[:,1]-r[:,1]@e[:,0])*.5
-    return 85<=area<=4600 and min(L)>.22 and max(L)>=8 and sum(L)*s.floors<2000 and (s.historic==2 or int(s.seed*1000000007)%100<68)
+    return 85<=area<=4600 and min(L)>.22 and max(L)>=8 and sum(L)*s.floors<2000 and (s.historic>=2 or int(s.seed*1000000007)%100<68)
 def draw(m,s,r,z0,top,lite,materials):
     a=Kit(lite)
     seed=int(s.seed*1000000007)
     style=seed//100%5 if s.floors>=4 else seed//100%3
+    if s.historic==3:style=5
+    if s.historic==4:style=6
     colors=['fff8e9',PAINT[seed//300%8],'b7a996','ffffff','57504a']
+    if style==5:colors[1]=('f0ceaa','acd0c1','e7b7a9','e4ce8d','b6c7d9')[seed%5]
+    if style==6:colors[1]=('f3dbac','e4c68e','ead6bf','dad1b3')[seed%4]
     if style==3:colors[1]='a75941'
     if style==4:colors[1]='aac4b6'
     e=np.roll(r,-1,axis=0)-r
@@ -59,6 +63,11 @@ def draw(m,s,r,z0,top,lite,materials):
                     for step in range(3):
                         half=d+.32-step*.25
                         a.box(c-half,c+half,-.19,.26,top+step*.29,top+(step+1)*.29,0,1,True)
+                if style==6 and j==front and i%2==0 and f>=1:
+                    # Giant order pilasters with stepped bases and capitals.
+                    a.box(x+.02,x+.33,.01,.31,y,y+h,0,0)
+                    if f==1:a.box(x-.04,x+.39,0,.41,y+.08,y+.45,0,0)
+                    if f==s.floors-1:a.box(x-.08,x+.43,0,.43,top-.86,top-.6,0,0)
                 if lite or j!=front:continue
                 if style==4 and f>1 and i%3==1:
                     a.box(c-d-.12,c+d+.12,0,.66,sill-.22,sill-.08,0,0)
@@ -70,6 +79,23 @@ def draw(m,s,r,z0,top,lite,materials):
                         a.q([a.pt(c-d-.08,.23,head+.11),a.pt(c+d+.08,.23,head+.11),a.pt(c+.09,.23,head+.4),a.pt(c-.09,.23,head+.4)],0,0)
                 if arch:a.box(c-.115,c+.115,.065,.18,head-.2,head+.08,0,0)
         if L<2:continue
+        if j==front and style==5:
+            # A rhythm of stepped market-house gables along long frontages.
+            bays=max(1,round(L/11))
+            span=L/bays
+            for bay in range(bays):
+                mid=span*(bay+.5)
+                for level in range(4):
+                    radius=span*(.37-.075*level)
+                    a.box(mid-radius,mid+radius,-.36,.18,top+level*.48,top+(level+1)*.48,0,1,True)
+                    a.box(mid-radius-.05,mid+radius+.05,-.4,.25,top+(level+1)*.48-.09,top+(level+1)*.48,0,0,True)
+                a.panel(mid-.31,mid+.31,.27,top+.25,top+1.25,6,3)
+        if style==6:
+            a.box(0,L,0,.46,top-.56,top-.33,0,0)
+            if not lite and j==front:
+                for x in np.arange(.22,L-.21,.52):a.box(x-.10,x+.10,0,.36,top-.77,top-.56,0,0)
+                for x in np.arange(.18,L-.14,1.1):a.box(x-.08,x+.08,-.05,.24,top,top+.57,0,0,True)
+                a.box(0,L,-.08,.27,top+.57,top+.71,0,0,True)
         a.box(0,L,0,.22,z+h-.12,z+h+.08,0,0)
         a.box(0,L,0,.31,top-.22,top,0,0)
         if lite:continue

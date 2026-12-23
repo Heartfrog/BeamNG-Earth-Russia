@@ -164,6 +164,9 @@ def apply(bld,props,lines,frame,box,elev,items,rings,drives,fuel=()):
         near=b._concat([near,fascia]) if near is not None else fascia
         far=b._concat([far,distant]) if far is not None else distant
     if col is not None:extra=b._concat([col,extra]) if extra is not None else col
+    if frame is not None and st.russian.is_by(frame,box):
+        import belarus
+        near,far=belarus.local_mesh(near),belarus.local_mesh(far)
     guards=[]
     for kind,c,u,w,g,k in jobs:
         radius=abs(u)*w/2+abs(u[::-1])*(3 if kind=='court' else .72)

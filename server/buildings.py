@@ -36,7 +36,7 @@ import ps_flats as ps5
 import metro
 import pale
 import business
-import arcade,works,heritage,russian,streetkit,ruhomes
+import arcade,works,heritage,russian,streetkit,ruhomes,belarus
 import village
 import parish
 
@@ -1768,6 +1768,8 @@ def plan(ring, attrs, neighbours=0, lat=None, lon=None, look=None, town=False, d
         eave = style.eaves[1] + (style.eaves[2] - style.eaves[1]) * _hash01(seed, "eave width")
     built=_year_of(attrs.get('_osm_year')) or _year_of(attrs.get('_year'))
     historic=(2 if built else 1) if ru_site and 2<=nf<=7 and heritage.district(lat,lon,built) else 0
+    if ru_site and russian.country(lat,lon)=='BY':
+        historic=belarus.historic(lat,lon,built,nf or 0)
     spec = Spec(ru_site=ru_site,ru_older=ps5.MODE=="russia" and 5<=(nf or 0)<=24 and russian.older_area(lat,lon),ru_zone=russian.zone(lat,lon) if ps5.MODE=="russia" else "",historic=historic,ring=ring, floors=nf, floor_h=floor_h, height=h, roof=roof, roof_mat=roof_mat, facade=facade,
                 band=band, shop=shop and not shed and nf >= 1, plain=plain, seed=seed, min_h=0.0, wall=wall,
                 windows=windows, steeple=(church and area < 2500 and roof not in DOME_ROOFS and not part
@@ -6032,7 +6034,7 @@ def tile_buildings(frame, x0, y0, x1, y1, layers, elev, water=None, part_layers=
         spec = plan(ring, at, int(sh) if look is None else 0, clat, clon, look, town, dense, west_town, alpine, cover)
         if spec.ru_site:
             # plan() receives the tile centre. Test the actual footprint too.
-            spec.ru_site=all(c=='RU' for c in russian.borders().codes_at(
+            spec.ru_site=all(c==russian.country(clat,clon) for c in russian.borders().codes_at(
                 np.column_stack((la_all[i0:i1],lo_all[i0:i1]))))
         spec.min_h = mh
         # (a building drawn from its parts (the map's, New York's 3-D model's): its tank on its topmost part, the
@@ -7695,6 +7697,7 @@ def road_tile(
         if meshes
         else None
     )
+    if active and russian.is_by(frame,(x0,y0,x1,y1)):bld=belarus.local_buildings(bld)
     return bld, entries
 
 

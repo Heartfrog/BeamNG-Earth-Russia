@@ -236,7 +236,7 @@ def _row_content(style, row, table, pl, factor, rounding, show_en, plates=True):
             if style.get("ru"):
                 import ruguides
                 ref = ruguides.route(ref)
-                hit = ruguides.plate(ref)
+                hit = ruguides.plate(ref,style.get("by",False))
             else:
                 hit = plate_for(style, network, ref)
             if hit is not None:

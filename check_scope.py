@@ -22,7 +22,7 @@ def render(lat,lon,mode):
     return (str(props),str(result[1]),[tuple(a.tobytes() for a in mesh[:4]) for mesh in result[0]+[result[2]]])
 for name,lat,lon,expected in [
     ('Moscow',55.75,37.62,True),('Vladivostok',43.12,131.89,True),('Kaliningrad',54.71,20.51,True),
-    ('Yakutsk',62.03,129.73,True),('Minsk',53.90,27.56,False),('Kyiv',50.45,30.52,False),
+    ('Yakutsk',62.03,129.73,True),('Minsk',53.90,27.56,True),('Brest',52.09,23.69,True),('Vilnius',54.69,25.28,False),('Warsaw',52.23,21.01,False),('Kyiv',50.45,30.52,False),
     ('Helsinki',60.17,24.94,False),('Narva',59.38,28.18,False),('Astana',51.16,71.43,False),
     ('Tbilisi',41.72,44.79,False),('Copenhagen',55.68,12.57,False),('Harbin',45.75,126.65,False)]:
     assert streetkit.inside(geodesy.EnuFrame(lat,lon),box)==expected,name

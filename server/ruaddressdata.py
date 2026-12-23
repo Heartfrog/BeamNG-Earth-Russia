@@ -71,12 +71,13 @@ class Queue:
 
     def fetch(self,key):
         import russian
-        if russian.borders().at(*key.center())!='RU':return 0
+        cc=russian.country(*key.center())
+        if not cc:return 0
         if path(self.cache,key).exists():return 0
         rows=[r for r in self.source.read(key) if r[2] and r[3]]
         if rows:
             codes=russian.borders().codes_at([(r[1],r[0]) for r in rows])
-            rows=[r for r,c in zip(rows,codes) if c=='RU']
+            rows=[r for r,c in zip(rows,codes) if c==cc]
         save(self.cache,key,rows)
         log.info('OSM addresses %s count %d',key,len(rows))
         return len(rows)

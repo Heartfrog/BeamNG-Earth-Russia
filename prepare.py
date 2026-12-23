@@ -25,6 +25,18 @@ def build():
                 target.parent.mkdir(parents=True,exist_ok=True)
                 with z.open(info) as data,target.open('wb') as out:shutil.copyfileobj(data,out)
         marker.write_text(SHA)
+    # Request Belarusian alternatives on fresh Overture road and locality cells.
+    # Existing cache entries remain usable through the primary name fallback.
+    data=RUN/'server/overture.py'
+    source=data.read_text('utf8')
+    # Keep the locality table schema identical when old and new cells meet.
+    localized=(source.replace('population, {_NAME}, ',
+                        r"""population, CASE WHEN country='BY' THEN coalesce(nullif(names.common['be'],''),names.\"primary\") ELSE names.\"primary\" END AS name, """)
+               .replace('subtype, class, subclass, {_NAME}, {_SRC_OWN}',
+                        "subtype, class, subclass, {_NAME}, names.common['be'] AS name_be, {_SRC_OWN}")
+               .replace('"subclass", "name", "src_dataset", "src_record"',
+                        '"subclass", "name", "name_be", "src_dataset", "src_record"',1))
+    if localized!=source:data.write_text(localized,'utf8')
     for src in (ROOT/'server').rglob('*'):
         if src.is_file() and src.suffix in ('.py','.bin','.json'):
             dst=RUN/src.relative_to(ROOT)

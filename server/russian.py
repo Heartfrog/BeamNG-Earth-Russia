@@ -1,31 +1,43 @@
-"""Russia-only building accents. Country boundary first, approximate climate/style bands second."""
+"""Russian and Belarusian building accents. Country boundary first, approximate climate/style bands second."""
 from functools import lru_cache
 from pathlib import Path
 import math
 import numpy as np
-import countrybounds,works,arcade
+import countrybounds,works,arcade,belarus
 MAT='bne_region'
 @lru_cache(1)
 def borders():
     return countrybounds.BandIndex(Path(__file__).parent/'data/ru_lookup.bin')
 @lru_cache(32768)
+def country(lat,lon):
+    if lat is None or lon is None or not 41<=lat<=82:return ''
+    cc=borders().at(float(lat),float(lon))
+    return cc if cc in ('RU','BY') else ''
+
+def is_by(frame,box):
+    a,b,c,d=box
+    lat,lon,_=frame.enu_to_geodetic((a+c)/2,(b+d)/2,0.)
+    return country(float(lat),float(lon))=='BY'
+
 def contains(lat,lon):
     if lat is None or lon is None or not 41<=lat<=82:return False
-    return borders().at(float(lat),float(lon))=='RU'
+    return bool(country(lat,lon))
 
 def interior(frame,box):
     """Conservative 3x3 sampling. Mixed and unclassified tiles keep stock scenery."""
     if frame is None:return False
     x,y,X,Y=box
     lat,lon,_=frame.enu_to_geodetic((x+X)/2,(y+Y)/2,0.)
-    if not contains(float(lat),float(lon)):return False
+    cc=country(float(lat),float(lon))
+    if not cc:return False
     grid=np.array([(a,b) for a in (x,(x+X)/2,X) for b in (y,(y+Y)/2,Y)])
     la,lo,_=frame.enu_to_geodetic(*grid.T,0.)
-    return all(code=='RU' for code in borders().codes_at(np.column_stack((la,lo))))
+    return all(code==cc for code in borders().codes_at(np.column_stack((la,lo))))
 
 @lru_cache(16384)
 def zone(y,x):
     if y is None or x is None or not 41<=y<=82:return ''
+    if 51<=y<=56.4 and 23<=x<=33 and country(y,x)=="BY":return "Belarus"
     if x<0:x+=360
     if x<19 or x>191:return ''
     if x<23.9 and y<56:z='Baltic'
@@ -57,6 +69,7 @@ def choose(s,lo,hi):
     if s.shop or s.plain or s.windows is False or not 2.35<=s.height/f<=4.35:return ''
     if f<=2 and area<=280 and (s.cls in ('house','residential','detached','dacha','cabin','bungalow') or (unknown and area>=50)) and k%100<75 and hi-lo<2.8:return 'home'
     if not (unknown or s.cls in ('apartments','residential')) or f<2 or area<105:return ''
+    if z=='Belarus' and (f>5 or k%100>=23):return ''
     if z in ('Baltic','Karelia') and f>5 or z=='Siberia' and f>9:return ''
     if k%100>=(72 if z=='North' else 52):return ''
     if z=='North' and f>=3 and len(r)==4 and min(L)>6 and hi-lo<1.4 and max(abs((e*np.roll(e,1,axis=0)).sum(1)/(L*np.roll(L,1))))<.05:return 'piles'
@@ -101,11 +114,11 @@ def draw(m,s,r,z0,top,lite,materials,kind,tok=None):
     colors=['ffffff',palette[(k//100)%4] if z!='Coast' else 'fdfbf6','443632','575f62','b7442d','417676','bcc9ce','e7cb83','314656']
     e=np.roll(r,-1,axis=0)-r;L=np.linalg.norm(e,axis=1)
     front=s.front if s.front in range(len(r)) and L[s.front]>=5.5 else int(L.argmax())
-    if home:wall={'North':0,'Siberia':0,'Karelia':1,'Baltic':21,'South':(21,2,15)[k//100%3],'Coast':15,'Pacific':3,'Sakhalin':1}[z]
-    elif plant or shop:wall=21 if z in ('Baltic','Karelia','South','Coast') else 13 if plant and east else 14
+    if home:wall={'Belarus':(0,1,21,2)[k//101%4],'North':0,'Siberia':0,'Karelia':1,'Baltic':21,'South':(21,2,15)[k//100%3],'Coast':15,'Pacific':3,'Sakhalin':1}[z]
+    elif plant or shop:wall=21 if z in ('Baltic','Karelia','South','Coast','Belarus') else 13 if plant and east else 14
     elif east:wall=10 if f>=12 else 9
     elif south:wall=15 if z=='Coast' or f>6 else (2,21)[k//100%2]
-    else:wall={'Karelia':1,'Baltic':21}.get(z,15)
+    else:wall={'Belarus':21,'Karelia':1,'Baltic':21}.get(z,15)
     col=1 if wall in (14,15,13) else 0
     base=g+(1.42 if raised else .28)
     h=(top-base)/f
@@ -250,7 +263,7 @@ def gantry(m,r,z0,top,H,lite,materials,tok):
     return True
 
 # Approximate urban cores in degrees and km. Preserve the original mix here.
-HUBS=(
+HUBS=belarus.HUBS+(
     (55.75,37.62,46), (59.94,30.32,35), (43.59,39.73,33), # Moscow, St Petersburg, Sochi
     (55.03,82.92,23), (56.84,60.61,22), (55.79,49.12,21), # Novosibirsk, Ekaterinburg, Kazan
     (56.33,44.00,20), (55.16,61.40,19), (53.20,50.15,20),
@@ -262,7 +275,7 @@ HUBS=(
 @lru_cache(32768)
 def older_area(lat,lon):
     if lat is None or lon is None or not 41<=lat<=82:return False
-    if borders().at(float(lat),float(lon))!='RU':return False
+    if not contains(lat,lon):return False
     scale=math.cos(math.radians(lat))
     return not any(abs(lat-y)<.5 and ((lat-y)**2+((lon-x)*scale)**2)*111**2<=r*r
                    for y,x,r in HUBS)

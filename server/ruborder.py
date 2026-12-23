@@ -19,8 +19,11 @@ LANG={
  'CN':('КИТАЙ','俄罗斯   •   中国','边防检查'),
  'MN':('МОНГОЛИЯ','ОРОС   •   МОНГОЛ','ХИЛИЙН ХЯНАЛТ')}
 SITES=json.loads((Path(__file__).parent/'data/ru_crossings.json').read_bytes())
+RU_COUNT=len(SITES)
+SITES.extend([[54.54267,25.70504,'LT','Каменны Лог'],[55.82089,27.63393,'LV','Грыгароўшчына'],
+              [52.1237,23.57778,'PL','Казловічы']])
 LL=np.array([r[:2] for r in SITES])
-COL=['ffffff','203348','e7e8e1','386487','142938','7095a3','e3ac30','b72329','244778','5ee999','566574','989f9d','f7faf8']
+COL=['ffffff','203348','e7e8e1','386487','142938','7095a3','e3ac30','b72329','244778','5ee999','566574','989f9d','f7faf8','287048']
 class Kit(streetkit.Kit):
     def q(self,pts,t,c=0):self.faces.append((pts,0 if t==51 else t,c))
     def mesh(self,Mesh,mats,collision=False):
@@ -41,7 +44,8 @@ class Kit(streetkit.Kit):
 
 def draw(m,code,w,base,roof,paired,collision=False,lite=False):
     # Local x across the carriageway, y towards the arriving driver.
-    k=2+list(LANG).index(code)*2
+    by=code.startswith('BY-')
+    k=2+list(LANG).index(code.split('-')[-1])*2
     half=w*.5;edge=half+1.75
     def block(x,X,y,Y,z,Z,c):
         m.solid(x,X,y,Y,z,Z,0,c)
@@ -88,7 +92,7 @@ def draw(m,code,w,base,roof,paired,collision=False,lite=False):
         for yy in (-3.05,3.05):
             # Diagonal struts from the post to the transverse beams.
             m.tube((x,yy,roof-1.55),(x-side*1.72,yy,roof+.06),.113,10)
-            for j,col in enumerate((7,8,0)):
+            for j,col in enumerate((13,7,7) if by else (7,8,0)):
                 b(-.255,.255,yy-.255,yy+.255,3.55+j*.26,3.808+j*.26,col)
         # Raised boom, signal and striped protective bollards remain on the island.
         xx=-side*.74
@@ -192,11 +196,11 @@ def plan(md,frame,box,ground,sign_inputs,scenery):
             grid=np.array([c+u*a+v*b for a in np.linspace(-w/2,w/2,7) for b in (-4.,0.,4.)]+
                           [q+v*b for q in feet for b in (-4.,0.,4.)])
             lats,lons,_=frame.enu_to_geodetic(grid[:,0],grid[:,1],0.)
-            if not all(code=='RU' for code in streetkit.russian.borders().codes_at(np.column_stack((lats,lons)))):continue
+            if not all(cc==('RU' if idx<RU_COUNT else 'BY') for cc in streetkit.russian.borders().codes_at(np.column_stack((lats,lons)))):continue
             z=np.asarray(frame.geodetic_to_enu(lats,lons,np.asarray(ground(lats,lons),float))[2])
             if not np.isfinite(z).all() or np.ptp(z)>1.15:continue
             base=float(z[21:].max());roof=max(base+6.65,float(z.max())+6.8)
-            result.append((c-np.array([x,y]),u,code,w,base,roof,paired))
+            result.append((c-np.array([x,y]),u,code if idx<RU_COUNT else 'BY-'+code,w,base,roof,paired))
             LOG.info('RU crossing %s %s %.5f %.5f width %.1f',name,code,lat,lon,w)
     return result
 
@@ -205,7 +209,11 @@ def mesh(jobs,Mesh,mats,collision=False,lite=False):
     for c,u,*args in jobs:
         kit.wall(c,u)
         draw(kit,*args,collision=collision,lite=lite)
-    return kit.mesh(Mesh,mats,collision)
+    result=kit.mesh(Mesh,mats,collision)
+    if not collision and result and jobs[0][2].startswith('BY-'):
+        import belarus
+        return belarus.local_mesh(result)
+    return result
 
 def guards(jobs,origin):
     for c,u,code,w,base,roof,paired in jobs:

@@ -79,7 +79,7 @@ def main():
     prepare.build()
     try:
         install(USER)
-        print('BeamNG.Earth Russia:',mode,'| Wait for earthd listening. Then launch BeamNG.drive directly through Steam.',flush=True)
+        print('BeamNG.Earth Russia and Belarus:',mode,'| Wait for earthd listening. Then launch BeamNG.drive directly through Steam.',flush=True)
         with (ROOT/'server.log').open('wb') as log:
             with subprocess.Popen(command(USER,ROOT/'.cache'),cwd=RUNTIME,stdout=subprocess.PIPE,stderr=subprocess.STDOUT) as proc:
                 try:

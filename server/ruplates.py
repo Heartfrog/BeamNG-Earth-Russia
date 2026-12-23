@@ -1,9 +1,9 @@
 """Address plaques in building-local coordinates. No invented house numbers."""
-import re,logging
+import re,logging,belarus,russian
 import numpy as np
 import ruaddressdata as data, rusigns
 MAT='bne_ru_addresses'
-CHARS=' АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ0123456789-./_'
+CHARS=' АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ0123456789-./_' + "ІЎ'"
 LOG=logging.getLogger('earthd.ruaddress')
 def street(s):
     s=' '.join(str(s or '').upper().replace('–','-').split())
@@ -15,10 +15,10 @@ def street(s):
 
 def number(s):
     s=re.sub(r'\s+','',str(s or '').upper()).translate(str.maketrans('ABCEHKMOPTX','АВСЕНКМОРТХ'))
-    return s if re.fullmatch(r'[0-9][0-9А-ЯЁ/-]{0,8}',s) else ''
+    return s if re.fullmatch(r'[0-9][0-9А-ЯЁІЎ/-]{0,8}',s) else ''
 
 def valid(s):
-    return 3<=len(s)<=34 and re.search('[А-ЯЁ]',s) and all(ch in CHARS[:-1] for ch in s)
+    return 3<=len(s)<=34 and re.search('[А-ЯЁІЎ]',s) and all(ch in CHARS and ch!='_' for ch in s)
 
 def plaque(center,normal,label,num,style=0,scale=1.,back=False):
     # UV cells are padded, with separate strips for the enamel and border.
@@ -136,6 +136,9 @@ def frontage(s,ground,a,b):
 
 class Batch:
     def __init__(self,md,frame,box):
+        by=russian.is_by(frame,box)
+        normalize=belarus.street if by else street
+        aliases={}
         self.signs=[];self.labels=[]
         origin=np.asarray(box[:2])
         rows=[];starts=[];ends=[];names=[]
@@ -152,8 +155,13 @@ class Batch:
                 lo=road.coord_off[road.ring_off[road.part_off[j]]]
                 hi=road.coord_off[road.ring_off[road.part_off[j+1]]]
                 if not mask[lo:hi].any():continue
-                label=street(name)
-                if not valid(label):continue
+                label=normalize(name)
+                if by and 'name_be' in road.attrs:
+                    local=normalize(road.attrs['name_be'][j])
+                    if valid(local):
+                        aliases.setdefault(label,set()).add(local)
+                        label=local
+                if not valid(label) or (not by and any(c in label for c in CHARS[CHARS.index('_')+1:])):continue
                 for part in road.parts(j,xy):
                     for line in part:
                         if len(line)<2:continue
@@ -165,7 +173,10 @@ class Batch:
             pts=np.column_stack(frame.geodetic_to_enu(np.array(lat),np.array(lon),0.)[:2])-origin
             ids=np.flatnonzero(((pts>=-110)&(pts<=np.subtract(box[2:],origin)+110)).all(1))
             self.points=pts[ids]
-            self.addresses=[(street(rows[j][2]),number(rows[j][3])) for j in ids]
+            for j in ids:
+                name=normalize(rows[j][2])
+                if len(aliases.get(name,()))==1:name=next(iter(aliases[name]))
+                self.addresses.append((name,number(rows[j][3])))
 
     def visit(self,item,mesh):
         s,lo,hi=item

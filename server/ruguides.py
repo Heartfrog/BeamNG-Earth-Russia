@@ -1,5 +1,5 @@
 """Russian direction and roadside service panels in the optional sign stream."""
-import logging, os, re
+import logging, os, re, russian, belarus
 from pathlib import Path
 from functools import lru_cache
 import numpy as np
@@ -13,6 +13,8 @@ STYLE=dict(ru=True,board={k:dict(bg=c,ink=ink,trim=ink) for k,c,ink in
     [('urban',WHITE,[15]*3),('road',BLUE,WHITE),('freeway',GREEN,WHITE)]},
     plates={'ru':[0,BLUE,WHITE,WHITE],'e':[0,GREEN,WHITE,WHITE]})
 
+BY_STYLE=dict(STYLE,by=True,plates={**STYLE['plates'],'by':[0,[187,28,37],WHITE,WHITE]})
+
 def route(text):
     s=re.sub(r'\s+','',str(text).upper()).replace('–','-').replace('Е','E')
     if re.fullmatch(r'E-?\d{1,3}',s):return s.replace('-','')
@@ -20,7 +22,8 @@ def route(text):
     m=re.fullmatch(r'(Р?\d{0,2}[МАРКН])-?(\d{1,5}(?:-\d{1,3})?)',s)
     return '-'.join(m.groups()) if m else ''
 
-def plate(ref):
+def plate(ref,by=False):
+    if by and ref.startswith(('М-','Р-')):return 0,'by'
     if ref:return (1,'e') if ref.startswith('E') else (0,'ru')
 
 @lru_cache(8)
@@ -28,6 +31,7 @@ def reader(root,fetcher):
     return placenames.PlaceNames(root,fetcher)
 
 def towns(md,lat,lon):
+    cc=russian.country(float(lat),float(lon)) or "RU"
     src=reader(md.cache_dir,md.fetcher)
     found={}
     nearby=set(placenames.cells_for(lat,lon,24000))
@@ -37,13 +41,16 @@ def towns(md,lat,lon):
         except Exception:
             log.debug('Locality cell unavailable %s',key,exc_info=True)
             continue
-        for i in np.flatnonzero((t['country']=='RU') & (t['subtype']=='locality')):
+        for i in np.flatnonzero((t['country']==cc) & (t['subtype']=='locality')):
             name=str(t['name'][i]).strip()
+            if cc=='BY':
+                local=str(t['name_be'][i]).strip() if 'name_be' in t else ''
+                name=local if local and local not in ('None','nan') else belarus.town(name)
             pop=float(t['population'][i])
             cls=str(t['class'][i])
             if not re.search('[А-Яа-яЁё]',name):continue
             if cls not in ('city','town','megacity') and not (cls=='village' and pop>=3000):continue
-            found[t['id'][i]]={'cc':'RU','name':name.upper(),'pop':int(pop) if np.isfinite(pop) else 0,
+            found[t['id'][i]]={'cc':cc,'name':name.upper(),'pop':int(pop) if np.isfinite(pop) else 0,
                 'class':'city' if cls=='megacity' else cls,'lon':t['lon'][i],'lat':t['lat'][i]}
     return ds.Places(dict(places=list(found.values())))
 
@@ -76,7 +83,8 @@ CATEGORIES={'gas_station':'fuel','fueling_station':'fuel','restaurant':'food','c
             'fast_food_restaurant':'food','motel':'bed','hotel':'bed','auto_repair':'repair',
             'auto_repair_shop':'repair','car_wash':'wash'}
 
-def facilities(md,frame,tx,ty):
+def facilities(md,frame,tx,ty,by=False):
+    categories=dict(CATEGORIES,hospital='hospital') if by else CATEGORIES
     keys=roads.cells_of_tile(frame,tx,ty,margin=165)
     seen=set()
     if hasattr(md,'osm_fuel_cached'):
@@ -86,13 +94,13 @@ def facilities(md,frame,tx,ty):
         f=md.cell(key,layers=('places',),kind='prefetch').layers.get('places')
         if f is None or 'basic_category' not in f.attrs:continue
         xy=None
-        for i in np.flatnonzero(np.isin(f.attrs['basic_category'],list(CATEGORIES))):
+        for i in np.flatnonzero(np.isin(f.attrs['basic_category'],list(categories))):
             if f.ids[i] in seen:continue
             seen.add(f.ids[i])
             if 'operating_status' in f.attrs and 'closed' in str(f.attrs['operating_status'][i]).lower():continue
             if 'confidence' in f.attrs and float(f.attrs['confidence'][i] or 1)<.65:continue
             if xy is None:xy=f.xy_in(frame)
-            yield xy[f.coord_off[f.ring_off[f.part_off[i]]],:2],CATEGORIES[f.attrs['basic_category'][i]]
+            yield xy[f.coord_off[f.ring_off[f.part_off[i]]],:2],categories[f.attrs['basic_category'][i]]
 
 def service(pin,main):
     near=ex._nearest(pin,main)
@@ -118,7 +126,10 @@ def icon(kind,metres,out,vfs):
         im=Image.new('RGB',(384,576),tuple(BLUE));g=ImageDraw.Draw(im)
         g.rectangle((32,32,352,352),'white')
         def line(*points,w=15):g.line(points,'black',w,joint='curve')
-        if kind=='fuel':
+        if kind=='hospital':
+            g.rectangle((155,75,229,307),'#00944b')
+            g.rectangle((76,154,308,228),'#00944b')
+        elif kind=='fuel':
             g.rounded_rectangle((100,88,230,282),12,'black');g.rectangle((115,108,215,170),'white')
             g.rectangle((82,277,246,295),'black')
             line((224,189),(247,189),(251,259),(286,259),(286,146),(249,106))
@@ -144,16 +155,17 @@ def icon(kind,metres,out,vfs):
         imagery.write_dds(str(file),np.asarray(im.resize((512,512),Image.Resampling.LANCZOS)))
     return key,vfs+'/'+file.name,1.02,1.53
 
-def panel(turn,names,refs,metres,kind,out,vfs):
+def panel(turn,names,refs,metres,kind,out,vfs,by=False):
     ds._set_fonts()
-    marks=[(plate(r)[1],r) for r in refs]
+    marks=[(plate(r,by)[1],r) for r in refs]
     dests=[(n,'',metres if i==0 else '') for i,n in enumerate(names)]
     if not dests: dests=[(refs[0],'',metres)];marks=marks[1:]
-    return ds._face(out,vfs,STYLE,sorted({k for k,_ in marks}),kind,
+    return ds._face(out,vfs,BY_STYLE if by else STYLE,sorted({k for k,_ in marks}),kind,
                     [(turn,marks,dests)],dict(ds.styles()['face'],cap_m=.27))
 
 def build(md,frame,tx,ty,elev,ctx,decks,out,vfs,dirs,aid):
     box=roads.tile_bbox(tx,ty)
+    by=russian.is_by(frame,box)
     x,y,X,Y=box
     lat,lon,_=frame.enu_to_geodetic((x+X)/2,(y+Y)/2,0.)
     la,lo,_=frame.enu_to_geodetic(np.array([x,X,x,X]),np.array([y,y,Y,Y]),0.)
@@ -186,7 +198,8 @@ def build(md,frame,tx,ty,elev,ctx,decks,out,vfs,dirs,aid):
                 v=near[7]*(sp.dir or 1) if sp.oneway else ex._travel(near,d)
                 if v@d<.85:continue
                 kind='freeway' if sp.cls=='motorway' else 'road'
-                put(near[6],v,sp,panel(turn,names,refs,metres,kind,out,vfs),(names,refs,metres))
+                if by:names=[belarus.town(name) for name in names]
+                put(near[6],v,sp,panel(turn,names,refs,metres,kind,out,vfs,by),(names,refs,metres))
         except Exception:log.warning('RU exit data unavailable',exc_info=True)
     base=None;faces={}
     if dirs:
@@ -194,11 +207,11 @@ def build(md,frame,tx,ty,elev,ctx,decks,out,vfs,dirs,aid):
             pl=towns(md,lat,lon)
             if len(pl.names):
                 base,faces=ds.build_tile(md,frame,tx,ty,elev,ctx,decks,False,False,out,vfs,
-                                        show_en=False,aid=aid,russian=(pl,STYLE,used,overhead))
+                                        show_en=False,aid=aid,russian=(pl,BY_STYLE if by else STYLE,used,overhead))
         except Exception:log.warning('RU junction data unavailable',exc_info=True)
     if main:
         try:
-            for pin,kind in facilities(md,frame,tx,ty):
+            for pin,kind in facilities(md,frame,tx,ty,by):
                 if not (x-150<pin[0]<X+150 and y-150<pin[1]<Y+150):continue
                 hit=service(pin,main)
                 if not hit:continue

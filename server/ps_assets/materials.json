@@ -426,5 +426,165 @@
       }
     ],
     "class": "Material"
+  },
+  "bne_by_arcade": {
+    "name": "bne_by_arcade",
+    "mapTo": "bne_by_arcade",
+    "version": 1.5,
+    "persistentId": "cae4a0a3-baa5-586d-9bc3-d253d1de512b",
+    "Stages": [
+      {
+        "baseColorMap": "/levels/beamng_earth/art/shapes/beamngEarth/bne_by_arcade.color.png",
+        "baseColorFactor": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "roughnessFactor": 0.62,
+        "metallicFactor": 0,
+        "vertColor": true
+      }
+    ],
+    "class": "Material"
+  },
+  "bne_by_business": {
+    "name": "bne_by_business",
+    "mapTo": "bne_by_business",
+    "version": 1.5,
+    "persistentId": "096c763f-ba5f-5a34-bdb6-4bb7bdcf80b8",
+    "Stages": [
+      {
+        "baseColorMap": "/levels/beamng_earth/art/shapes/beamngEarth/bne_by_business.color.png",
+        "baseColorFactor": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "roughnessFactor": 0.34,
+        "metallicFactor": 0,
+        "vertColor": true
+      }
+    ],
+    "class": "Material"
+  },
+  "bne_by_ps5_shops": {
+    "name": "bne_by_ps5_shops",
+    "mapTo": "bne_by_ps5_shops",
+    "version": 1.5,
+    "persistentId": "f16b0cf9-6b92-5e9b-a5b0-3af83a29478b",
+    "Stages": [
+      {
+        "baseColorMap": "/levels/beamng_earth/art/shapes/beamngEarth/bne_by_ps5_shops.color.png",
+        "baseColorFactor": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "roughnessFactor": 0.86,
+        "metallicFactor": 0
+      }
+    ],
+    "class": "Material"
+  },
+  "bne_by_street": {
+    "name": "bne_by_street",
+    "mapTo": "bne_by_street",
+    "version": 1.5,
+    "persistentId": "e06d1f5c-6234-519d-aa3c-9b7f3761395e",
+    "Stages": [
+      {
+        "baseColorMap": "/levels/beamng_earth/art/shapes/beamngEarth/bne_by_street.color.png",
+        "baseColorFactor": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "roughnessFactor": 0.86,
+        "metallicFactor": 0,
+        "vertColor": true
+      }
+    ],
+    "class": "Material"
+  },
+  "bne_by_addresses": {
+    "name": "bne_by_addresses",
+    "mapTo": "bne_by_addresses",
+    "version": 1.5,
+    "persistentId": "87b1ead4-a7f0-5775-a6d3-7a15f2ecd56f",
+    "Stages": [
+      {
+        "baseColorMap": "/levels/beamng_earth/art/shapes/beamngEarth/bne_by_addresses.color.png",
+        "baseColorFactor": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "roughnessFactor": 0.86,
+        "metallicFactor": 0,
+        "vertColor": true
+      }
+    ],
+    "class": "Material"
+  },
+  "bne_by_lettering": {
+    "name": "bne_by_lettering",
+    "mapTo": "bne_by_lettering",
+    "version": 1.5,
+    "persistentId": "255a5653-b0aa-59e1-8c70-dff2509fc34e",
+    "Stages": [
+      {
+        "baseColorMap": "/levels/beamng_earth/art/shapes/beamngEarth/bne_by_lettering.color.png",
+        "roughnessFactor": 0.8,
+        "metallicFactor": 0
+      }
+    ],
+    "class": "Material"
+  },
+  "bne_by_traffic": {
+    "name": "bne_by_traffic",
+    "mapTo": "bne_by_traffic",
+    "version": 1.5,
+    "persistentId": "4b2d3842-ac1a-535f-be89-22201eb70ab2",
+    "Stages": [
+      {
+        "baseColorMap": "/levels/beamng_earth/art/shapes/beamngEarth/bne_by_traffic.color.png",
+        "baseColorFactor": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "roughnessFactor": 0.52,
+        "metallicFactor": 0,
+        "vertColor": true
+      }
+    ],
+    "class": "Material"
+  },
+  "bne_by_border": {
+    "name": "bne_by_border",
+    "mapTo": "bne_by_border",
+    "version": 1.5,
+    "persistentId": "f98e11e2-8c10-5444-8ed0-647fa41879e1",
+    "Stages": [
+      {
+        "baseColorMap": "/levels/beamng_earth/art/shapes/beamngEarth/bne_by_border.color.png",
+        "baseColorFactor": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "roughnessFactor": 0.86,
+        "metallicFactor": 0,
+        "vertColor": true
+      }
+    ],
+    "class": "Material"
   }
 }
