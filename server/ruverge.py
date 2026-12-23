@@ -4,7 +4,23 @@ import numpy as np
 from rudetail import roll
 
 LAWN=8
-METAL="bne_bld_fac_grey"
+METAL="bne_ru_steel"
+SURFACES=("bne_ru_meadow","bne_ru_parched","bne_ru_grit","bne_ru_fractured")
+
+def style(w,frame):
+    if frame is None:return (0,0,0)
+    from russian import HUBS
+    x,y=w["pts"][len(w["pts"])//2][:2]
+    lat,lon,_=frame.enu_to_geodetic(float(x),float(y),0.)
+    scale=math.cos(math.radians(lat))
+    central=any(math.hypot(lat-a,(lon-b)*scale)*111<r*.31 for a,b,r in HUBS)
+    key=(w["fid"],w["side"])
+    grass=roll(key,"turf")
+    surface=roll(key,"paving")
+    fence=roll(key,"steel")
+    return (0 if grass<(76 if central else 38) else 1 if grass<(96 if central else 76) else 2,
+            3 if surface<(1 if central else 15) else 4 if surface<(6 if central else 42) else 0,
+            0 if fence<44 else 1 if fence<72 else 2)
 
 def choice(walk,width):
     if (not walk.get("ru_kerb") or walk.get("fid") is None or width<2.1
@@ -15,7 +31,7 @@ def choice(walk,width):
     if roll(key,"verge")>=90:return None
     return roll(key,"rails")<50
 
-def prepare(walks,drives,props):
+def prepare(walks,drives,props,frame=None):
     import roads,sidewalks
     # Store distances along the kerb so geotile frame changes preserve openings.
     lines=[(np.asarray(d["n"])[:,:2],float(d["w"])/2) for d in drives
@@ -26,6 +42,7 @@ def prepare(walks,drives,props):
         if "pts" not in w or "side" not in w or len(w["pts"])<2:continue
         width=w.get("w",roads.SIDEWALK["w"])
         if choice(w,width) is None:continue
+        w["ru_style"]=style(w,frame)
         curb,n=sidewalks.run_geometry(w["pts"],w["side"],width,w.get("end_n"))
         cuts=list(w.get("drives",()))
         if lines:cuts.extend(roads.walk_drives(w["pts"],lines,curb))
@@ -65,9 +82,9 @@ def split_access(piece,cuts):
         result[13]=data
     return tuple(result)
 
-def decorate(mesh,piece,origin,settings):
+def decorate(mesh,piece,origin,settings,base):
     """Reassign the inner slab triangles, retaining the exact road grade and crossfall."""
-    rail,cuts=settings
+    rail,cuts,(grass,paving,fence)=settings
     p,t,uv,m=mesh
     curb=piece[1]-origin
     out=piece[2]
@@ -81,6 +98,7 @@ def decorate(mesh,piece,origin,settings):
           np.ascontiguousarray(curb[1:,:2]),np.full(len(d),1.08))
     ids=np.flatnonzero(((m==1)|(m==3)| (m==5)|(m>=12)) & np.asarray(near,bool)[t].all(1))
     if not len(ids):return mesh,None
+    strip=ids
     gaps=[(a-.85,b+.85) for a,b in [*piece[4],*cuts]]
     if gaps:
         # Leave both triangles of a bay paved if it straddles an opening.
@@ -102,14 +120,22 @@ def decorate(mesh,piece,origin,settings):
     vertices,indices=np.unique(t[ids].ravel(),return_inverse=True)
     t=t.copy();m=m.copy()
     t[ids]=len(p)+indices.reshape(-1,3)
-    m[ids]=LAWN
+    m[ids]=base+grass-1 if grass else LAWN
+    if paving:
+        # Preserve kerbs, driveway openings and tactile pads.
+        top=np.flatnonzero((m==1)|(m==3)|(m==5)|((m>=12)&(m<base)))
+        top=np.setdiff1d(top,strip)
+        m[top]=base+paving-1
+        uv=uv.copy()
+        slab=np.unique(t[top])
+        uv[slab]=(p[slab,:2]+origin[:2])/3
     result=(np.vstack((p,p[vertices])),t,np.vstack((uv,(p[vertices,:2]+origin[:2])/3)),m)
     if not rail:return result,None
     path=curb.copy()
     path[:,:2]+=out*.34
     hv=piece[13].get("hv") if len(piece)>13 and piece[13] else None
     path[:,2]+=piece[6] if hv is None or np.size(hv)!=len(path) else hv
-    return result,(path,s,gaps)
+    return result,(path,s,gaps,fence)
 
 def rail_mesh(paths,material,limit):
     # Uprights every 2.5 m, two horizontal steel rails and square joint plates.
@@ -137,7 +163,8 @@ def rail_mesh(paths,material,limit):
             faces.extend(((i+j,i+k,i+8+k),(i+j,i+8+k,i+8+j)))
         for j in range(1,7):
             faces.extend(((i,i+j+1,i+j),(i+8,i+8+j,i+8+j+1)))
-    for path,s,gaps in paths:
+    for path,s,gaps,style_id in paths:
+        levels=((.36,.78),(.22,.51,.8),(.15,.8))[style_id]
         last=2.2
         for left,right in sorted(gaps)+[(s[-1]-2.2,s[-1])]:
             end=min(left-.45,s[-1]-2.2)
@@ -152,13 +179,23 @@ def rail_mesh(paths,material,limit):
                     tangent=at(q+.1)-at(q-.1)
                     tangent[2]=0
                     tangent/=max(np.linalg.norm(tangent),1e-8)
-                    for h in (.36,.78):plate(a+z*h,tangent)
+                    if not style_id:
+                        for h in levels:plate(a+z*h,tangent)
                 for x,y in zip(joints,joints[1:]):
                     a,b=at(x),at(y)
                     if np.linalg.norm((a-b)[:2])<.002:continue
-                    for h in (.36,.78):beam(a+z*h,b+z*h,.045,.045)
+                    for h in levels:beam(a+z*h,b+z*h,.045,.045)
+                    if style_id==2:
+                        # Continue each diagonal across intermediate grade samples.
+                        k=np.searchsorted(stations,(x+y)/2)
+                        lo,hi=stations[k-1:k+1]
+                        for start,end_h in ((.15,.8),(.8,.15)):
+                            def brace(q):return start+(end_h-start)*(q-lo)/(hi-lo)
+                            beam(a+z*brace(x),b+z*brace(y),.029,.042)
                     beam(a+z*.41,b+z*.41,.07,.82,True)
             last=max(last,right+.45)
     def mesh(v,f,mat):
-        return np.array(v),np.array(f,np.int64),np.asarray(v)[:,:2],np.full(len(f),mat,np.int64)
+        xyz=np.asarray(v)
+        uv=(xyz-xyz[0])@np.array([[1.,.22],[-.32,1.],[.52,1.18]])
+        return xyz,np.array(f,np.int64),uv,np.full(len(f),mat,np.int64)
     if sf:return mesh(vertices,faces,material),mesh(solid,sf,0)

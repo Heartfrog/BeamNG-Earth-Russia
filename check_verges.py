@@ -68,3 +68,31 @@ for version in (False,True):
     lawn=p[t[m==rv.LAWN],0]
     assert len(lawn) and not np.any((lawn.min(1)<37)&(lawn.max(1)>33))
 print('Verge tests passed')
+import geodesy,json
+mats=json.loads(Path('server/ps_assets/materials.json').read_bytes())
+for name in (*rv.SURFACES,rv.METAL):
+    assert mats[name]['mapTo']==name
+    assert (Path('textures')/Path(mats[name]['Stages'][0]['baseColorMap']).name).is_file()
+for center in (True,False):
+    frame=geodesy.EnuFrame(55.75 if center else 56.4,37.62)
+    choices=[rv.style(street(i),frame) for i in range(1000)]
+    counts=[sum(s[1]==i for s in choices) for i in (0,3,4)]
+    print('Central',center,'original/gravel/fractured',counts)
+    assert counts[0]>880 if center else 490<counts[0]<680
+    assert {s[2] for s in choices}=={0,1,2}
+for version in (False,True):
+    sw.V2=version
+    for variant in (0,1,2):
+        w=street(fid)
+        w['ru_style']=(1+variant%2,3+variant%2,variant)
+        b=sw.Builder((0,0,0),collision=True)
+        b.add_walk(w,2.5)
+        p,t,u,m=b.arrays()
+        used={b.materials[i] for i in np.unique(m)}
+        assert {rv.METAL,rv.SURFACES[variant%2],rv.SURFACES[2+variant%2]}<=used
+        assert np.isfinite(u).all()
+        with tempfile.TemporaryDirectory() as td:
+            out=str(Path(td)/'walk.cdae')
+            b.write(out)
+            assert used<={item['name'] for item in cdae.read(out)['materials']}
+print('Street material exports passed')

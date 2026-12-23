@@ -312,5 +312,105 @@
       }
     ],
     "class": "Material"
+  },
+  "bne_ru_steel": {
+    "name": "bne_ru_steel",
+    "mapTo": "bne_ru_steel",
+    "version": 1.5,
+    "persistentId": "efb2dad4-d4d4-52ee-972d-8922f638bfd2",
+    "Stages": [
+      {
+        "baseColorMap": "/levels/beamng_earth/art/shapes/beamngEarth/bne_ru_steel.color.png",
+        "baseColorFactor": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "roughnessFactor": 0.52,
+        "metallicFactor": 0.36
+      }
+    ],
+    "class": "Material"
+  },
+  "bne_ru_meadow": {
+    "name": "bne_ru_meadow",
+    "mapTo": "bne_ru_meadow",
+    "version": 1.5,
+    "persistentId": "49534d7e-e0c4-5c43-b845-bd9fda295ed2",
+    "Stages": [
+      {
+        "baseColorMap": "/levels/beamng_earth/art/shapes/beamngEarth/bne_ru_meadow.color.png",
+        "baseColorFactor": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "roughnessFactor": 0.94,
+        "metallicFactor": 0
+      }
+    ],
+    "class": "Material"
+  },
+  "bne_ru_parched": {
+    "name": "bne_ru_parched",
+    "mapTo": "bne_ru_parched",
+    "version": 1.5,
+    "persistentId": "86abf2bf-0475-5d7d-a3fa-7a74265bb382",
+    "Stages": [
+      {
+        "baseColorMap": "/levels/beamng_earth/art/shapes/beamngEarth/bne_ru_parched.color.png",
+        "baseColorFactor": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "roughnessFactor": 0.94,
+        "metallicFactor": 0
+      }
+    ],
+    "class": "Material"
+  },
+  "bne_ru_grit": {
+    "name": "bne_ru_grit",
+    "mapTo": "bne_ru_grit",
+    "version": 1.5,
+    "persistentId": "e493fe72-81cb-5e51-bba0-224b545f952d",
+    "Stages": [
+      {
+        "baseColorMap": "/levels/beamng_earth/art/shapes/beamngEarth/bne_ru_grit.color.png",
+        "baseColorFactor": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "roughnessFactor": 0.94,
+        "metallicFactor": 0
+      }
+    ],
+    "class": "Material"
+  },
+  "bne_ru_fractured": {
+    "name": "bne_ru_fractured",
+    "mapTo": "bne_ru_fractured",
+    "version": 1.5,
+    "persistentId": "ef355e97-6613-5640-83bf-67df2e037598",
+    "Stages": [
+      {
+        "baseColorMap": "/levels/beamng_earth/art/shapes/beamngEarth/bne_ru_fractured.color.png",
+        "baseColorFactor": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "roughnessFactor": 0.94,
+        "metallicFactor": 0
+      }
+    ],
+    "class": "Material"
   }
 }

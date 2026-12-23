@@ -347,7 +347,7 @@ class Builder:
             import ruverge
             rail=ruverge.choice(walk,width)
             if rail is not None:
-                self.verges[id(self.pieces[-1])]=(rail,walk.get("ru_cuts",walk.get("drives",())))
+                self.verges[id(self.pieces[-1])]=(rail,walk.get("ru_cuts",walk.get("drives",())),walk.get("ru_style",(0,0,0)))
 
     def _v2_last(self, v2):
         """Attach sidewalks v2's per-vertex data to the piece just added (its 14th field)."""
@@ -506,6 +506,8 @@ class Builder:
             from itertools import groupby
             import ruverge
             paths=[]
+            base=len(self.materials)
+            if self.verges:self.materials=(*self.materials,*ruverge.SURFACES)
             # Keep each verge with its own station ranges.
             def group(piece):
                 return piece[9:12],id(piece) if id(piece) in self.verges else None
@@ -551,7 +553,7 @@ class Builder:
                     drawn = P, T, UV, np.where(M == BRICK, mat, M)
                 settings=self.verges.get(id(ps[0])) if ps else None
                 if settings is not None:
-                    drawn,path=ruverge.decorate(drawn,ps[0],self.origin,settings)
+                    drawn,path=ruverge.decorate(drawn,ps[0],self.origin,settings,base)
                     if path is not None:paths.append(path)
                 full.append(drawn)
                 lean.append(collision)       # palette never changes collision geometry/materials
