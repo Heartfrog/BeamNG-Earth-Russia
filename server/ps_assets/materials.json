@@ -412,5 +412,19 @@
       }
     ],
     "class": "Material"
+  },
+  "bne_ru_lettering": {
+    "name": "bne_ru_lettering",
+    "mapTo": "bne_ru_lettering",
+    "version": 1.5,
+    "persistentId": "bb95efb1-c62a-506d-a553-34771e346afa",
+    "Stages": [
+      {
+        "baseColorMap": "/levels/beamng_earth/art/shapes/beamngEarth/bne_ru_lettering.color.png",
+        "roughnessFactor": 0.8,
+        "metallicFactor": 0
+      }
+    ],
+    "class": "Material"
   }
 }

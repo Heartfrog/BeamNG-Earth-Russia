@@ -122,6 +122,40 @@ def model(r,f,top,height,z0,front,style,roof,rise,seed,lite=False,across=False):
         mid=(A+B+C+D)*.25
         def xyz(a,h):return (float(a[0]),float(a[1]),float(h))
         l=(A+B)/2;rr=(C+D)/2
+        # Three curved sections swept between opposite gables.
+        if style<6 and f<=2 and seed//113%100<36 and rise>.35:
+            kind=seed//12011%3
+            for start,end in ((A,B),(C,D)):
+                span=np.linalg.norm(end-start)
+                tangent=(end-start)/span
+                outward=np.array([tangent[1],-tangent[0]])
+                def trim(x,X,z,Z,t,depth):
+                    def point(u,y):return xyz((start+end)/2+tangent*u+outward*depth,top+y)
+                    emit([point(x,z),point(X,z),point(X,Z),point(x,Z)],t)
+                trim(-span/2,span/2,0,.1,8,.02)
+                if rise>1.25 and span>3.6:
+                    half=min(.42,span*.075)
+                    for offset in ((0,),(-1.4,1.4),(-2.3,0,2.3))[kind]:
+                        c=offset*half
+                        trim(c-half,c+half,rise*.18,rise*.60,12,.055)
+                        if not lite:
+                            trim(c-half-.07,c+half+.07,rise*.18-.08,rise*.18,8,.065)
+                            trim(c-half-.07,c+half+.07,rise*.60,rise*.60+.08,8,.065)
+            steps=6 if lite else 12
+            def section(t):
+                u=abs(2*t-1)
+                return top+rise*(1-u**(1.6,2.,3.4)[kind])**(.62,.5,.8)[kind]
+            for j in range(steps):
+                t=j/steps;v=(j+1)/steps
+                p=xyz(A+(B-A)*t,section(t));q=xyz(A+(B-A)*v,section(v))
+                b=xyz(D+(C-D)*v,section(v));a=xyz(D+(C-D)*t,section(t))
+                emit([p,q,b,a],metal,[(t,0),(v,0),(v,1),(t,1)])
+                emit([xyz(l,top),q,p],style)
+                emit([xyz(rr,top),a,b],style)
+                if not lite and j in (0,steps-1):
+                    u0,u1=(a,p) if not j else (q,b)
+                    emit([(x,y,z-.14) for x,y,z in (u0,u1)]+[u1,u0],8)
+            return faces
         inset=min(.46,np.linalg.norm(B-A)/max(.1,2*np.linalg.norm(rr-l))) if roof=='hipped' else 0
         left=l+(rr-l)*inset;right=rr+(l-rr)*inset
         crown=top+rise

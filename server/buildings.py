@@ -36,7 +36,7 @@ import ps_flats as ps5
 import metro
 import pale
 import business
-import arcade,works,heritage,russian,streetkit
+import arcade,works,heritage,russian,streetkit,ruhomes
 import village
 import parish
 
@@ -160,7 +160,7 @@ MATERIALS = (FACADE, SHOP, OFFICE, ROOF_FLAT, ROOF_SLATE, ROOF_SHINGLE, SIDING, 
              STONE, MARBLE, BRICK_WALL, CONCRETE, SKY_WALL, LANDMARK_IRON, LANDMARK_STONE, LANDMARK_LAMP,
              LANDMARK_FLOODLIT, LANDMARK_DIAL) + francehouses.MATERIALS + (GLASSHOUSE, ROOF_TILES, LOBBY, ROOF_SLATE_ROUND,
                                                                   ROOF_SLATE_DARK, ROOF_WOOD, STONE_RUBBLE, CINDER,
-                                                                  SKY_WALL_DAY, ROOF_CORRUGATED) + ps5.MATS + (village.MAT,yards.MAT,metro.MAT,pale.MAT,business.MAT,arcade.MAT,works.MAT,heritage.MAT,russian.MAT,streetkit.MAT)
+                                                                  SKY_WALL_DAY, ROOF_CORRUGATED) + ps5.MATS + (village.MAT,yards.MAT,metro.MAT,pale.MAT,business.MAT,arcade.MAT,works.MAT,heritage.MAT,russian.MAT,streetkit.MAT,ruhomes.MAT)
 LOOKS = {
     "bne_bridge_steel": (METALWALL, (0.50, 0.52, 0.54)),
     "bne_marble": (MARBLE, (1.0, 1.0, 1.0)),
@@ -1767,7 +1767,7 @@ def plan(ring, attrs, neighbours=0, lat=None, lon=None, look=None, town=False, d
             and _hash01(seed, "eaves") < style.eaves[0]:
         eave = style.eaves[1] + (style.eaves[2] - style.eaves[1]) * _hash01(seed, "eave width")
     built=_year_of(attrs.get('_osm_year')) or _year_of(attrs.get('_year'))
-    historic=(2 if built else 1) if ru_site and 2<=nf<=6 and heritage.district(lat,lon,built) else 0
+    historic=(2 if built else 1) if ru_site and 2<=nf<=7 and heritage.district(lat,lon,built) else 0
     spec = Spec(ru_site=ru_site,ru_older=ps5.MODE=="russia" and 5<=(nf or 0)<=24 and russian.older_area(lat,lon),ru_zone=russian.zone(lat,lon) if ps5.MODE=="russia" else "",historic=historic,ring=ring, floors=nf, floor_h=floor_h, height=h, roof=roof, roof_mat=roof_mat, facade=facade,
                 band=band, shop=shop and not shed and nf >= 1, plain=plain, seed=seed, min_h=0.0, wall=wall,
                 windows=windows, steeple=(church and area < 2500 and roof not in DOME_ROOFS and not part
@@ -3432,6 +3432,10 @@ def build(specs_and_ground, lite=False):
         z0 = gmin - (SKIRT_LITE_M if lite else SKIRT_M) if mh <= 0.5 else base_z(spec, gmin, gmax) + mh
         z_eave = base_z(spec, gmin, gmax) + mh + spec.height
         if (ps5.ACTIVE.get() and spec.ru_site):
+            if ruhomes.school(spec,gmin,gmax):
+                ruhomes.draw(m,spec,ring,z0,z_eave,lite,MATERIALS,6)
+                _roof(m,spec,ring,z_eave,mat_idx,lite)
+                continue
             if heritage.choose(spec,gmin,gmax):
                 heritage.draw(m,spec,ring,z0,z_eave,lite,MATERIALS)
                 for hole in spec.holes or ():_walls(m,spec,hole,z0,z_eave,mat_idx,lite,hole=True)
@@ -3490,7 +3494,11 @@ def build(specs_and_ground, lite=False):
         if (ps5.ACTIVE.get() and spec.ru_site) and ps5.eligible(spec,gmin,gmax):
             variant=metro.choose(spec)
             if variant is None:
-                ps5.draw(m,spec,ring,z0,z_eave,lite,MATERIALS)
+                key=int(spec.seed*1000000007)
+                if not spec.shop and spec.floors<=16 and key//107%100<38 and sum(np.linalg.norm(np.roll(ring,-1,axis=0)-ring,axis=1))*spec.floors<1700:
+                    ruhomes.draw(m,spec,ring,z0,z_eave,lite,MATERIALS,key//10007%6)
+                else:
+                    ps5.draw(m,spec,ring,z0,z_eave,lite,MATERIALS)
                 _roof(m,spec,ring,z_eave,mat_idx,lite)
                 if not lite: _clutter(m,spec,ring,z_eave,mat_idx)
             else:

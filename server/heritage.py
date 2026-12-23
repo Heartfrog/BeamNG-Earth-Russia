@@ -14,7 +14,7 @@ def district(lat,lon,year):
     return any(((lat-y)*111)**2+((lon-x)*111*math.cos(math.radians(y)))**2<r*r for y,x,r in CENTRES)
 def choose(s,lo,hi):
     if not getattr(s,'historic',False) or s.cls not in ('','building','residential','apartments','mixed_use','house','commercial','office','hotel','retail'):return False
-    if not 2<=(s.floors or 0)<=6 or s.shop or s.ps_yard is not None or s.plain or s.windows is False or s.deck or s.portal or s.steeple or s.min_h or hi-lo>4:return False
+    if not 2<=(s.floors or 0)<=7 or s.shop or s.ps_yard is not None or s.plain or s.windows is False or s.deck or s.portal or s.steeple or s.min_h or hi-lo>4:return False
     if s.roof not in ('flat','hipped','gabled','mansard') or not 2.5<=s.height/s.floors<=5:return False
     r=s.ring
     if not 4<=len(r)<=80:return False
@@ -25,8 +25,10 @@ def choose(s,lo,hi):
 def draw(m,s,r,z0,top,lite,materials):
     a=Kit(lite)
     seed=int(s.seed*1000000007)
-    style=seed//100%3
+    style=seed//100%5 if s.floors>=4 else seed//100%3
     colors=['fff8e9',PAINT[seed//300%8],'b7a996','ffffff','57504a']
+    if style==3:colors[1]='a75941'
+    if style==4:colors[1]='aac4b6'
     e=np.roll(r,-1,axis=0)-r
     edges=np.linalg.norm(e,axis=1)
     front=s.front if s.front in range(len(r)) and edges[s.front]>=8 else int(edges.argmax())
@@ -45,12 +47,22 @@ def draw(m,s,r,z0,top,lite,materials):
             for f in range(s.floors):
                 y=z+f*h
                 door=j==front and not f and i==n//2
-                arch=not f or (style==1 and f==s.floors-1)
+                arch=not f or (style==3 and f==1) or (style==4 and f==s.floors-1) or (style==1 and f==s.floors-1)
                 t=9 if door else (6 if arch else 3)+(seed+7*i+j+f)%3
                 sill=y+(.17 if arch else .19)*h
                 head=y+.86*h
                 a.panel(c-d,c+d,.06,z if door else sill,head,t,3)
+                if j==front and style==3 and f>=1 and i%2==0:
+                    a.box(x+.01,x+.19,0,.23,y,y+h,2,0)
+                    if not lite:a.box(x,x+.26,0,.3,y+h-.22,y+h,0,0)
+                if j==front and style==4 and f==s.floors-1 and i%3==1:
+                    for step in range(3):
+                        half=d+.32-step*.25
+                        a.box(c-half,c+half,-.19,.26,top+step*.29,top+(step+1)*.29,0,1,True)
                 if lite or j!=front:continue
+                if style==4 and f>1 and i%3==1:
+                    a.box(c-d-.12,c+d+.12,0,.66,sill-.22,sill-.08,0,0)
+                    a.box(c-d-.12,c+d+.12,.57,.66,sill-.08,sill+.47,13,0,True)
                 if not door:a.box(c-d-.08,c+d+.08,.01,.21,sill-.10,sill,0,0)
                 if f==1 and not arch:
                     a.box(c-d-.09,c+d+.09,0,.24,head,head+.11,0,0)

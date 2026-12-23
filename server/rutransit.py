@@ -144,7 +144,7 @@ def courtyard(items,lines,origin,size,frame,elev,props,boxes,rings,drives):
             if len(result)==2:break
     return result
 
-def apply(bld,props,lines,frame,box,elev,items,rings,drives):
+def apply(bld,props,lines,frame,box,elev,items,rings,drives,fuel=()):
     import buildings as b
     origin=np.array(box[:2])
     meshes,boxes,col=bld or ([],[],None)
@@ -153,11 +153,17 @@ def apply(bld,props,lines,frame,box,elev,items,rings,drives):
         jobs+=courtyard(items,lines,origin,np.subtract(box[2:],origin),frame,elev,props,boxes,rings,drives)
     except Exception:
         st.logging.getLogger('earthd.transit').exception('Courtyard skipped')
-    if not jobs:return bld
+    import ruhomes
+    fascia=ruhomes.station_mesh(fuel,origin,b,False)
+    if not jobs and fascia is None:return bld
     near=st.mesh(jobs,b.Mesh,b.MATERIALS)
     far=st.mesh(jobs,b.Mesh,b.MATERIALS,lite=True)
     extra=st.mesh(jobs,b.Mesh,b.MATERIALS,collision=True)
-    if col is not None:extra=b._concat([col,extra])
+    if fascia is not None:
+        distant=ruhomes.station_mesh(fuel,origin,b,True)
+        near=b._concat([near,fascia]) if near is not None else fascia
+        far=b._concat([far,distant]) if far is not None else distant
+    if col is not None:extra=b._concat([col,extra]) if extra is not None else col
     guards=[]
     for kind,c,u,w,g,k in jobs:
         radius=abs(u)*w/2+abs(u[::-1])*(3 if kind=='court' else .72)

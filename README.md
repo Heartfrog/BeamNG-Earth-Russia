@@ -45,6 +45,12 @@ Russian regions get apartment blocks, historic streets, village homes, yards, in
 
 The launcher enables Russia mode only. The country lookup samples the centre, corners and edge midpoints of scenery tiles. Unknown and mixed samples keep the original scenery. Building footprints and utility poles have additional location checks. Border checkpoints can appear on mixed tiles when their station area passes separate Russian-side checks. The boundary data is approximate, so some locations near shorelines or borders may keep the base appearance.
 
+## Residential and civic buildings
+
+Six modular apartment styles fit wall bays to the footprint and floor count. Selected rectangular houses with pitched roofs get one of three curved profiles. Historic districts include red brick pilasters and stepped parapets on four to seven storeys. Mapped schools can receive a dedicated entrance and classroom windows. Vektor and Sever trims fit compatible fuel canopies when detailed buildings and fuel stations are enabled. Original refuelling areas stay in place.
+
+Run `check_homes.py` in the prepared environment to exercise the near and distant mesh exports.
+
 ## Credits
 
 Based on [BeamNG.Earth by TecnaGamer](https://github.com/TecnaGamer/BeamNG.Earth), with the upstream MIT notice in [LICENSE](LICENSE). Map data includes © OpenStreetMap contributors under [ODbL](https://www.openstreetmap.org/copyright), OSM US Layercake and Overture Maps Foundation. The regional lookup uses BeamNG.Earth country bands. Road signs reference [Road signs in Russia](https://en.wikipedia.org/wiki/Road_signs_in_Russia). Game assets remain with the game. Review the individual artwork and data licences before public distribution.
