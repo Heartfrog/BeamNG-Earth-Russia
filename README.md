@@ -2,6 +2,18 @@
 
 An unofficial scenery add-on for **BeamNG.Earth 1.11.5 beta** on Windows. Use one checkout for playing, editing and updating. The original client stays installed.
 
+## Highway details
+
+With detailed buildings enabled, look along open stretches of paved motorways, trunk roads, primary roads and some secondary roads. Russian posts have a sloped crown and a diagonal band. Belarusian posts use paired discs. Northern Russia, Siberia and Sakhalin also get striped snow poles.
+
+![Front and reverse faces of the highway meshes, shown at different scales](docs/highways.png)
+
+Posts follow the shoulders at roughly 50 m intervals on straight sections and closer together on curves. Divided one-way carriageways get posts on the right. Red and white boards mark the outside of pronounced bends on eligible roads below motorway class. The generator skips built-up roads, ramps, mixed border tiles and positions too close to junctions, barriers or other objects. Expect gaps where the base game already has markers.
+
+These are visual props without collision or active retroreflection. Placement is inferred from road geometry. The designs take cues from [GOST 32843](https://protect.gost.ru/gost/details/cdd3bda6-9f21-41f4-9c72-fdd4731e4411), a [Belarusian road equipment catalogue](https://mirdorog.by/tkcalipso-katalog.pdf#page=19) and [Belarusian curve signs](https://www.pddclub.by/pddbook/pril-2-1).
+
+For future countries, extend the shared boundary lookup and add a profile in `server/highwaydetail.py`. Run `make_highway_texture.py` after changing the artwork and `check_highways.py` to test placement and tile export.
+
 ## Belarus
 
 Use the existing **Start Russia.cmd** launcher. Try **53.904, 27.557** in central Minsk or **53.679, 23.830** in Hrodna. The generator uses approximate central districts, building dates when present and floor counts to mix stepped gables and postwar façades with existing buildings. These are generated streets, not landmark replicas.

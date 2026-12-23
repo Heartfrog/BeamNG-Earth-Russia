@@ -1728,7 +1728,7 @@ def _md_versions(buildings=False):
 def _plate_key(frame,box,cache_dir=None):
     if os.environ.get('BNE_PS_FLATS')!='russia':return None
     import ruaddressdata
-    return 'ru-by-v7',ruaddressdata.stamp(cache_dir or getattr(getattr(_s,'md',None),'cache_dir',None),frame,box)
+    return 'ru-by-highways-v8',ruaddressdata.stamp(cache_dir or getattr(getattr(_s,'md',None),'cache_dir',None),frame,box)
 
 def _nyc_key(frame, box, cache_dir=None):
     """New York's shard datasets' identities (nycmassing's setbacks, nyctanks' tanks) for the key of a tile that draws
@@ -2603,6 +2603,14 @@ def _tile_parts(mark, frame, tile, zoom, g, buildings, left_hand, mph, gas_stati
     if buildings and os.environ.get('BNE_PS_FLATS')=='russia':
         import rutransit
         if rutransit.st.inside(frame,box):
+            try:
+                import highwaydetail
+                markers=highwaydetail.plan(frame,box,near_roads,props,guardrail_rows,
+                    drives+rail_decks+guardrail_decks,rings,
+                    lambda xy:roadmeshmod.drawn_ground(frame,drawn,xy,q),bands)
+                P.signs=highwaydetail.append(signs,markers,box)
+            except Exception:
+                log.exception('Regional highway furniture skipped')
             try:
                 try:
                     runetwork.repair(wires,props,box,rings,rail_decks+guardrail_decks,frame,elev,bands)

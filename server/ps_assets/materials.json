@@ -586,5 +586,25 @@
       }
     ],
     "class": "Material"
+  },
+  "bne_highway_markers": {
+    "name": "bne_highway_markers",
+    "mapTo": "bne_highway_markers",
+    "version": 1.5,
+    "persistentId": "b8304ba6-cb2a-500d-9d9a-15d64984ca6e",
+    "Stages": [
+      {
+        "baseColorMap": "/levels/beamng_earth/art/shapes/beamngEarth/bne_highway_markers.color.png",
+        "baseColorFactor": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "roughnessFactor": 0.56,
+        "metallicFactor": 0.08
+      }
+    ],
+    "class": "Material"
   }
 }
