@@ -7,7 +7,7 @@ from collections import Counter,defaultdict
 sys.path.insert(0,'.runtime/server')
 import russian
 
-def pack(files):
+def pack(files,ua=False):
     nodes={}
     for file in files:
         for row in Path(file).read_text('utf-8-sig').splitlines():
@@ -21,11 +21,11 @@ def pack(files):
     cells=defaultdict(list)
     codes=russian.borders().codes_at([v[:2] for v in nodes.values()])
     for (ident,(lat,lon,km)),cc in zip(nodes.items(),codes):
-        if cc not in ('RU','BY'):continue
+        if cc not in (('UA',) if ua else ('RU','BY')):continue
         counts[cc]+=1
         cells[f'{int(lat*10)}:{int(lon*10)}'].append([lat,lon,km,ident])
-    if min(counts['RU'],counts['BY'])<1:raise ValueError('Missing country')
+    if (counts['UA'] if ua else min(counts['RU'],counts['BY']))<1:raise ValueError('Missing country')
     print(counts)
     data=json.dumps(dict(cells= cells,credit='OpenStreetMap contributors, ODbL 1.0 https://www.openstreetmap.org/copyright'),separators=(',',':'),sort_keys=True)
-    Path('server/data/ru_by_km.bin').write_bytes(gzip.compress(data.encode(),mtime=0))
-if __name__=='__main__':pack(sys.argv[1:])
+    Path('server/data/ua_km.bin' if ua else 'server/data/ru_by_km.bin').write_bytes(gzip.compress(data.encode(),mtime=0))
+if __name__=='__main__':pack([p for p in sys.argv[1:] if p!='--ua'],'--ua' in sys.argv)

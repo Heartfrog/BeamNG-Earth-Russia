@@ -31,8 +31,17 @@ def draw(m,s,r,z0,top,lite,materials):
     colors=['fff8e9',PAINT[seed//300%8],'b7a996','ffffff','57504a']
     if style==5:colors[1]=('f0ceaa','acd0c1','e7b7a9','e4ce8d','b6c7d9')[seed%5]
     if style==6:colors[1]=('f3dbac','e4c68e','ead6bf','dad1b3')[seed%4]
+    if s.historic==5:
+        style=1
+        colors[1]=('e8b899','efdda7','acd1c9','dbb3ac')[seed%4]
+    if s.historic==6:
+        style=4
+        colors[1]=('f7e8c7','efe2ad','f4ecd9')[seed%3]
+    if s.historic==7:
+        style=3
+        colors[0]='efd79c'
     if style==3:colors[1]='a75941'
-    if style==4:colors[1]='aac4b6'
+    if style==4 and s.historic!=6:colors[1]='aac4b6'
     e=np.roll(r,-1,axis=0)-r
     edges=np.linalg.norm(e,axis=1)
     front=s.front if s.front in range(len(r)) and edges[s.front]>=8 else int(edges.argmax())
@@ -69,6 +78,10 @@ def draw(m,s,r,z0,top,lite,materials):
                     if f==1:a.box(x-.04,x+.39,0,.41,y+.08,y+.45,0,0)
                     if f==s.floors-1:a.box(x-.08,x+.43,0,.43,top-.86,top-.6,0,0)
                 if lite or j!=front:continue
+                if s.historic==5 and f==1 and i%3==1 and i!=n//2:
+                    a.box(c-d-.08,c+d+.08,0,.85,sill-.25,sill-.1,0,0)
+                    a.box(c-d-.08,c+d+.08,.8,.85,sill+.52,sill+.58,0,4)
+                    for post in np.linspace(c-d,c+d,8):a.panel(post-.03,post+.03,.81,sill-.1,sill+.52,0,4)
                 if style==4 and f>1 and i%3==1:
                     a.box(c-d-.12,c+d+.12,0,.66,sill-.22,sill-.08,0,0)
                     a.box(c-d-.12,c+d+.12,.57,.66,sill-.08,sill+.47,13,0,True)
@@ -79,6 +92,37 @@ def draw(m,s,r,z0,top,lite,materials):
                         a.q([a.pt(c-d-.08,.23,head+.11),a.pt(c+d+.08,.23,head+.11),a.pt(c+.09,.23,head+.4),a.pt(c-.09,.23,head+.4)],0,0)
                 if arch:a.box(c-.115,c+.115,.065,.18,head-.2,head+.08,0,0)
         if L<2:continue
+        if j==front and s.historic==5:
+            # Segmented street parapets over the otherwise continuous footprint.
+            bays=max(1,round(L/10))
+            for bay in range(bays):
+                c=L*(bay+.5)/bays
+                w=min(2.6,L/bays*.36)
+                a.box(c-w,c+w,-.41,.16,top,top+.52,0,1,True)
+                a.box(c-w-.07,c+w+.07,-.45,.19,top+.52,top+.66,0,0,True)
+                for side in (-1,1):
+                    x=c+side*(w-.14)
+                    a.box(x-.14,x+.14,-.4,.18,top+.66,top+.95,0,0,True)
+                a.box(c-.96,c+.96,-.36,.12,top+.66,top+1.53,0,1,True)
+                a.box(c-1.06,c+1.06,-.42,.17,top+1.53,top+1.67,0,0,True)
+                a.panel(c-.34,c+.34,.165,top+.71,top+1.46,6,3)
+            for x in np.arange(.3,L-.2,.65):a.box(x-.08,x+.08,.12,.38,top-.53,top-.2,0,0)
+            a.box(0,L,0,.44,top-.24,top+.05,0,0)
+        if j==front and s.historic==6:
+            a.box(0,L,0,.46,top-.32,top-.1,0,0)
+            a.box(0,L,-.15,.16,top,top+.36,0,0,True)
+            if L>=10:
+                c=L/2
+                a.box(c-2.8,c+2.8,-.18,.2,top+.36,top+.59,0,0,True)
+                for y in (-.14,.14):
+                    pts=[a.pt(c-2.72,y,top+.59),a.pt(c+2.72,y,top+.59),
+                         a.pt(c+.15,y,top+1.45),a.pt(c-.15,y,top+1.45)]
+                    a.q(pts if y>0 else pts[::-1],0,1)
+                for side in (-1,1):
+                    x=c+side*2.78
+                    a.q([a.pt(x,-.18,top+.59),a.pt(x,.18,top+.59),
+                         a.pt(c,.18,top+1.5),a.pt(c,-.18,top+1.5)][::side],0,0)
+            for x in np.linspace(.21,L-.21,n+1):a.box(x-.1,x+.1,0,.24,z+.29,z+h-.13,0,0)
         if j==front and style==5:
             # A rhythm of stepped market-house gables along long frontages.
             bays=max(1,round(L/11))

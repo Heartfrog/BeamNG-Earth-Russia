@@ -24,7 +24,7 @@ assert coords(a)==coords(plan(path=line[::-1]))
 assert coords(a)==coords(plan(bounds=(-10,-30,500,35))+plan(bounds=(500,-30,1010,35)))
 for frame,cc in [(RU,'RU'),(BY,'BY')]:
     assert plan(frame) and all(k==hd.PROFILES[cc] for _,_,_,k,_ in plan(frame))
-for lat,lon in [(52.23,21.01),(54.69,25.28),(50.45,30.52)]:
+for lat,lon in [(52.23,21.01),(54.69,25.28),(47.01,28.86)]:
     assert not plan(geodesy.EnuFrame(lat,lon))
 for params in [dict(urban=True),dict(cls='residential'),dict(link=True),dict(kind='gravel'),dict(kmh=40),dict(oneway=True,dir=0)]:
     assert not plan(spec=base._replace(**params))

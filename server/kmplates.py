@@ -9,8 +9,12 @@ MAT='bne_kilometres'
 
 @lru_cache(1)
 def index():
-    with gzip.open(Path(__file__).parent/'data/ru_by_km.bin','rt') as src:
-        return json.load(src)['cells']
+    cells={}
+    for filename in ('ru_by_km.bin','ua_km.bin'):
+        with gzip.open(Path(__file__).parent/'data'/filename,'rt',encoding='utf8') as src:
+            for key,rows in json.load(src)['cells'].items():
+                cells.setdefault(key,[]).extend(rows)
+    return cells
 
 def nearby(frame,box):
     x,y,X,Y=box

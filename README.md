@@ -1,18 +1,30 @@
 # BeamNG.Earth Regional Scenery
 
-**The add-on currently supports only Russia and Belarus.**
+**The add-on currently supports Russia, Belarus and Ukraine.**
 
 The goal is to bring local scenery to **every country in BeamNG.Earth**, one country at a time. Each region gets buildings, road signs, street furniture and highway details that reflect its architecture, language and roads.
 
-This unofficial add-on works with **BeamNG.Earth 1.11.5 beta** on Windows. Use **Start Russia.cmd** for both supported countries. The original client stays installed.
+This unofficial add-on works with **BeamNG.Earth 1.11.5 beta** on Windows. Use **Start Russia.cmd** for all three countries. The original client stays installed.
+
+## Ukraine
+
+Start the same launcher and travel to Ukraine. Try **49.842, 24.031** in Lviv for narrow pastel façades, **46.485, 30.738** in Odesa for light masonry and cornices, or **50.451, 30.522** in Kyiv for brick detailing. The generator uses footprint, age when available, floor count and broad regional presets. Individual buildings are procedural interpretations.
+
+![Generated Ukrainian building meshes, road signs, advertising and bilingual checkpoint artwork](docs/ukraine.png)
+
+Outside the historic centres, look for timber houses with steep roofs in the Carpathians, pale village houses with painted window surrounds in central Ukraine and warmer roofs and balconies near the Black Sea. The shared housing, village, courtyard, industrial and highway systems run alongside nine Ukrainian texture sheets. Fresh Overture cells request Ukrainian names. Cached and untagged proper names may still reflect the original map language.
+
+Enable direction signs for approach diagrams at major roundabouts. The diagram uses mapped outgoing roads and skips ambiguous layouts. Airport pictograms depend on a tagged destination or an airport point close to a suitable road. Route shields use red for М and Н, blue for Р and Т, and green for European routes. The sign generator omits unrecognized numbers. Kilometre plates use 862 mapped records.
+
+There are 113 candidate checkpoint locations across all seven land borders. Signs pair Ukrainian with the neighbouring language. Local geometry and terrain determine whether a model fits. These are game scenery and do not describe crossing availability.
 
 ## Industrial outskirts and welcome banner
 
-Look around mapped warehouses and factories in Russia and Belarus for stacked freight containers, pipe racks, storage tanks and small gatehouses. Precast diamond-pattern concrete walls and vented transformer cabins also appear around garage rows and workshops. The placement checks nearby roads, driveways, footways, buildings, parked cars and slopes. The objects have simpler distant models and collision meshes.
+Look around mapped warehouses and factories in Russia, Belarus and Ukraine for stacked freight containers, pipe racks, storage tanks and small gatehouses. Precast diamond-pattern concrete walls and vented transformer cabins also appear around garage rows and workshops. The placement checks nearby roads, driveways, footways, buildings, parked cars and slopes. The objects have simpler distant models and collision meshes.
 
 The launcher includes a small **Welcome to** banner at the top of the screen. It appears for five seconds on arrival in a country or on crossing into another region of the same country. Country arrivals take priority. The banner uses the regional flag when available and falls back to the country's flag. You don't need to add an app to your UI layout.
 
-The banner works beyond the two scenery countries. [Offline boundaries and flags](docs/welcome.md) are approximate and coverage varies. Close the game and stop the server normally to remove the temporary welcome mod along with the scenery materials.
+The banner works beyond the three scenery countries. [Offline boundaries and flags](docs/welcome.md) are approximate and coverage varies. Close the game and stop the server normally to remove the temporary welcome mod along with the scenery materials.
 
 ## Apartment courtyards and Belarusian borders
 
@@ -114,9 +126,9 @@ Narrow, detached, explicitly mapped and median paths keep their original layout.
 
 ## Coverage
 
-Russia and Belarus share apartment blocks, historic streets, village homes, yards, industrial and commercial buildings, churches, signs, address plates, shelters, trees, utility lines and courtyards. Some features depend on available map tags. Sign distances are estimates.
+Russia, Belarus and Ukraine share apartment blocks, historic streets, village homes, yards, industrial and commercial buildings, churches, signs, address plates, shelters, trees, utility lines and courtyards. Some features depend on available map tags. Sign distances are estimates.
 
-Start Russia.cmd selects Russia or Belarus automatically by location. The country lookup samples the centre, corners and edge midpoints of scenery tiles. Unknown and mixed samples keep the original scenery. Building footprints and utility poles have additional location checks. Border checkpoints can appear on mixed tiles when their station area passes separate country checks. The boundary data is approximate, so some locations near shorelines or borders may keep the base appearance.
+Start Russia.cmd selects Russia, Belarus or Ukraine automatically by location. The country lookup samples the centre, corners and edge midpoints of scenery tiles. Unknown and mixed samples keep the original scenery. Building footprints and utility poles have additional location checks. Border checkpoints can appear on mixed tiles when their station area passes separate country checks. The boundary data is approximate, so some locations near shorelines or borders may keep the base appearance.
 
 ## Residential and civic buildings
 
@@ -133,3 +145,11 @@ Based on [BeamNG.Earth by TecnaGamer](https://github.com/TecnaGamer/BeamNG.Earth
 The [Belarus sign catalogue](https://en.wikipedia.org/wiki/Road_signs_in_Belarus#Information_signs) informs the sign selection. The shared sign atlas incorporates the Wikimedia Commons graphics for [roundabout 4.3](https://commons.wikimedia.org/wiki/File:BY_road_sign_4.3.svg), [crossing 5.16.1](https://commons.wikimedia.org/wiki/File:BY_RS_5161.svg) and [crossing 5.16.3](https://commons.wikimedia.org/wiki/File:BY_RS_5162.svg).
 
 [Kamienny Loh](https://mapcarta.com/ru/N5136041511) and [Hryhoraŭščyna](https://mapcarta.com/28761270) use OpenStreetMap locations via Mapcarta. The other 24 Belarusian approach positions in `server/data/by_crossings.json` use modified data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), distributed under the [Open Database License 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Each entry includes a source node or way. Some anchors follow the approach road to leave room for the canopy and booths.
+
+### Ukraine sources
+
+The [Ukrainian sign catalogue](https://en.wikipedia.org/wiki/Road_signs_in_Ukraine) and [Ukrainian traffic rules](https://pdr.infotech.gov.ua/theory/rules/33) inform the signs. The 14 standard faces use the [Green Way sign illustrations](https://green-way.com.ua/uk/dovidniki/pdr/rozdil-33). The domestic route filter in `server/data/ua_routes.json` uses the index column of the [Cabinet of Ministers' road list, resolution 1318](https://www.kmu.gov.ua/npas/pro-zatverdzhennia-pereliku-avtomobilnykh-dorih-zahalnoho-s1318-151223). Rebuild the texture sheets with `make_ua_textures.py` using Pillow and Windows fonts.
+
+The files `server/data/ua_crossings.json` and `server/data/ua_km.bin` contain modified data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). The crossing rows contain latitude, longitude, neighbouring country and node ID. See `pack_ua_crossings.py` and `pack_milestones.py --ua`. Run `check_ukraine.py` for offline tests.
+
+Architectural references include UNESCO's entries for [Lviv](https://whc.unesco.org/en/list/865) and [Odesa](https://whc.unesco.org/en/list/1703) and the Pyrohiv museum's [Middle Dnipro exhibition](https://pyrohiv.com/exposition/serednya-naddnipryanshchina).

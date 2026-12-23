@@ -62,7 +62,7 @@ for name in ['ВУЛ. ЗЯЛЁНАЯ','ПР-Т ПЕРАМОЖЦАЎ',"ВУЛ. З
     for i in range(4):
         p,u=ruplates.plaque(np.zeros(3),np.array([0.,1.]),name,'18А',i)
         assert np.isfinite(p).all() and min(map(min,u))>=0 and max(map(max,u))<=1
-for lat,lon,code,name in ruborder.SITES[ruborder.RU_COUNT:]:
+for lat,lon,code,name in ruborder.SITES[ruborder.RU_COUNT:ruborder.UA_START]:
     assert ru.country(lat,lon)=='BY'
     mesh=ruborder.mesh([(np.zeros(2),np.array([1.,0.]),'BY-'+code,12.,0.,7.,True)],b.Mesh,b.MATERIALS)
     assert 'bne_by_border' in used(mesh)

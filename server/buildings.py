@@ -36,7 +36,7 @@ import ps_flats as ps5
 import metro
 import pale
 import business
-import arcade,works,heritage,russian,streetkit,ruhomes,belarus
+import arcade,works,heritage,russian,streetkit,ruhomes,belarus,ukraine
 import village
 import parish
 
@@ -1768,6 +1768,7 @@ def plan(ring, attrs, neighbours=0, lat=None, lon=None, look=None, town=False, d
         eave = style.eaves[1] + (style.eaves[2] - style.eaves[1]) * _hash01(seed, "eave width")
     built=_year_of(attrs.get('_osm_year')) or _year_of(attrs.get('_year'))
     historic=(2 if built else 1) if ru_site and 2<=nf<=7 and heritage.district(lat,lon,built) else 0
+    if ru_site and russian.country(lat,lon)=='UA':historic=ukraine.historic(lat,lon,built,nf or 0)
     if ru_site and russian.country(lat,lon)=='BY':
         historic=belarus.historic(lat,lon,built,nf or 0)
     spec = Spec(ru_site=ru_site,ru_older=ps5.MODE=="russia" and 5<=(nf or 0)<=24 and russian.older_area(lat,lon),ru_zone=russian.zone(lat,lon) if ps5.MODE=="russia" else "",historic=historic,ring=ring, floors=nf, floor_h=floor_h, height=h, roof=roof, roof_mat=roof_mat, facade=facade,
@@ -7702,7 +7703,7 @@ def road_tile(
         if meshes
         else None
     )
-    if active and russian.is_by(frame,(x0,y0,x1,y1)):bld=belarus.local_buildings(bld)
+    if active and (atlas:=russian.atlas(frame,(x0,y0,x1,y1))):bld=belarus.local_buildings(bld,atlas)
     return bld, entries
 
 

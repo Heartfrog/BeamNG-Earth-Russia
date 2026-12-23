@@ -1,9 +1,9 @@
 """Address plaques in building-local coordinates. No invented house numbers."""
-import re,logging,belarus,russian
+import re,logging,belarus,russian,ukraine
 import numpy as np
 import ruaddressdata as data, rusigns
 MAT='bne_ru_addresses'
-CHARS=' АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ0123456789-./_' + "ІЎ'"
+CHARS=' АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ0123456789-./_' + "ІЎ'ЇЄҐ"
 LOG=logging.getLogger('earthd.ruaddress')
 def street(s):
     s=' '.join(str(s or '').upper().replace('–','-').split())
@@ -137,7 +137,8 @@ def frontage(s,ground,a,b):
 class Batch:
     def __init__(self,md,frame,box):
         by=russian.is_by(frame,box)
-        normalize=belarus.street if by else street
+        ua=russian.tile_country(frame,box)=='UA'
+        normalize=ukraine.street if ua else belarus.street if by else street
         aliases={}
         self.signs=[];self.labels=[]
         origin=np.asarray(box[:2])
@@ -156,12 +157,13 @@ class Batch:
                 hi=road.coord_off[road.ring_off[road.part_off[j+1]]]
                 if not mask[lo:hi].any():continue
                 label=normalize(name)
-                if by and 'name_be' in road.attrs:
-                    local=normalize(road.attrs['name_be'][j])
+                attr='name_uk' if ua else 'name_be'
+                if (by or ua) and attr in road.attrs:
+                    local=normalize(road.attrs[attr][j])
                     if valid(local):
                         aliases.setdefault(label,set()).add(local)
                         label=local
-                if not valid(label) or (not by and any(c in label for c in CHARS[CHARS.index('_')+1:])):continue
+                if not valid(label) or (not by and not ua and any(c in label for c in CHARS[CHARS.index('_')+1:])):continue
                 for part in road.parts(j,xy):
                     for line in part:
                         if len(line)<2:continue

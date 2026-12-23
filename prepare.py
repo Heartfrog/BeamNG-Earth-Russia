@@ -36,6 +36,11 @@ def build():
                         "subtype, class, subclass, {_NAME}, names.common['be'] AS name_be, {_SRC_OWN}")
                .replace('"subclass", "name", "src_dataset", "src_record"',
                         '"subclass", "name", "name_be", "src_dataset", "src_record"',1))
+    # Upgrade both stock and previously prepared Belarus runtimes exactly once.
+    if "AS name_uk" not in localized:
+        localized=(localized.replace("names.common['be'] AS name_be,", "names.common['be'] AS name_be, names.common['uk'] AS name_uk,")
+                   .replace('"name_be", "src_dataset"', '"name_be", "name_uk", "src_dataset"')
+                   .replace("CASE WHEN country='BY'",r"""CASE WHEN country='UA' THEN coalesce(nullif(names.common['uk'],''),names.\"primary\") WHEN country='BY'"""))
     if localized!=source:data.write_text(localized,'utf8')
     for src in (ROOT/'server').rglob('*'):
         if src.is_file() and src.suffix in ('.py','.bin','.json'):

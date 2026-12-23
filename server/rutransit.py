@@ -184,9 +184,9 @@ def apply(bld,props,lines,frame,box,elev,items,rings,drives,fuel=(),context=None
         near=b._concat([near,fascia]) if near is not None else fascia
         far=b._concat([far,distant]) if far is not None else distant
     if col is not None:extra=b._concat([col,extra]) if extra is not None else col
-    if frame is not None and st.russian.is_by(frame,box):
+    if frame is not None and (atlas:=st.russian.atlas(frame,box)):
         import belarus
-        near,far=belarus.local_mesh(near),belarus.local_mesh(far)
+        near,far=belarus.local_mesh(near,atlas),belarus.local_mesh(far,atlas)
     for kind,c,u,w,g,k in jobs:
         radius=abs(u)*w/2+abs(u[::-1])*(3 if kind=='court' else .72)
         guards.append([*(origin+c-radius),g-.4,*(origin+c+radius),g+2.7])

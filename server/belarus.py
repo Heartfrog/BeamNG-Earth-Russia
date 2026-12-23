@@ -18,15 +18,15 @@ def historic(lat,lon,year,floors):
 
 ATLAS={'bne_'+x:'bne_by_'+x.removeprefix('ru_') for x in
        ('arcade','business','ps5_shops','street','ru_addresses','ru_lettering','ru_traffic','border','estate')}
-def local_mesh(mesh):
+def local_mesh(mesh,atlas=ATLAS):
     if mesh is None:return None
-    names=[ATLAS.get(n,n) for n in mesh[4]]
-    return (*mesh[:4],names,mesh[5],*(local_mesh(m) for m in mesh[6:]))
+    names=[atlas.get(n,n) for n in mesh[4]]
+    return (*mesh[:4],names,mesh[5],*(local_mesh(m,atlas) for m in mesh[6:]))
 
-def local_buildings(bld):
+def local_buildings(bld,atlas=ATLAS):
     if not bld:return bld
     meshes,boxes,col=bld
-    return [local_mesh(m) for m in meshes],boxes,col
+    return [local_mesh(m,atlas) for m in meshes],boxes,col
 
 TOWNS=dict(pair.split(':') for pair in (
  'МИНСК:МІНСК БРЕСТ:БРЭСТ ГОМЕЛЬ:ГОМЕЛЬ ГРОДНО:ГРОДНА МОГИЛЁВ:МАГІЛЁЎ МОГИЛЕВ:МАГІЛЁЎ '

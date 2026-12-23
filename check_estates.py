@@ -68,7 +68,7 @@ if __name__=='__main__':
                 p=mesh[0][mesh[2]]
                 assert not np.any((abs(p[:,:,0]).min(1)<.9)&(p[:,:,1].max(1)<-5)&(p[:,:,2].max(1)>.1))
     countries=set()
-    for lat,lon,cc,name in ruborder.SITES[ruborder.RU_COUNT:]:
+    for lat,lon,cc,name in ruborder.SITES[ruborder.RU_COUNT:ruborder.UA_START]:
         frame=geodesy.EnuFrame(lat,lon)
         pav=[('main',roads.Spec(8.,'paved',False,'primary',False),np.array([[-190.,0.,0.],[190.,0.,0.]]),8.)]
         with patch.object(signroads,'Context',return_value=SimpleNamespace(pavements=lambda *a,**kw:pav)):
@@ -81,4 +81,4 @@ if __name__=='__main__':
         collision=ruborder.mesh(jobs,b.Mesh,b.MATERIALS,collision=True)
         assert np.min(abs(collision[0][:,1]))>4
     assert countries=={'LT','LV','PL','UA','RU'}
-    print('Belarus sites',len(ruborder.SITES)-ruborder.RU_COUNT,countries)
+    print('Belarus sites',ruborder.UA_START-ruborder.RU_COUNT,countries)

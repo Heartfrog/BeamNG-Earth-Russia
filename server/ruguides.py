@@ -1,5 +1,5 @@
 """Russian direction and roadside service panels in the optional sign stream."""
-import logging, os, re, russian, belarus
+import logging, os, re, russian, belarus, ukraine
 from pathlib import Path
 from functools import lru_cache
 import numpy as np
@@ -14,6 +14,9 @@ STYLE=dict(ru=True,board={k:dict(bg=c,ink=ink,trim=ink) for k,c,ink in
     plates={'ru':[0,BLUE,WHITE,WHITE],'e':[0,GREEN,WHITE,WHITE]})
 
 BY_STYLE=dict(STYLE,by=True,plates={**STYLE['plates'],'by':[0,[187,28,37],WHITE,WHITE]})
+
+UA_STYLE=dict(STYLE,ua=True,plates={'ua_red':[0,[203,28,38],WHITE,WHITE],
+    'ua_blue':[0,[0,126,197],WHITE,WHITE],'e':[0,[0,128,62],WHITE,WHITE]})
 
 def route(text):
     s=re.sub(r'\s+','',str(text).upper()).replace('–','-').replace('Е','E')
@@ -43,6 +46,8 @@ def towns(md,lat,lon):
             continue
         for i in np.flatnonzero((t['country']==cc) & (t['subtype']=='locality')):
             name=str(t['name'][i]).strip()
+            if cc=='UA':
+                name=ukraine.town(t['name_uk'][i] if 'name_uk' in t and t['name_uk'][i] else name)
             if cc=='BY':
                 local=str(t['name_be'][i]).strip() if 'name_be' in t else ''
                 name=local if local and local not in ('None','nan') else belarus.town(name)
@@ -54,18 +59,22 @@ def towns(md,lat,lon):
                 'class':'city' if cls=='megacity' else cls,'lon':t['lon'][i],'lat':t['lat'][i]}
     return ds.Places(dict(places=list(found.values())))
 
-def posted(label):
+def posted(label,ua=False):
+    if ua:
+        names=[ukraine.town(n) for n in label.get('names',())]
+        refs=dict.fromkeys(filter(None,map(ukraine.route,label.get('routes',()))))
+        return list(dict.fromkeys(filter(None,names)))[:2],list(refs)[:2]
     names=[str(s).strip().upper() for s in label.get('names',()) if re.search('[А-Яа-яЁё]',str(s)) and '|' not in str(s)]
     refs=list(dict.fromkeys(filter(None,map(route,label.get('routes',())))))
     return names[:2],refs[:2]
 
-def exits(md,frame,box):
+def exits(md,frame,box,ua=False):
     x,y,X,Y=box
     la,lo,_=frame.enu_to_geodetic(np.array([x-600,X+600]),np.array([y-600,Y+600]),0.)
     for obj in md.highway_signs.tags.query(lo.min(),la.min(),lo.max(),la.max(),{'exit','through'}):
         a=obj.get('exit') or obj.get('through')
         if not a or not a.get('approach'):continue
-        names,refs=posted(a['label'])
+        names,refs=posted(a['label'],ua)
         if not names and not refs:continue
         path=ex._xy(frame,a['approach'])
         end=ex._station(path,1e9)
@@ -83,8 +92,9 @@ CATEGORIES={'gas_station':'fuel','fueling_station':'fuel','restaurant':'food','c
             'fast_food_restaurant':'food','motel':'bed','hotel':'bed','auto_repair':'repair',
             'auto_repair_shop':'repair','car_wash':'wash'}
 
-def facilities(md,frame,tx,ty,by=False):
+def facilities(md,frame,tx,ty,by=False,ua=False):
     categories=dict(CATEGORIES,hospital='hospital') if by else CATEGORIES
+    if ua:categories=dict(categories,airport='airport',airport_terminal='airport',international_airport='airport')
     keys=roads.cells_of_tile(frame,tx,ty,margin=165)
     seen=set()
     if hasattr(md,'osm_fuel_cached'):
@@ -126,7 +136,11 @@ def icon(kind,metres,out,vfs):
         im=Image.new('RGB',(384,576),tuple(BLUE));g=ImageDraw.Draw(im)
         g.rectangle((32,32,352,352),'white')
         def line(*points,w=15):g.line(points,'black',w,joint='curve')
-        if kind=='hospital':
+        if kind=='airport':
+            g.polygon([(192,56),(205,83),(206,159),(311,224),(311,245),(206,209),
+                       (202,271),(240,296),(240,310),(192,299),(144,310),(144,296),
+                       (182,271),(178,209),(73,245),(73,224),(178,159),(179,83)],'black')
+        elif kind=='hospital':
             g.rectangle((155,75,229,307),'#00944b')
             g.rectangle((76,154,308,228),'#00944b')
         elif kind=='fuel':
@@ -155,17 +169,40 @@ def icon(kind,metres,out,vfs):
         imagery.write_dds(str(file),np.asarray(im.resize((512,512),Image.Resampling.LANCZOS)))
     return key,vfs+'/'+file.name,1.02,1.53
 
-def panel(turn,names,refs,metres,kind,out,vfs,by=False):
+def airport_panel(turn,metres,out,vfs):
+    # Use a direction arrow only for a posted airport destination.
+    from PIL import Image,ImageDraw,ImageFont
+    import imagery
+    key='bne_dir_ua_air_'+str(int(turn))+'_'+metres.split(' ')[0]
+    file=Path(out)/(key+'.dds')
+    if not file.exists():
+        im=Image.new('RGB',(1024,256),tuple(BLUE))
+        g=ImageDraw.Draw(im)
+        g.rounded_rectangle((5,5,1018,250),22,outline='white',width=8)
+        g.polygon([(127,31),(139,64),(140,108),(209,149),(209,167),(140,142),
+                   (137,190),(163,208),(163,219),(127,210),(91,219),(91,208),
+                   (117,190),(114,142),(45,167),(45,149),(114,108),(115,64)],'white')
+        g.text((512,96 if metres else 128),'АЕРОПОРТ','white',font=ImageFont.truetype(ds.FONTS[1],107),anchor='mm')
+        if metres:g.text((512,188),metres,'white',font=ImageFont.truetype(ds.FONTS[1],65),anchor='mm')
+        g.text((896,122),{0:'↑',1:'→',-1:'←'}[turn],'white',font=ImageFont.truetype('arialbd.ttf',162),anchor='mm')
+        imagery.write_dds(str(file),np.asarray(im))
+    return key,vfs+'/'+file.name,4.,1.
+
+def panel(turn,names,refs,metres,kind,out,vfs,by=False,ua=False):
+    if ua and names==['АЕРОПОРТ'] and not refs:
+        return airport_panel(turn,metres,out,vfs)
     ds._set_fonts()
-    marks=[(plate(r,by)[1],r) for r in refs]
+    marks=[((ukraine.shield(r) if ua else plate(r,by))[1],r) for r in refs]
     dests=[(n,'',metres if i==0 else '') for i,n in enumerate(names)]
+    if ua and not dests:dests=[('', '',metres)]
     if not dests: dests=[(refs[0],'',metres)];marks=marks[1:]
-    return ds._face(out,vfs,BY_STYLE if by else STYLE,sorted({k for k,_ in marks}),kind,
+    return ds._face(out,vfs,UA_STYLE if ua else BY_STYLE if by else STYLE,sorted({k for k,_ in marks}),kind,
                     [(turn,marks,dests)],dict(ds.styles()['face'],cap_m=.27))
 
 def build(md,frame,tx,ty,elev,ctx,decks,out,vfs,dirs,aid):
     box=roads.tile_bbox(tx,ty)
     by=russian.is_by(frame,box)
+    ua=russian.tile_country(frame,box)=='UA'
     x,y,X,Y=box
     lat,lon,_=frame.enu_to_geodetic((x+X)/2,(y+Y)/2,0.)
     la,lo,_=frame.enu_to_geodetic(np.array([x,X,x,X]),np.array([y,y,Y,Y]),0.)
@@ -188,9 +225,15 @@ def build(md,frame,tx,ty,elev,ctx,decks,out,vfs,dirs,aid):
         frames.append([*p,zg,zr,*d,w,h,mats.index(name),2.15])
         pics[name]=path;used.append(p)
         log.info('RU guide %s near %.4f %.4f',desc,lat,lon)
+    if dirs and main and ua:
+        try:
+            import uajunction
+            for q,d,sp,arms in uajunction.boards(md,frame,tx,ty,[pav[i] for i in idx]):
+                put(q,d,sp,uajunction.face(arms,out,vfs,UA_STYLE),'roundabout')
+        except Exception:log.warning('UA roundabout data unavailable',exc_info=True)
     if dirs and main:
         try:
-            for q,d,turn,names,refs,metres in exits(md,frame,box):
+            for q,d,turn,names,refs,metres in exits(md,frame,box,ua):
                 if not (x-35<q[0]<X+35 and y-35<q[1]<Y+35):continue
                 near=ex._nearest(q,main)
                 if near[0]>10:continue
@@ -199,7 +242,7 @@ def build(md,frame,tx,ty,elev,ctx,decks,out,vfs,dirs,aid):
                 if v@d<.85:continue
                 kind='freeway' if sp.cls=='motorway' else 'road'
                 if by:names=[belarus.town(name) for name in names]
-                put(near[6],v,sp,panel(turn,names,refs,metres,kind,out,vfs,by),(names,refs,metres))
+                put(near[6],v,sp,panel(turn,names,refs,metres,kind,out,vfs,by,ua),(names,refs,metres))
         except Exception:log.warning('RU exit data unavailable',exc_info=True)
     base=None;faces={}
     if dirs:
@@ -207,17 +250,17 @@ def build(md,frame,tx,ty,elev,ctx,decks,out,vfs,dirs,aid):
             pl=towns(md,lat,lon)
             if len(pl.names):
                 base,faces=ds.build_tile(md,frame,tx,ty,elev,ctx,decks,False,False,out,vfs,
-                                        show_en=False,aid=aid,russian=(pl,BY_STYLE if by else STYLE,used,overhead))
+                                        show_en=False,aid=aid,russian=(pl,UA_STYLE if ua else BY_STYLE if by else STYLE,used,overhead))
         except Exception:log.warning('RU junction data unavailable',exc_info=True)
     if main:
         try:
-            for pin,kind in facilities(md,frame,tx,ty,by):
+            for pin,kind in facilities(md,frame,tx,ty,by,ua):
                 if not (x-150<pin[0]<X+150 and y-150<pin[1]<Y+150):continue
                 hit=service(pin,main)
                 if not hit:continue
                 q,d,sp,metres=hit
-                if sp.cls=='primary' and (sp.kmh or 0)<70 and kind!='fuel':continue
-                if kind!='fuel' and (sp.kmh or 0)<70 and sp.cls!='motorway':continue
+                if sp.cls=='primary' and (sp.kmh or 0)<70 and kind not in ('fuel','airport'):continue
+                if kind not in ('fuel','airport') and (sp.kmh or 0)<70 and sp.cls!='motorway':continue
                 # A separate parallel street beside the pin makes highway access ambiguous.
                 nearby=[pav[i] for i in ex._near_rows(pav,pin,65) if pav[i][1].cls in
                         ('residential','secondary','tertiary') and not pav[i][1].link]

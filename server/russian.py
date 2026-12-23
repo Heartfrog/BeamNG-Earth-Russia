@@ -3,7 +3,7 @@ from functools import lru_cache
 from pathlib import Path
 import math
 import numpy as np
-import countrybounds,works,arcade,belarus
+import countrybounds,works,arcade,belarus,ukraine
 MAT='bne_region'
 @lru_cache(1)
 def borders():
@@ -12,12 +12,18 @@ def borders():
 def country(lat,lon):
     if lat is None or lon is None or not 41<=lat<=82:return ''
     cc=borders().at(float(lat),float(lon))
-    return cc if cc in ('RU','BY') else ''
+    return cc if cc in ('RU','BY','UA') else ''
 
 def is_by(frame,box):
+    return tile_country(frame,box)=='BY'
+
+def atlas(frame,box):
+    return {'UA':ukraine.ATLAS,'BY':belarus.ATLAS}.get(tile_country(frame,box))
+
+def tile_country(frame,box):
     a,b,c,d=box
     lat,lon,_=frame.enu_to_geodetic((a+c)/2,(b+d)/2,0.)
-    return country(float(lat),float(lon))=='BY'
+    return country(float(lat),float(lon))
 
 def contains(lat,lon):
     if lat is None or lon is None or not 41<=lat<=82:return False
@@ -37,6 +43,7 @@ def interior(frame,box):
 @lru_cache(16384)
 def zone(y,x):
     if y is None or x is None or not 41<=y<=82:return ''
+    if 44<=y<=53 and 22<=x<=41 and country(y,x)=="UA":return ukraine.zone(y,x)
     if 51<=y<=56.4 and 23<=x<=33 and country(y,x)=="BY":return "Belarus"
     if x<0:x+=360
     if x<19 or x>191:return ''
@@ -69,6 +76,7 @@ def choose(s,lo,hi):
     if s.shop or s.plain or s.windows is False or not 2.35<=s.height/f<=4.35:return ''
     if f<=2 and area<=280 and (s.cls in ('house','residential','detached','dacha','cabin','bungalow') or (unknown and area>=50)) and k%100<75 and hi-lo<2.8:return 'home'
     if not (unknown or s.cls in ('apartments','residential')) or f<2 or area<105:return ''
+    if z in ('Carpathians','Dnipro','BlackSea') and (f>12 or k%100>=33):return ''
     if z=='Belarus' and (f>5 or k%100>=23):return ''
     if z in ('Baltic','Karelia') and f>5 or z=='Siberia' and f>9:return ''
     if k%100>=(72 if z=='North' else 52):return ''
@@ -106,7 +114,7 @@ def pipe(a,x,X,y,z,r):
 
 def draw(m,s,r,z0,top,lite,materials,kind,tok=None):
     z=s.ru_zone;k=seed(s);a=Kit(lite)
-    north=z in ('North','Siberia');south=z in ('South','Coast');east=z in ('Pacific','Sakhalin')
+    north=z in ('North','Siberia');south=z in ('South','Coast','BlackSea');east=z in ('Pacific','Sakhalin')
     home=kind=='home';shop=kind=='shop';plant=kind=='works';raised=kind=='piles'
     f=s.floors;H=s.height;g=top-H
     if kind=='crane':return gantry(m,r,z0,top,H,lite,materials,tok)
@@ -114,7 +122,10 @@ def draw(m,s,r,z0,top,lite,materials,kind,tok=None):
     colors=['ffffff',palette[(k//100)%4] if z!='Coast' else 'fdfbf6','443632','575f62','b7442d','417676','bcc9ce','e7cb83','314656']
     e=np.roll(r,-1,axis=0)-r;L=np.linalg.norm(e,axis=1)
     front=s.front if s.front in range(len(r)) and L[s.front]>=5.5 else int(L.argmax())
-    if home:wall={'Belarus':(0,1,21,2)[k//101%4],'North':0,'Siberia':0,'Karelia':1,'Baltic':21,'South':(21,2,15)[k//100%3],'Coast':15,'Pacific':3,'Sakhalin':1}[z]
+    if z in ('Carpathians','Dnipro','BlackSea'):
+        colors[1]=('fff6de','f3ead2','f7f3e9','f0dbab')[k%4]
+        colors[5]=('3471a0','33877b','4a7997')[k%3]
+    if home:wall={'Carpathians':1,'Dnipro':15,'BlackSea':(15,2)[k%2],'Belarus':(0,1,21,2)[k//101%4],'North':0,'Siberia':0,'Karelia':1,'Baltic':21,'South':(21,2,15)[k//100%3],'Coast':15,'Pacific':3,'Sakhalin':1}[z]
     elif plant or shop:wall=21 if z in ('Baltic','Karelia','South','Coast','Belarus') else 13 if plant and east else 14
     elif east:wall=10 if f>=12 else 9
     elif south:wall=15 if z=='Coast' or f>6 else (2,21)[k//100%2]
@@ -201,6 +212,16 @@ def draw(m,s,r,z0,top,lite,materials,kind,tok=None):
                     d=min(w*.32,.66 if home and north else .91)
                     sill=lo+.24*h;head=lo+.8*h
                     a.panel(c-d,c+d,.055,sill,head,8 if z=='Karelia' else 7 if home or z=='Baltic' else 17+(k+i+b)%3)
+                    if home and z in ('Carpathians','Dnipro','BlackSea') and not lite:
+                        trim=2 if z=='Carpathians' else 5
+                        for xx in (c-d-.105,c+d):a.box(xx,xx+.105,.01,.14,sill-.09,head+.08,15,trim)
+                        a.box(c-d-.16,c+d+.16,.01,.18,head,head+.13,15,trim)
+                        a.box(c-d-.15,c+d+.15,.01,.19,sill-.12,sill,15,trim)
+                        if z=='Carpathians':a.box(c-d-.23,c+d+.23,0,.48,head+.13,head+.24,15,2)
+                    if not home and b and z=='Dnipro' and main and i%3==1:
+                        a.box(x+.08,X-.08,0,1.02,lo,lo+.16,15,0)
+                        a.box(x+.08,X-.08,.94,1.02,lo+.16,lo+1.04,15,5,True)
+                        for edge in (x+.08,X-.16):a.box(edge,edge+.08,0,.94,lo+.16,lo+1.04,15,5)
                     if home and z=='Karelia' and not lite:
                         a.box(c-d-.13,c+d+.13,0,.15,head,head+.16,15)
                         a.box(c-d-.09,c+d+.09,0,.14,sill-.1,sill,15)
@@ -212,6 +233,10 @@ def draw(m,s,r,z0,top,lite,materials,kind,tok=None):
                             for xx in (x+.09,X-.16):a.box(xx,xx+.07,0,depth-.04,lo+.16,lo+1.1,15,3)
                             a.box(x+.08,X-.08,0,depth,lo+1.1,lo+1.16,15,3)
                             if south:a.box(x+.11,X-.11,0,.88,head,head+.11,12 if z=='South' else 15)
+        if home and z in ('Dnipro','BlackSea'):a.box(0,length,0,.055,base,base+.17,15,5)
+        if home and z=='Carpathians' and main:
+            a.box(0,length,0,.88,top-.38,top-.25,15,2)
+            for post in (.19,length-.29):a.box(post,post+.1,.66,.76,g,top-.38,15,2)
         if kind=='terrace':length=span
         if length>2:a.box(0,length,0,.12,top-.17,top,15,3)
         if main and east and shop and f>1 and H>=5 and not lite:
@@ -226,7 +251,7 @@ def draw(m,s,r,z0,top,lite,materials,kind,tok=None):
                 a.box(x-.09,x+.09,.54,.72,g,g+min(5,H-.55)-.2,15,3,True)
                 a.box(x-.12,x+.12,.1,1.2,g+min(5,H-.55)-.35,g+min(5,H-.55)-.21,15,3,True)
     roof=len(r)==4 and min(L)>3 and (home or (z in ('Baltic','Karelia') and f<=5) or (plant and north) or (south and shop))
-    if roof:pitched(a,r,top,south or (z=='Pacific' and home),4 if south or z=='Baltic' else 5,6 if z=='Baltic' and home else wall,col,home or z=='Baltic')
+    if roof:pitched(a,r,top,south or z=='Dnipro' or (z=='Pacific' and home),4 if south or z=='Baltic' else 5,6 if z=='Baltic' and home else wall,col,home or z=='Baltic')
     a.flush(m,materials,colors)
     return roof or kind=='terrace'
 
@@ -263,7 +288,7 @@ def gantry(m,r,z0,top,H,lite,materials,tok):
     return True
 
 # Approximate urban cores in degrees and km. Preserve the original mix here.
-HUBS=belarus.HUBS+(
+HUBS=belarus.HUBS+ukraine.HUBS+(
     (55.75,37.62,46), (59.94,30.32,35), (43.59,39.73,33), # Moscow, St Petersburg, Sochi
     (55.03,82.92,23), (56.84,60.61,22), (55.79,49.12,21), # Novosibirsk, Ekaterinburg, Kazan
     (56.33,44.00,20), (55.16,61.40,19), (53.20,50.15,20),

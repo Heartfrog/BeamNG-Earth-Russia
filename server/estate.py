@@ -8,7 +8,7 @@ MAT='bne_estate'
 # Footprint half-extents, height, per-tile limit, and separation within each type.
 SIZES={'pitch':(9,5.3,3.8,1,75),'shoplet':(2.2,1.55,3.3,1,60),
        'refuse':(2.8,1.45,2.6,3,30),'fitness':(3.3,2.3,2.5,2,40)}
-RATES={'RU':(31,35,73,32),'BY':(35,32,78,36)}
+RATES={'UA':(32,45,71,32),'RU':(31,35,73,32),'BY':(35,32,78,36)}
 COL=['f9f9ee','3a4449','96a3a3','785138','38866e','416782','dab247','b74632','395368','f0e0c5','669c88','757973']
 def uv(x,y,w,h):
     return [((x+5+(w-10)*a)/2048,1-(y+5+(h-10)*b)/2048) for a,b in ((0,1),(1,1),(1,0),(0,0))]

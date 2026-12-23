@@ -2,7 +2,7 @@
 import json,logging
 from pathlib import Path
 import numpy as np
-import roads,signroads,exitsigns as ex,streetkit,works
+import ukraine,roads,signroads,exitsigns as ex,streetkit,works
 MAT='bne_border'
 LOG=logging.getLogger('earthd.border')
 LANG={
@@ -23,6 +23,8 @@ RU_COUNT=len(SITES)
 SITES.extend([[54.54267,25.70504,'LT','Каменны Лог'],[55.82089,27.63393,'LV','Грыгароўшчына']])
 for site in json.loads((Path(__file__).parent/'data/by_crossings.json').read_bytes()):
     SITES.append([site['lat'],site['lon'],site['neighbour'],site['name']])
+UA_START=len(SITES)
+SITES.extend(json.loads((Path(__file__).parent/'data/ua_crossings.json').read_bytes()))
 LL=np.array([r[:2] for r in SITES])
 COL=['ffffff','203348','e7e8e1','386487','142938','7095a3','e3ac30','b72329','244778','5ee999','566574','989f9d','f7faf8','287048']
 class Kit(streetkit.Kit):
@@ -46,7 +48,8 @@ class Kit(streetkit.Kit):
 def draw(m,code,w,base,roof,paired,collision=False,lite=False):
     # Local x across the carriageway, y towards the arriving driver.
     by=code.startswith('BY-')
-    k=28 if code=='BY-RU' else 2+list(LANG).index(code.split('-')[-1])*2
+    ua=code.startswith('UA-')
+    k=2+2*list(ukraine.NEIGHBOURS).index(code[3:]) if ua else 28 if code=='BY-RU' else 2+list(LANG).index(code.split('-')[-1])*2
     half=w*.5;edge=half+1.75
     def block(x,X,y,Y,z,Z,c):
         m.solid(x,X,y,Y,z,Z,0,c)
@@ -93,7 +96,7 @@ def draw(m,code,w,base,roof,paired,collision=False,lite=False):
         for yy in (-3.05,3.05):
             # Diagonal struts from the post to the transverse beams.
             m.tube((x,yy,roof-1.55),(x-side*1.72,yy,roof+.06),.113,10)
-            for j,col in enumerate((13,7,7) if by else (7,8,0)):
+            for j,col in enumerate((6,6,3) if ua else (13,7,7) if by else (7,8,0)):
                 b(-.255,.255,yy-.255,yy+.255,3.55+j*.26,3.808+j*.26,col)
         # Raised boom, signal and striped protective bollards remain on the island.
         xx=-side*.74
@@ -164,6 +167,7 @@ def plan(md,frame,box,ground,sign_inputs,scenery):
     result=[]
     for idx in ids:
         lat,lon,code,name=SITES[idx]
+        host='UA' if idx>=UA_START else 'BY' if idx>=RU_COUNT else 'RU'
         point=np.array(frame.geodetic_to_enu(lat,lon,0.)[:2])
         if np.any(point<np.array([x,y])-160) or np.any(point>np.array([X,Y])+160):continue
         cells={}
@@ -197,11 +201,11 @@ def plan(md,frame,box,ground,sign_inputs,scenery):
             grid=np.array([c+u*a+v*b for a in np.linspace(-w/2,w/2,7) for b in (-4.,0.,4.)]+
                           [q+v*b for q in feet for b in (-4.,0.,4.)])
             lats,lons,_=frame.enu_to_geodetic(grid[:,0],grid[:,1],0.)
-            if not all(cc==('RU' if idx<RU_COUNT else 'BY') for cc in streetkit.russian.borders().codes_at(np.column_stack((lats,lons)))):continue
+            if not all(cc==host for cc in streetkit.russian.borders().codes_at(np.column_stack((lats,lons)))):continue
             z=np.asarray(frame.geodetic_to_enu(lats,lons,np.asarray(ground(lats,lons),float))[2])
             if not np.isfinite(z).all() or np.ptp(z)>1.15:continue
             base=float(z[21:].max());roof=max(base+6.65,float(z.max())+6.8)
-            result.append((c-np.array([x,y]),u,code if idx<RU_COUNT else 'BY-'+code,w,base,roof,paired))
+            result.append((c-np.array([x,y]),u,code if host=='RU' else host+'-'+code,w,base,roof,paired))
             LOG.info('Crossing %s %s %.5f %.5f width %.1f',name,code,lat,lon,w)
     return result
 
@@ -211,6 +215,9 @@ def mesh(jobs,Mesh,mats,collision=False,lite=False):
         kit.wall(c,u)
         draw(kit,*args,collision=collision,lite=lite)
     result=kit.mesh(Mesh,mats,collision)
+    if not collision and result and jobs[0][2].startswith('UA-'):
+        import belarus
+        return belarus.local_mesh(result,ukraine.ATLAS)
     if not collision and result and jobs[0][2].startswith('BY-'):
         import belarus
         return belarus.local_mesh(result)

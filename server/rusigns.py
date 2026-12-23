@@ -9,6 +9,7 @@ FACES={
  'reg.no_entry':'3.1','mand.roundabout':'4.3','mand.bicycle':'4.4.1','info.oneway':'5.5',
  'info.crossing_right':'5.19.1','info.crossing_left':'5.19.2'}
 BY_FACES={**FACES,'info.crossing_right':'5.16.1','info.crossing_left':'5.16.3','mand.bicycle':'4.5.1'}
+UA_FACES=dict(zip(FACES,'1.19 1.24 1.1 1.2 1.3.1 1.3.2 2.1 2.2 3.21 4.10 4.14 5.5 5.38.1 5.38.2'.split()))
 SYSTEM=dict(atlas='vienna_w',lateral=[.85,1.45],mount=[2.2,1.8],gap_m=[30,60],max_on_pole=2,
             only=list(FACES),order=['priority','mandatory','prohibition','information','warning'],
             params=dict(warn_m=160,curve_turn_deg=65,curve_min_rank=3,double_gap_m=90))
@@ -87,6 +88,6 @@ def tile(md,frame,box,ground,urban,widths,decks,props,rings):
     result=mesh(signs,z[:n],z[n:],box)
     if replace:props[:]=[a for j,a in enumerate(props) if j not in replace]
     import russian
-    faces=BY_FACES if russian.is_by(frame,box) else FACES
+    faces=UA_FACES if russian.tile_country(frame,box)=='UA' else BY_FACES if russian.is_by(frame,box) else FACES
     LOG.info('Regional road signs %s near %.5f,%.5f',','.join(faces[RULES[int(r[4])]] for r in signs),la[0],ln[0])
     return result,signs[:,:2]

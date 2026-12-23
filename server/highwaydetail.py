@@ -19,7 +19,7 @@ class Profile:
     classes:tuple=('motorway','trunk','primary','secondary')
 
 # Representative scenery presets. Distances are gameplay choices, not surveyed.
-PROFILES={'RU':Profile(0,1,1.05,.145,50.,.065),
+PROFILES={'UA':Profile(0,1,1.0,.14,50.,.05),'RU':Profile(0,1,1.05,.145,50.,.065),
           'BY':Profile(2,3,.98,.13,50.,0.)}
 REGIONS={('RU',z):Profile(0,1,1.12,.15,48.,.065,True)
          for z in ('North','Siberia','Sakhalin')}

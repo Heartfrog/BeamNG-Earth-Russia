@@ -233,7 +233,11 @@ def _row_content(style, row, table, pl, factor, rounding, show_en, plates=True):
     for k in range(2, 5):
         if row[k] >= 0:
             network, ref = table.items[int(row[k])]
-            if style.get("ru"):
+            if style.get("ua"):
+                import ukraine
+                ref=ukraine.route(ref,network)
+                hit=ukraine.shield(ref)
+            elif style.get("ru"):
                 import ruguides
                 ref = ruguides.route(ref)
                 hit = ruguides.plate(ref,style.get("by",False))
