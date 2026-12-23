@@ -34,7 +34,8 @@ assert ruplates.valid("ВУЛ. ҐРУНТОВА") and ruplates.valid("ПЛ. ЄД
 assert ukraine.town('Киев')=='КИЇВ'
 assert not any(ukraine.route(x) for x in ['М-04','M12','E999','Т-24-99'])
 assert not ukraine.route('А-108') and not ukraine.route('M10','RU:national')
-assert ruguides.posted({'names':['Львов'],'routes':['M06','P-15','A-10']},True)==(['ЛЬВІВ'],['М-06','Р-15'])
+profile=ruguides.PROFILES["UA"]
+assert ruguides.posted({'names':['Львов'],'routes':['M06','P-15','A-10']},profile)==(['ЛЬВІВ'],['М-06','Р-15'])
 cols=overture.LAYERS['divisions']['cols'].split('population, ')[1].split(' AS name,')[0]
 assert duckdb.sql("SELECT "+cols+""" FROM (SELECT 'UA' AS country, {'primary':'Львов','common':map(['uk'],['Львів'])} AS names)""").fetchone()[0]=='Львів'
 frame=geodesy.EnuFrame(50.45,30.52)
@@ -47,21 +48,21 @@ for j in range(4):
     pav.append(('osm:w42:'+str(j),spec,np.array([line[0],line[0]*8]),8.))
 refs={str(j):[('UA:national',r,0,1)] for j,r in enumerate(['М-06','H01','P03','T2501'])}
 with patch.object(dirsigns,'_route_rows',return_value=refs):
-    boards=list(uajunction.boards(None,frame,0,0,pav))
+    boards=list(uajunction.boards(None,frame,0,0,pav,profile))
     assert len(boards)==4,boards
     assert boards[0][3]==[(-1,'Т-25-01'),(0,'Р-03'),(1,'Н-01')],boards[0]
 with patch.object(dirsigns,'_route_rows',return_value={}):
-    assert not list(uajunction.boards(None,frame,0,0,pav))
+    assert not list(uajunction.boards(None,frame,0,0,pav,profile))
 with tempfile.TemporaryDirectory() as td:
     for code,shade in [('M06','ua_red'),('H01','ua_red'),('Р03','ua_blue'),('T2501','ua_blue'),('E40','e')]:
         text=ukraine.route(code)
         assert ukraine.shield(text)[1]==shade
         for names in (['КИЇВ','ЧЕРНІГІВ'],[]):
-            face=ruguides.panel(0,names,[text],'','road',td,'/test',ua=True)
+            face=ruguides.panel(0,names,[text],'','road',td,'/test',profile)
             assert (Path(td)/(face[0]+'.dds')).is_file() and face[2]>0
-    uajunction.face(boards[0][3],td,'/test',ruguides.UA_STYLE)
+    uajunction.face(boards[0][3],td,'/test',profile)
     assert ukraine.town('Аэропорт')=='АЕРОПОРТ'
-    for side in (-1,0,1):ruguides.panel(side,['АЕРОПОРТ'],[],'500 м','road',td,'/test',ua=True)
+    for side in (-1,0,1):ruguides.panel(side,['АЕРОПОРТ'],[],'500 м','road',td,'/test',profile)
     ruguides.icon('airport','100 м',td,'/test')
 countries=set()
 for lat,lon,cc,node in ruborder.SITES[ruborder.UA_START:]:

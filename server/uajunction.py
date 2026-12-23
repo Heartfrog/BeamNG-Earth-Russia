@@ -1,10 +1,10 @@
-"""Ukrainian advance signs for simple, mapped major roundabouts."""
+"""Regional advance signs for simple, mapped major roundabouts."""
 import hashlib,json
 from pathlib import Path
 import numpy as np
-import islands,roads,dirsigns as ds,exitsigns as ex,ukraine
+import islands,roads,dirsigns as ds,exitsigns as ex
 
-def boards(md,frame,tx,ty,pav):
+def boards(md,frame,tx,ty,pav,profile):
     ring=islands.ring_fids(pav)
     if not ring:return
     connected=islands.ring_approaches(pav,ring)
@@ -35,9 +35,10 @@ def boards(md,frame,tx,ty,pav):
             refs=[]
             for net,ref,a,b in routes.get(key(fid),()):
                 if min(a,b)>.05 and start or max(a,b)<.95 and end:continue
-                code=ukraine.route(ref,net)
+                if net and net[:2].isalpha() and net[2:3]==':' and net[:2].upper()!=profile.code:continue
+                code=profile.parse(ref,net)
                 if code:refs.append(code)
-            arms.append((sp,line,length,ray/np.linalg.norm(ray),direction,min(refs,key=ukraine.shield,default='')))
+            arms.append((sp,line,length,ray/np.linalg.norm(ray),direction,min(refs,key=profile.shield,default='')))
         for sp,line,length,outgoing,way,_ in arms:
             if sp.cls not in ('primary','trunk','motorway') or way>0 or length<50 or sp.link:continue
             ahead=-outgoing
@@ -54,10 +55,13 @@ def boards(md,frame,tx,ty,pav):
                 q,v,_=ex._station(line,min(95,length-10))
                 if -v@ahead>.88:yield q[:2],-v,sp,sorted(exits.items())
 
-def face(arms,out,vfs,style):
+def face(arms,out,vfs,profile):
+    style=profile.style
     from PIL import Image,ImageFont,ImageDraw
     import imagery
-    key='bne_dir_ua_ring_'+hashlib.sha1(json.dumps(arms).encode()).hexdigest()[:14]
+    colors={ref:style['plates'][profile.shield(ref)[1]][1] for _,ref in arms if ref}
+    payload=json.dumps([arms,colors,style['board']['road']]).encode()
+    key='bne_dir_'+profile.code.lower()+'_ring_'+hashlib.sha1(payload).hexdigest()[:14]
     path=Path(out)/(key+'.dds')
     if not path.exists():
         im=Image.new('RGB',(1024,1024),tuple(style['board']['road']['bg']))
@@ -77,9 +81,11 @@ def face(arms,out,vfs,style):
                 g.polygon([(512,192),(462,262),(562,262)],'white')
                 cx,cy=512,111
             if ref:
-                color=style['plates'][ukraine.shield(ref)[1]][1]
+                color=colors[ref]
                 g.rounded_rectangle((cx-159,cy-59,cx+159,cy+59),14,fill=tuple(color),outline='white',width=7)
-                font=ImageFont.truetype(ds.FONTS[1],72 if len(ref)>5 else 86)
+                font=ImageFont.truetype(ds.FONTS[1],86)
+                if font.getlength(ref)>290:
+                    font=ImageFont.truetype(ds.FONTS[1],int(86*290/font.getlength(ref)))
                 g.text((cx,cy),ref,'white',font=font,anchor='mm')
         imagery.write_dds(str(path),np.asarray(im))
     return key,vfs+'/'+path.name,2.85,2.85

@@ -1618,6 +1618,7 @@ def signs_tile(aid, lat, lon, zoom, tx, ty, out_dir, vfs_dir, left_hand=False, m
         sv = src.version()
     except Exception:
         sv = None
+    if os.environ.get("BNE_PS_FLATS")=="russia":de=(*de,("regional-guides",2))
     k = revisit.key("signs", *revisit.frame_parts(lat, lon), zoom, tx, ty, bool(left_hand), bool(mph),
                     country, bool(dirs), bool(rsigns), bool(dej), bool(towns_on), _md_versions(), repr(sv),
                     ("rules", _ground_rules()), *_radar_key(), *de)

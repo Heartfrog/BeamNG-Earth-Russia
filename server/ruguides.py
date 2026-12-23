@@ -1,7 +1,8 @@
-"""Russian direction and roadside service panels in the optional sign stream."""
+"""Regional direction and roadside service panels in the optional sign stream."""
 import logging, os, re, russian, belarus, ukraine
 from pathlib import Path
 from functools import lru_cache
+from typing import NamedTuple, Callable
 import numpy as np
 import dirsigns as ds, exitsigns as ex, roads, placenames, gasstations, busstationsign
 
@@ -28,6 +29,37 @@ def route(text):
 def plate(ref,by=False):
     if by and ref.startswith(('М-','Р-')):return 0,'by'
     if ref:return (1,'e') if ref.startswith('E') else (0,'ru')
+
+class GuideProfile(NamedTuple):
+    code:str
+    airport:str
+    style:dict
+    parse:Callable
+    shield:Callable
+    town:Callable
+    airport_words:tuple=()
+
+def mapped_route(ref,network=''):
+    return route(ref)
+
+def cyrillic(label):
+    text=str(label).strip().upper()
+    return text if re.search('[А-ЯЁІЎ]',text) and '|' not in text else ''
+
+PROFILES={
+    'RU':GuideProfile('RU','АЭРОПОРТ',STYLE,mapped_route,plate,cyrillic),
+    'BY':GuideProfile('BY','АЭРАПОРТ',BY_STYLE,mapped_route,lambda r:plate(r,True),
+                      lambda n:belarus.town(cyrillic(n))),
+    'UA':GuideProfile('UA','АЕРОПОРТ',UA_STYLE,ukraine.route,ukraine.shield,ukraine.town),
+}
+
+def destination(name,profile):
+    text=str(name).strip().upper()
+    # Recognize cross-language map labels, never infer a turning from proximity.
+    words=('AIRPORT','АЭРОПОРТ','АЭРАПОРТ','АЕРОПОРТ',profile.airport,*profile.airport_words)
+    tokens=set(re.findall(r'\w+',text))
+    if any(word in tokens for word in words):return profile.airport
+    return profile.town(text)
 
 @lru_cache(8)
 def reader(root,fetcher):
@@ -59,22 +91,18 @@ def towns(md,lat,lon):
                 'class':'city' if cls=='megacity' else cls,'lon':t['lon'][i],'lat':t['lat'][i]}
     return ds.Places(dict(places=list(found.values())))
 
-def posted(label,ua=False):
-    if ua:
-        names=[ukraine.town(n) for n in label.get('names',())]
-        refs=dict.fromkeys(filter(None,map(ukraine.route,label.get('routes',()))))
-        return list(dict.fromkeys(filter(None,names)))[:2],list(refs)[:2]
-    names=[str(s).strip().upper() for s in label.get('names',()) if re.search('[А-Яа-яЁё]',str(s)) and '|' not in str(s)]
-    refs=list(dict.fromkeys(filter(None,map(route,label.get('routes',())))))
-    return names[:2],refs[:2]
+def posted(label,profile):
+    names=(destination(n,profile) for n in label.get('names',()))
+    refs=map(profile.parse,label.get('routes',()))
+    return [*dict.fromkeys(filter(None,names))][:2],[*dict.fromkeys(filter(None,refs))][:2]
 
-def exits(md,frame,box,ua=False):
+def exits(md,frame,box,profile):
     x,y,X,Y=box
     la,lo,_=frame.enu_to_geodetic(np.array([x-600,X+600]),np.array([y-600,Y+600]),0.)
     for obj in md.highway_signs.tags.query(lo.min(),la.min(),lo.max(),la.max(),{'exit','through'}):
         a=obj.get('exit') or obj.get('through')
         if not a or not a.get('approach'):continue
-        names,refs=posted(a['label'],ua)
+        names,refs=posted(a['label'],profile)
         if not names and not refs:continue
         path=ex._xy(frame,a['approach'])
         end=ex._station(path,1e9)
@@ -92,9 +120,9 @@ CATEGORIES={'gas_station':'fuel','fueling_station':'fuel','restaurant':'food','c
             'fast_food_restaurant':'food','motel':'bed','hotel':'bed','auto_repair':'repair',
             'auto_repair_shop':'repair','car_wash':'wash'}
 
-def facilities(md,frame,tx,ty,by=False,ua=False):
-    categories=dict(CATEGORIES,hospital='hospital') if by else CATEGORIES
-    if ua:categories=dict(categories,airport='airport',airport_terminal='airport',international_airport='airport')
+def facilities(md,frame,tx,ty,profile):
+    categories=dict(CATEGORIES,hospital='hospital') if profile.code=='BY' else CATEGORIES
+    categories=dict(categories,airport='airport',airport_terminal='airport',international_airport='airport')
     keys=roads.cells_of_tile(frame,tx,ty,margin=165)
     seen=set()
     if hasattr(md,'osm_fuel_cached'):
@@ -169,40 +197,42 @@ def icon(kind,metres,out,vfs):
         imagery.write_dds(str(file),np.asarray(im.resize((512,512),Image.Resampling.LANCZOS)))
     return key,vfs+'/'+file.name,1.02,1.53
 
-def airport_panel(turn,metres,out,vfs):
+def airport_panel(turn,metres,out,vfs,profile):
     # Use a direction arrow only for a posted airport destination.
     from PIL import Image,ImageDraw,ImageFont
     import imagery
-    key='bne_dir_ua_air_'+str(int(turn))+'_'+metres.split(' ')[0]
+    key='bne_dir_'+profile.code.lower()+'_air_v2_'+str(int(turn))+'_'+metres.split(' ')[0]
     file=Path(out)/(key+'.dds')
     if not file.exists():
-        im=Image.new('RGB',(1024,256),tuple(BLUE))
+        im=Image.new('RGB',(1024,256),tuple(profile.style['board']['road']['bg']))
         g=ImageDraw.Draw(im)
         g.rounded_rectangle((5,5,1018,250),22,outline='white',width=8)
         g.polygon([(127,31),(139,64),(140,108),(209,149),(209,167),(140,142),
                    (137,190),(163,208),(163,219),(127,210),(91,219),(91,208),
                    (117,190),(114,142),(45,167),(45,149),(114,108),(115,64)],'white')
-        g.text((512,96 if metres else 128),'АЕРОПОРТ','white',font=ImageFont.truetype(ds.FONTS[1],107),anchor='mm')
+        font=ImageFont.truetype(ds.FONTS[1],107)
+        if font.getlength(profile.airport)>550:
+            font=ImageFont.truetype(ds.FONTS[1],int(107*550/font.getlength(profile.airport)))
+        g.text((512,96 if metres else 128),profile.airport,'white',font=font,anchor='mm')
         if metres:g.text((512,188),metres,'white',font=ImageFont.truetype(ds.FONTS[1],65),anchor='mm')
         g.text((896,122),{0:'↑',1:'→',-1:'←'}[turn],'white',font=ImageFont.truetype('arialbd.ttf',162),anchor='mm')
         imagery.write_dds(str(file),np.asarray(im))
     return key,vfs+'/'+file.name,4.,1.
 
-def panel(turn,names,refs,metres,kind,out,vfs,by=False,ua=False):
-    if ua and names==['АЕРОПОРТ'] and not refs:
-        return airport_panel(turn,metres,out,vfs)
+def panel(turn,names,refs,metres,kind,out,vfs,profile):
+    if names==[profile.airport] and not refs:
+        return airport_panel(turn,metres,out,vfs,profile)
     ds._set_fonts()
-    marks=[((ukraine.shield(r) if ua else plate(r,by))[1],r) for r in refs]
+    marks=[(profile.shield(r)[1],r) for r in refs]
     dests=[(n,'',metres if i==0 else '') for i,n in enumerate(names)]
-    if ua and not dests:dests=[('', '',metres)]
-    if not dests: dests=[(refs[0],'',metres)];marks=marks[1:]
-    return ds._face(out,vfs,UA_STYLE if ua else BY_STYLE if by else STYLE,sorted({k for k,_ in marks}),kind,
+    if not dests:dests=[('', '',metres)]
+    return ds._face(out,vfs,profile.style,sorted({k for k,_ in marks}),kind,
                     [(turn,marks,dests)],dict(ds.styles()['face'],cap_m=.27))
 
 def build(md,frame,tx,ty,elev,ctx,decks,out,vfs,dirs,aid):
     box=roads.tile_bbox(tx,ty)
-    by=russian.is_by(frame,box)
-    ua=russian.tile_country(frame,box)=='UA'
+    profile=PROFILES.get(russian.tile_country(frame,box))
+    if profile is None:return None,{}
     x,y,X,Y=box
     lat,lon,_=frame.enu_to_geodetic((x+X)/2,(y+Y)/2,0.)
     la,lo,_=frame.enu_to_geodetic(np.array([x,X,x,X]),np.array([y,y,Y,Y]),0.)
@@ -224,16 +254,15 @@ def build(md,frame,tx,ty,elev,ctx,decks,out,vfs,dirs,aid):
         if name not in mats:mats.append(name)
         frames.append([*p,zg,zr,*d,w,h,mats.index(name),2.15])
         pics[name]=path;used.append(p)
-        log.info('RU guide %s near %.4f %.4f',desc,lat,lon)
-    if dirs and main and ua:
-        try:
-            import uajunction
-            for q,d,sp,arms in uajunction.boards(md,frame,tx,ty,[pav[i] for i in idx]):
-                put(q,d,sp,uajunction.face(arms,out,vfs,UA_STYLE),'roundabout')
-        except Exception:log.warning('UA roundabout data unavailable',exc_info=True)
+        log.info('%s guide %s near %.4f %.4f',profile.code,desc,lat,lon)
     if dirs and main:
         try:
-            for q,d,turn,names,refs,metres in exits(md,frame,box,ua):
+            import uajunction
+            for q,d,sp,arms in uajunction.boards(md,frame,tx,ty,[pav[i] for i in idx],profile):
+                put(q,d,sp,uajunction.face(arms,out,vfs,profile),'roundabout')
+        except Exception:log.warning('%s roundabout data unavailable',profile.code,exc_info=True)
+        try:
+            for q,d,turn,names,refs,metres in exits(md,frame,box,profile):
                 if not (x-35<q[0]<X+35 and y-35<q[1]<Y+35):continue
                 near=ex._nearest(q,main)
                 if near[0]>10:continue
@@ -241,8 +270,7 @@ def build(md,frame,tx,ty,elev,ctx,decks,out,vfs,dirs,aid):
                 v=near[7]*(sp.dir or 1) if sp.oneway else ex._travel(near,d)
                 if v@d<.85:continue
                 kind='freeway' if sp.cls=='motorway' else 'road'
-                if by:names=[belarus.town(name) for name in names]
-                put(near[6],v,sp,panel(turn,names,refs,metres,kind,out,vfs,by,ua),(names,refs,metres))
+                put(near[6],v,sp,panel(turn,names,refs,metres,kind,out,vfs,profile),(names,refs,metres))
         except Exception:log.warning('RU exit data unavailable',exc_info=True)
     base=None;faces={}
     if dirs:
@@ -250,11 +278,11 @@ def build(md,frame,tx,ty,elev,ctx,decks,out,vfs,dirs,aid):
             pl=towns(md,lat,lon)
             if len(pl.names):
                 base,faces=ds.build_tile(md,frame,tx,ty,elev,ctx,decks,False,False,out,vfs,
-                                        show_en=False,aid=aid,russian=(pl,UA_STYLE if ua else BY_STYLE if by else STYLE,used,overhead))
+                                        show_en=False,aid=aid,russian=(pl,profile.style,used,overhead))
         except Exception:log.warning('RU junction data unavailable',exc_info=True)
     if main:
         try:
-            for pin,kind in facilities(md,frame,tx,ty,by,ua):
+            for pin,kind in facilities(md,frame,tx,ty,profile):
                 if not (x-150<pin[0]<X+150 and y-150<pin[1]<Y+150):continue
                 hit=service(pin,main)
                 if not hit:continue

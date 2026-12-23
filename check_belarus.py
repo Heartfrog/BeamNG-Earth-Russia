@@ -69,7 +69,7 @@ for lat,lon,code,name in ruborder.SITES[ruborder.RU_COUNT:ruborder.UA_START]:
     verify(mesh)
 with tempfile.TemporaryDirectory() as td:
     for ref in ['М-1','Р-23','E30']:
-        face=ruguides.panel(0,['МІНСК','МАГІЛЁЎ'],[ref],'38','road',td,'/test',True)
+        face=ruguides.panel(0,['МІНСК','МАГІЛЁЎ'],[ref],'38','road',td,'/test',ruguides.PROFILES['BY'])
         assert (Path(td)/(face[0]+'.dds')).is_file()
     ruguides.icon('hospital','100 м',td,'/test')
 print('Belarus exports, language, signage and country switching passed')

@@ -6,6 +6,16 @@ The goal is to bring local scenery to **every country in BeamNG.Earth**, one cou
 
 This unofficial add-on works with **BeamNG.Earth 1.11.5 beta** on Windows. Use **Start Russia.cmd** for all three countries. The original client stays installed.
 
+## Roundabout and airport signs
+
+Enable **direction signs** to see approach diagrams at major roundabouts in Russia, Belarus and Ukraine. Each diagram shows the mapped exits and their route shields. The generator skips ambiguous layouts, approaches without enough room and junctions with no usable route numbers.
+
+Airport directions use posted destinations. A nearby mapped airport or terminal can also trigger a simple plane pictogram on a suitable major road. Proximity alone never determines a turn.
+
+![Example roundabout and airport sign textures for Russia, Belarus and Ukraine](docs/guides.png)
+
+The preview uses sample routes. For another supported country, register a profile in `server/ruguides.py` with its airport label, local destination and route rules, and shield palette. The shared renderer in `server/uajunction.py` handles the geometry. Run `check_guides.py` to test placement and texture selection.
+
 ## Ukraine
 
 Start the same launcher and travel to Ukraine. Try **49.842, 24.031** in Lviv for narrow pastel façades, **46.485, 30.738** in Odesa for light masonry and cornices, or **50.451, 30.522** in Kyiv for brick detailing. The generator uses footprint, age when available, floor count and broad regional presets. Individual buildings are procedural interpretations.
@@ -14,7 +24,7 @@ Start the same launcher and travel to Ukraine. Try **49.842, 24.031** in Lviv fo
 
 Outside the historic centres, look for timber houses with steep roofs in the Carpathians, pale village houses with painted window surrounds in central Ukraine and warmer roofs and balconies near the Black Sea. The shared housing, village, courtyard, industrial and highway systems run alongside nine Ukrainian texture sheets. Fresh Overture cells request Ukrainian names. Cached and untagged proper names may still reflect the original map language.
 
-Enable direction signs for approach diagrams at major roundabouts. The diagram uses mapped outgoing roads and skips ambiguous layouts. Airport pictograms depend on a tagged destination or an airport point close to a suitable road. Route shields use red for М and Н, blue for Р and Т, and green for European routes. The sign generator omits unrecognized numbers. Kilometre plates use 862 mapped records.
+Ukrainian route shields use red for М and Н, blue for Р and Т, and green for European routes. The sign generator omits unrecognized numbers. Kilometre plates use 862 mapped records.
 
 There are 113 candidate checkpoint locations across all seven land borders. Signs pair Ukrainian with the neighbouring language. Local geometry and terrain determine whether a model fits. These are game scenery and do not describe crossing availability.
 
