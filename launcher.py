@@ -1,5 +1,5 @@
 """Reversible Windows launcher for BeamNG.Earth Russia."""
-import os,sys,json,shutil,subprocess,socket,hashlib
+import os,sys,json,shutil,subprocess,socket,hashlib,tempfile
 from pathlib import Path
 ROOT=Path(__file__).resolve().parent
 REL=Path('levels/beamng_earth/art/shapes/beamngEarth')
@@ -12,6 +12,34 @@ def replace(path,data):
     temp=path.with_name(path.name+'.ps5-new')
     with temp.open('xb') as f:f.write(data)
     os.replace(temp,path)
+# Pre-estates releases could leave this exact file behind after an in-place update.
+LEGACY_BORDER='bne_by_border.color.png'
+LEGACY_SHA='e5b59b81fed12391b1161aa01b2d7e81fe6728c40ad4a6670a8bdf29197ccb6c'
+
+def digest(path):
+    with path.open('rb') as src:return hashlib.file_digest(src,'sha256').hexdigest()
+
+def recover_border(user):
+    dest=user/'mods/unpacked/beamng_earth'/REL
+    path=dest/LEGACY_BORDER
+    if not path.is_file() or path.is_symlink() or digest(path)!=LEGACY_SHA:return
+    mat=dest/'buildings.materials.json'
+    if not mat.is_file() or b'bne_by_border' in mat.read_bytes():return
+    STATE.mkdir(exist_ok=True)
+    backup=Path(tempfile.mkdtemp(prefix='recovered-',dir=STATE))/path.name
+    shutil.copyfile(path,backup)
+    if digest(backup)!=LEGACY_SHA or digest(path)!=LEGACY_SHA:
+        raise RuntimeError(f'Border texture changed during backup. Kept {path}.')
+    path.unlink()
+    print('Recovered previous border texture. Backup:',backup)
+
+def conflicts(dest,added,mats):
+    names=sorted(set(added)&set(mats))
+    files=sorted(key+'.color.png' for key in added if (dest/(key+'.color.png')).exists())
+    if names or files:
+        raise RuntimeError(f'Conflicting files or materials in {dest}: '+', '.join(names+files)+
+                           '. Kept these unchanged. Check for a pending restore in another add-on folder.')
+
 def restore():
     record=STATE/'pending.json'
     if not record.exists():return
@@ -25,15 +53,27 @@ def restore():
         else:
             # Keep unrelated edits, never silently overwrite another version.
             other=json.loads(mat.read_bytes())
-            added=json.loads((ASSETS/'materials.json').read_bytes())
+            original=json.loads(old)
+            added={k:v for k,v in json.loads((STATE/'trial.json').read_bytes()).items() if k not in original}
             for k,v in added.items():
                 if k in other and other[k]!=v:raise RuntimeError('Test material changed externally. Check trial-state.')
             if set(added)&set(other):
                 for k in added:other.pop(k,None)
                 replace(mat,json.dumps(other,ensure_ascii=False,indent=2).encode())
+    changed=[]
     for file in state['files']:
         target=dest/file
-        if target.exists() and target.read_bytes()==(ROOT/'textures'/file).read_bytes():target.unlink()
+        if not target.exists():continue
+        expected=state.get('hashes',{}).get(file)
+        source=ROOT/'textures'/file
+        if expected is None and source.is_file():expected=digest(source)
+        actual=digest(target)
+        if file==LEGACY_BORDER and actual==LEGACY_SHA and actual!=expected:
+            continue  # main backs up the unreferenced legacy file after restoration
+        if not target.is_symlink() and expected and actual==expected:target.unlink()
+        else:changed.append(file)
+    if changed:
+        raise RuntimeError('Kept modified textures and pending recovery record. Move these files to a backup folder before retrying Restore: '+', '.join(changed))
     record.unlink()
     print('Original material list restored.')
 def install(user):
@@ -47,12 +87,13 @@ def install(user):
     mats=json.loads(old)
     added=json.loads((ASSETS/'materials.json').read_bytes())
     files=[key+'.color.png' for key in added]
-    if set(added)&set(mats) or any((dest/f).exists() for f in files):raise RuntimeError('Test files already exist. Use Restore first.')
+    conflicts(dest,added,mats)
+    hashes={name:digest(ROOT/'textures'/name) for name in files}
     raw=json.dumps(mats|added,indent=2,ensure_ascii=False).encode()
     STATE.mkdir(exist_ok=True)
     (STATE/'original.json').write_bytes(old)
     (STATE/'trial.json').write_bytes(raw)
-    with (STATE/'pending.json').open('x') as f:json.dump(dict(dest=str(dest),files=files,backup=hashlib.sha256(old).hexdigest()),f)
+    with (STATE/'pending.json').open('x') as f:json.dump(dict(dest=str(dest),files=files,hashes=hashes,backup=hashlib.sha256(old).hexdigest()),f)
     for name in files:
         with (dest/name).open('xb') as f:f.write((ROOT/'textures'/name).read_bytes())
     replace(mat,raw)
@@ -73,7 +114,13 @@ def main():
     prior=ROOT.parent/'outputs/NeighbourhoodTest/trial-state/pending.json'
     if mode!='restore' and prior.exists():sys.exit('Stop NeighbourhoodTest and wait for its material restoration first.')
     restore()
-    if mode=='restore':print('No pending material changes remain.');return
+    recover_border(USER)
+    if mode=='restore':
+        dest=USER/'mods/unpacked/beamng_earth'/REL
+        mat=dest/'buildings.materials.json'
+        if mat.is_file():conflicts(dest,json.loads((ASSETS/'materials.json').read_bytes()),json.loads(mat.read_bytes()))
+        print('No pending material changes remain.')
+        return
     os.environ.update(BNE_PS_FLATS='russia',BNE_TELEMETRY='off',PYTHONUTF8='1')
     import prepare
     prepare.build()
