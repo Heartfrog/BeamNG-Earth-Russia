@@ -119,6 +119,49 @@ def build():
             azland.scatter_rates(lon,lat,cls,free,u,pb,pr)
 """+scatter)
         vegetation.write_text(patched,'utf8')
+    # Apply to both clean and previously prepared 1.11.5 runtimes.
+    original=vegetation.read_text('utf8')
+    if 'kzland.landscape(' not in original:
+        patched=original
+        def upgrade(old,new):
+            nonlocal patched
+            if patched.count(old)!=1:raise RuntimeError('Unsupported vegetation hook '+old[:48])
+            patched=patched.replace(old,new)
+        upgrade('ident.update(amland=1,azland=1)','ident.update(amland=1,azland=1,kzland=1)')
+        anchor='        near_water = np.zeros(h.shape, bool) if _in_box('
+        upgrade(anchor,"""        kz_region=(lon1>46.4 and lon0<87.5 and lat1>40.5 and lat0<55.6
+                   and os.environ.get('BNE_PS_FLATS')=='russia')
+        near_water = np.zeros(h.shape, bool) if kz_region or _in_box(""")
+        anchor='        if orchard.any():'
+        upgrade(anchor,"""        if kz_region:
+            import kzland
+            tree,lcls=kzland.canopy(tree,lcls,code,near_water[jj,ii],
+                                    self._heights if self.dem is not None else None)
+"""+anchor)
+        anchor='        if natural.VEG_ON:              # (the sources, natural.S_*'
+        upgrade(anchor,"""        if kz_region:
+            tree,scatter,edge,planted,hedges,rows,bales=kzland.landscape(
+                bounds,None if getattr(self._tl,'short',False) else lu,chm,blocked,paved,road,orchard,vines,lc,
+                tree,scatter,edge,planted,hedges,rows,bales)
+"""+anchor)
+        anchor='        sandy = np.flatnonzero(free & (u < pr + pb)'
+        upgrade(anchor,"""        if (lon1>46.4 and lon0<87.5 and lat1>40.5 and lat0<55.6
+                and os.environ.get('BNE_PS_FLATS')=='russia'):
+            import kzland
+            kzland.scatter_rates(lon,lat,cls,free,u,pb,pr)
+"""+anchor)
+        # Keep near species and the matching distant crowns even with natural trees disabled.
+        upgrade('        table[g] = c\n','''        table[g] = c
+    table[G_BIRCH]=G_DECIDUOUS_CLUMP
+    table[G_PINE]=table[G_FIR]=G_CONIFER_CLUMP
+''')
+        # The packed path records only NZ group indices by default. Carry extra species
+        # to tile_groups as well, without altering the header of ordinary tiles.
+        upgrade('if NZ_IDS[0] <= v <= NZ_IDS[-1]', 'if NZ_IDS[0] <= v')
+        upgrade('    have = {int(g) for g in used}', '''    have = {int(g) for g in used}
+    if have and max(have)>=len(names):
+        names=list(GROUPS[:max(have)+1])''')
+        vegetation.write_text(patched,'utf8')
     for src in (ROOT/'server').rglob('*'):
         if src.is_file() and src.suffix in ('.py','.bin','.json'):
             dst=RUN/src.relative_to(ROOT)

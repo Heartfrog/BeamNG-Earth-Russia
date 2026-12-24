@@ -8,6 +8,24 @@ This unofficial add-on works with **BeamNG.Earth 1.11.5 beta** on Windows. Use *
 
 ## Kazakhstan • Қазақстан
 
+### Vegetation and landscapes
+
+Restart **Start Russia.cmd** and enable vegetation and terrain surfaces. Try these drives with the same settings to see how the landscape changes.
+
+| Area | Test coordinates | What to look for |
+| --- | --- | --- |
+| KAZ15 open steppe | [49.274574, 77.033697](https://www.openstreetmap.org/?mlat=49.274574&mlon=77.033697#map=15/49.274574/77.033697) | Dry grass, greener hollows and long sightlines |
+| KAZ06 desert | [46.240096, 62.003787](https://www.openstreetmap.org/?mlat=46.240096&mlon=62.003787#map=15/46.240096/62.003787) | Sand, gravel, exposed stone and sparse low scrub |
+| Burabay woodland | [53.080143, 70.227506](https://www.openstreetmap.org/?mlat=53.080143&mlon=70.227506#map=15/53.080143/70.227506) | Mixed northern groves with pale trunks and pockets of pine |
+| Almaty mountains | [43.130011, 76.952213](https://www.openstreetmap.org/?mlat=43.130011&mlon=76.952213#map=15/43.130011/76.952213) | Leafy lower slopes with more firs at higher elevations |
+| KAZ18 cropland | [53.305474, 63.893867](https://www.openstreetmap.org/?mlat=53.305474&mlon=63.893867#map=15/53.305474/63.893867) | Open fields and occasional straw bales from July through September |
+
+The generator uses measured canopy, climate and land cover. It preserves mapped species and softens the transition between open grassland and drier ground. Windbreaks use selected long edges of mapped farm fields. BeamNG.Earth's birch group uses white-barked aspens. The terrain retains its original elevations.
+
+![Illustrated maps of six sampled vegetation tiles](docs/kazakhstan-landscape.jpg)
+
+These are generator samples with illustrative colors and symbols. The tests used [ESA WorldCover 2021](https://esa-worldcover.org/), Meta/WRI canopy heights ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)), the base game's Beck et al. Köppen–Geiger climate grid, and road and field data from [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright). Simplified road masks and default mountain species proportions were used for this preview. In-game results also depend on elevation, detailed exclusions, season and draw distance.
+
 ### Street life and bus stops
 
 Try **[43.202414, 76.878531 in Almaty](https://www.openstreetmap.org/?mlat=43.202414&mlon=76.878531#map=17/43.202414/76.878531)** with detailed buildings enabled. Several bus stops, produce sellers, shops, playgrounds and billboards are mapped nearby. The models appear where the terrain, road clearance and tile budget allow.

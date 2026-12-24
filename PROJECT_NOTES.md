@@ -2,6 +2,12 @@
 
 Start with [the player guide](README.md), then check `git status --short` and `git log -5 --oneline`. Keep updates in this repository. The long-term goal is worldwide coverage, with shared generators and country-specific language, designs and placement.
 
+## Kazakhstan • vegetation and landscapes
+
+server/kzland.py samples the base climate grid and WorldCover. blockworker.paint runs the ground treatment before natural overrides, fields, lots and roads. The border check uses the bundled country index with a padded sample grid for dense local batches and per-point classification on mixed patches. Vegetation cache identity includes kzland=1. prepare.py patches both older prepared runtimes and the base 1.11.5 vegetation module. Test with check_kzland.py, check_azland.py and check_amland.py.
+
+The measured canopy pass precedes orchard removal and distant clumping. Keep natural leaf codes and the water mask aligned with the original tops. Packed tile headers must retain the birch, pine and fir group IDs even when optional natural features are off. Windbreaks require farmland polygons and road context. Sparse seasonal bale groups use continuous mapped crops when the land-use layer has no farmland polygons. Missing inputs suppress extra planting. Visual examples in the README come from offline raster tests with simplified road masks and no DEM.
+
 ## Kazakhstan • street life and transit
 
 Road cache v49. Run the Overpass query in pack_kz_street.py, then run `python pack_kz_street.py result.json` for the offline ODbL site index. Run `python make_kz_street.py` with Pillow, NumPy and Segoe UI Bold to regenerate the 32-cell atlas. The material registration lives in server/ps_assets/materials.json.

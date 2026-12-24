@@ -1172,6 +1172,8 @@ def _build(aid, lat, lon, hm_zoom, q, cx, cy, size, out_dir, name, ter_name=None
         if os.environ.get('BNE_PS_FLATS')=='russia':
             import azland
             idx=azland.paint(idx,keep["lat"],keep["lon"])
+            import kzland
+            idx=kzland.paint(idx,keep["lat"],keep["lon"])
         if (natural.GROUND or natural.CLIFFS) and hasattr(_s.surface, "natural_land"):
             land = _s.surface.natural_land(keep["lat"], keep["lon"])   # (mapped rock, sand, ice ...: natural.py)
             if land:
