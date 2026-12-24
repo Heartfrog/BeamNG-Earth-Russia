@@ -1733,7 +1733,7 @@ def _plate_key(frame,box,cache_dir=None):
     if os.environ.get('BNE_PS_FLATS')!='russia':return None
     import ruaddressdata
     speed='static' if os.environ.get('BNE_AZ_PUMP_ANIMATION')=='0' else 'animated'
-    return 'ru-by-ua-ge-am-az-kz-v46-'+speed,ruaddressdata.stamp(cache_dir or getattr(getattr(_s,'md',None),'cache_dir',None),frame,box)
+    return 'ru-by-ua-ge-am-az-kz-v47-'+speed,ruaddressdata.stamp(cache_dir or getattr(getattr(_s,'md',None),'cache_dir',None),frame,box)
 
 def _nyc_key(frame, box, cache_dir=None):
     """New York's shard datasets' identities (nycmassing's setbacks, nyctanks' tanks) for the key of a tile that draws
@@ -2745,8 +2745,8 @@ def _tile_parts(mark, frame, tile, zoom, g, buildings, left_hand, mph, gas_stati
                     am_roads=near_roads)
             except Exception:
                 log.exception('Armenian street furniture skipped')
-        import azguides
-        if rutransit.st.inside(frame,box) or azguides.interior(frame,box):
+        import azguides,kzguides
+        if rutransit.st.inside(frame,box) or azguides.interior(frame,box) or kzguides.interior(frame,box):
             try:
                 import highwaydetail
                 marker_props=props

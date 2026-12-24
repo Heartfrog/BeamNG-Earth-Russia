@@ -8,6 +8,27 @@ This unofficial add-on works with **BeamNG.Earth 1.11.5 beta** on Windows. Use *
 
 ## Kazakhstan • Қазақстан
 
+### Road signs and highways
+
+Restart **Start Russia.cmd** and enable detailed buildings and direction signs. The sign faces below are rendered by the add-on. The roundabout is an example layout.
+
+![Kazakhstan road signs, warning panels and enamel street plaques](docs/kazakhstan-signs.png)
+
+* Direction boards, overhead gantries and roundabout diagrams put Kazakh first. A different Russian name goes on the second line. Where both Cyrillic forms match, a mapped Latin spelling can fill that line.
+* Blue KAZ and KZ shields, green European E shields and blue Asian Highway shields use mapped references. Older road numbers are retained where they remain in the data. Highways use green motorway boards and blue road boards.
+* The offline index covers 5,320 settlements, 963 candidate guide locations, 480 numbered kilometre posts and 99 tourist sites. Distances are rounded road kilometres to a mapped town approach. Signs omit uncertain distances. Road alignment, neighbouring signs and terrain affect placement.
+* The add-on also includes 16 traffic sign faces, service pictograms, airport panels and four street plaque designs. House numbers require matching mapped addresses. Cached roads without Kazakh name fields can use their primary name.
+* Winter and livestock warnings are static scenery. They cover two mapped livestock crossings, two stretches near snow fences and the [documented KAZ02 snowdrift corridor near Bozaygyr](https://www.gov.kz/memleket/entities/transport/press/news/details/1175175?lang=ru).
+
+| Approach | Latitude, longitude |
+|---|---|
+| KAZ01 north toward Karaganda, 40 km guide candidate | 49.491491, 73.289306 |
+| KAZ02 south toward Kokshetau, 20 km guide candidate | 53.462529, 69.453265 |
+| KAZ02 snow warning area | 51.482418, 71.222076 |
+| Livestock crossing | 47.508196, 53.063442 |
+
+Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL. Artwork follows the [Kazakhstan sign catalogue](https://en.wikipedia.org/wiki/Road_signs_in_Kazakhstan#Information_signs) and the [Ministry of Transport route index announcement](https://www.gov.kz/org/transport/press/news/details/888471?lang=ru).
+
 ### Industry, farms and the power grid
 
 Restart **Start Russia.cmd** with detailed buildings enabled. The add-on uses mapped equipment and building footprints, then looks for clear space inside tagged industrial sites and farmyards. The exact layout within each plot is procedural. Open fields stay open.

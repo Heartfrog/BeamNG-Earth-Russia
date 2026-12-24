@@ -87,7 +87,7 @@ def pair(g,x,y,name,w,h,color='white',english=''):
 def board(out,vfs,style,kind,rows):
     from PIL import Image,ImageDraw
     import numpy as np,imagery
-    lines=[(int(turn),refs if i==0 else [],name,en,dist.replace(' м',' m'))
+    lines=[(int(turn),refs if i==0 else [],name,en,dist if style.get('kz') else dist.replace(' м',' m'))
            for turn,refs,dests in rows for i,(name,en,dist) in enumerate(dests)]
     regional_pair=pair
     if style.get('am'):
@@ -96,7 +96,10 @@ def board(out,vfs,style,kind,rows):
     if style.get('az'):
         import azguides
         regional_pair=azguides.pair
-    key=('bne_dir_az_' if style.get('az') else 'bne_dir_am_' if style.get('am') else 'bne_dir_ge_')+hashlib.sha1(json.dumps([kind,lines,2]).encode()).hexdigest()[:15]
+    if style.get('kz'):
+        import kzguides
+        regional_pair=kzguides.pair
+    key=('bne_dir_kz_' if style.get('kz') else 'bne_dir_az_' if style.get('az') else 'bne_dir_am_' if style.get('am') else 'bne_dir_ge_')+hashlib.sha1(json.dumps([kind,lines,2]).encode()).hexdigest()[:15]
     path=Path(out)/(key+'.dds')
     h=220*len(lines)+32
     if not path.exists():

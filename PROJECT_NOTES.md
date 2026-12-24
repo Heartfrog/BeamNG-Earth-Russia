@@ -2,6 +2,12 @@
 
 Start with [the player guide](README.md), then check `git status --short` and `git log -5 --oneline`. Keep updates in this repository. The long-term goal is worldwide coverage, with shared generators and country-specific language, designs and placement.
 
+## Kazakhstan • road signs and highways
+
+Road cache v47. pack_kz_guides.py documents the three Overpass queries used for .runtime/kztowns.json, kzways.json and kzhaz.json. Run with a prepared server. kzrefs.py normalizes mixed Cyrillic and Latin road references. Preserve leading zeros in E routes. The path sampler follows one-way edges in reverse from mapped settlement approaches. Distances are approximate and missing paths stay blank. Marker values come from mapped milestones.
+
+server/kzguides.py gates the guide, warning and plaque systems to interior Kazakhstan tiles. signstream.py and ruguides.py handle dynamic faces. buildings.py handles traffic meshes and street plaques. prepare.py requests Kazakh and Russian road aliases in fresh Overture cells. make_kz_signs.py creates the two atlases and material entries. Run check_kzroads.py --preview for the contact sheet and check_azroads.py, check_gesigns.py and check_highways.py after shared changes.
+
 ## Kazakhstan • industry, agriculture and transmission
 
 Road cache v46. Run pack_kz_industry.py after preparing the runtime and fetching the four Overpass extracts named in QUERIES. The packer uses Shapely and the runtime country mask. server/data/kz_industry.bin stores sorted candidate rows and equipment footprint matches. Do not ship the raw extracts. Keep the OSM attribution with the index.

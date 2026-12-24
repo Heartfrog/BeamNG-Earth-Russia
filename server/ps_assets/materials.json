@@ -1603,5 +1603,47 @@
       }
     ],
     "class": "Material"
+  },
+  "bne_kz_traffic": {
+    "name": "bne_kz_traffic",
+    "mapTo": "bne_kz_traffic",
+    "version": 1.5,
+    "persistentId": "b8744409-b1ed-5cf1-b1ef-38fd52008183",
+    "Stages": [
+      {
+        "baseColorMap": "/levels/beamng_earth/art/shapes/beamngEarth/bne_kz_traffic.color.png",
+        "baseColorFactor": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "roughnessFactor": 0.52,
+        "metallicFactor": 0,
+        "vertColor": true
+      }
+    ],
+    "class": "Material"
+  },
+  "bne_kz_addresses": {
+    "name": "bne_kz_addresses",
+    "mapTo": "bne_kz_addresses",
+    "version": 1.5,
+    "persistentId": "7e9e21eb-e754-5cd4-b55a-87fefe2e0a04",
+    "Stages": [
+      {
+        "baseColorMap": "/levels/beamng_earth/art/shapes/beamngEarth/bne_kz_addresses.color.png",
+        "baseColorFactor": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "roughnessFactor": 0.86,
+        "metallicFactor": 0,
+        "vertColor": true
+      }
+    ],
+    "class": "Material"
   }
 }

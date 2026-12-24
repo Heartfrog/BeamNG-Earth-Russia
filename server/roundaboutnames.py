@@ -5,6 +5,7 @@ import exitsigns as ex, russian
 log=logging.getLogger('earthd.roundabout')
 
 LANDMARKS={
+    'KZ':('ТЕМІРЖОЛ ВОКЗАЛЫ','АВТОВОКЗАЛ','СТАДИОН','АУРУХАНА','ПОРТ'),
     'AZ':('Dəmiryol vağzalı','Avtovağzal','Stadion','Xəstəxana','Liman'),
     'RU':('ВОКЗАЛ','АВТОВОКЗАЛ','СТАДИОН','БОЛЬНИЦА','ПОРТ'),
     'BY':('ВАКЗАЛ','АЎТАВАКЗАЛ','СТАДЫЁН','БАЛЬНІЦА','ПОРТ'),
@@ -32,7 +33,7 @@ def landmarks(md,keys,frame,profile):
                 label=labels[CATEGORIES[f.attrs['basic_category'][i]]]
                 import armenia
                 ll=tuple(map(float,frame.enu_to_geodetic(*p,0.)[:2]))
-                if label and ('AZ' if profile.code=='AZ' and russian.borders().at(*ll)=='AZ' else 'AM' if armenia.zone(*ll) else russian.country(*ll))==profile.code:
+                if label and (russian.borders().at(*ll) if profile.code in ('KZ','AZ') else 'AM' if armenia.zone(*ll) else russian.country(*ll))==profile.code:
                     yield p,label
         except Exception:log.debug('No landmark cell for roundabout',exc_info=True)
 

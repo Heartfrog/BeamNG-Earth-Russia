@@ -1,5 +1,5 @@
 """Regional direction and roadside service panels in the optional sign stream."""
-import azguides,amguides, logging, os, re, russian, belarus, ukraine, georgia
+import kzguides,azguides,amguides, logging, os, re, russian, belarus, ukraine, georgia
 from pathlib import Path
 from functools import lru_cache
 from typing import NamedTuple, Callable
@@ -51,7 +51,10 @@ GE_STYLE=dict(STYLE,ge=True,plates={'ge':[0,BLUE,WHITE,WHITE],'sh':[0,BLUE,WHITE
 AM_STYLE=dict(STYLE,am=True,plates={'am_m':[0,[22,84,158],WHITE,WHITE],
     'am_h':[0,BLUE,WHITE,WHITE],'e':[0,GREEN,WHITE,WHITE],'ah':[0,BLUE,WHITE,WHITE]})
 AZ_STYLE=dict(STYLE,az=True,plates={'az_m':[0,BLUE,WHITE,WHITE],'az_r':[0,BLUE,WHITE,WHITE],'e':[0,GREEN,WHITE,WHITE]})
+KZ_STYLE=dict(STYLE,kz=True,plates={'kaz':[0,BLUE,WHITE,WHITE],'kz':[0,BLUE,WHITE,WHITE],
+    'e':[0,GREEN,WHITE,WHITE],'ah':[0,[16,60,138],WHITE,WHITE]})
 PROFILES={
+    'KZ':GuideProfile('KZ','ӘУЕЖАЙ',KZ_STYLE,kzguides.route,kzguides.shield,kzguides.town),
     'AZ':GuideProfile('AZ','Hava limanı',AZ_STYLE,azguides.route,azguides.shield,azguides.town),
     'AM':GuideProfile('AM','Օդանավակայան',AM_STYLE,amguides.route,amguides.shield,amguides.town),
     'GE':GuideProfile('GE','აეროპორტი',GE_STYLE,georgia.route,georgia.shield,georgia.town),
@@ -78,6 +81,10 @@ def reader(root,fetcher):
     return placenames.PlaceNames(root,fetcher)
 
 def towns(md,lat,lon):
+    if kzguides.kazakhstan.zone(lat,lon):
+        return ds.Places(dict(places=[dict(cc='KZ',name=n,lon=x,lat=y,pop=pop,**{'class':cls})
+            for y,x,n,ru,en,cls,pop in kzguides.data()['towns']
+            if abs(y-lat)<1.2 and abs(x-lon)<1.9 and (cls!='village' or pop>=3000)]))
     cc='AZ' if azguides.azerbaijan.zone(lat,lon) else 'AM' if amguides.armenia.zone(float(lat),float(lon)) else russian.country(float(lat),float(lon)) or 'RU'
     src=reader(md.cache_dir,md.fetcher)
     found={}
@@ -114,8 +121,8 @@ def towns(md,lat,lon):
 def posted(label,profile):
     names=(destination(n,profile) for n in label.get('names',()))
     refs=map(profile.parse,label.get('routes',()))
-    if profile.code in ('GE','AM','AZ'):
-        values=(azguides if profile.code=='AZ' else amguides if profile.code=='AM' else georgia).routes(label.get('routes',()))
+    if profile.code in ('GE','AM','AZ','KZ'):
+        values=(kzguides if profile.code=='KZ' else azguides if profile.code=='AZ' else amguides if profile.code=='AM' else georgia).routes(label.get('routes',()))
         refs=[r for r in values if not r.startswith(('E','AH'))][:1]+[r for r in values if r.startswith(('E','AH'))][:1]
     return [*dict.fromkeys(filter(None,names))][:2],[*dict.fromkeys(filter(None,refs))][:2]
 
@@ -144,7 +151,7 @@ CATEGORIES={'gas_station':'fuel','fueling_station':'fuel','restaurant':'food','c
             'auto_repair_shop':'repair','car_wash':'wash'}
 
 def facilities(md,frame,tx,ty,profile):
-    categories=dict(CATEGORIES,hospital='hospital') if profile.code=='BY' else CATEGORIES
+    categories=dict(CATEGORIES,hospital='hospital') if profile.code in ('BY','KZ') else CATEGORIES
     categories=dict(categories,airport='airport',airport_terminal='airport',international_airport='airport')
     keys=roads.cells_of_tile(frame,tx,ty,margin=165)
     seen=set()
@@ -233,9 +240,9 @@ def airport_panel(turn,metres,out,vfs,profile):
         g.polygon([(127,31),(139,64),(140,108),(209,149),(209,167),(140,142),
                    (137,190),(163,208),(163,219),(127,210),(91,219),(91,208),
                    (117,190),(114,142),(45,167),(45,149),(114,108),(115,64)],'white')
-        if profile.code in ('GE','AM','AZ'):
-            (azguides if profile.code=='AZ' else amguides if profile.code=='AM' else georgia).pair(g,512,92 if metres else 125,profile.airport,554,157)
-            if metres:georgia.text(g,(512,207),metres.replace(' м',' m'),320,48)
+        if profile.code in ('GE','AM','AZ','KZ'):
+            (kzguides if profile.code=='KZ' else azguides if profile.code=='AZ' else amguides if profile.code=='AM' else georgia).pair(g,512,92 if metres else 125,profile.airport,554,157)
+            if metres:georgia.text(g,(512,207),metres if profile.code=='KZ' else metres.replace(' м',' m'),320,48)
         else:
             airport_text(g,metres,profile)
         g.text((896,122),{0:'↑',1:'→',-1:'←'}[turn],'white',font=ImageFont.truetype('arialbd.ttf',162),anchor='mm')
@@ -263,7 +270,7 @@ def panel(turn,names,refs,metres,kind,out,vfs,profile):
 
 def build(md,frame,tx,ty,elev,ctx,decks,out,vfs,dirs,aid):
     box=roads.tile_bbox(tx,ty)
-    profile=PROFILES.get('AZ' if azguides.interior(frame,box) else 'AM' if amguides.interior(frame,box) else russian.tile_country(frame,box))
+    profile=PROFILES.get('KZ' if kzguides.interior(frame,box) else 'AZ' if azguides.interior(frame,box) else 'AM' if amguides.interior(frame,box) else russian.tile_country(frame,box))
     if profile is None:return None,{}
     x,y,X,Y=box
     lat,lon,_=frame.enu_to_geodetic((x+X)/2,(y+Y)/2,0.)
@@ -315,6 +322,9 @@ def build(md,frame,tx,ty,elev,ctx,decks,out,vfs,dirs,aid):
                 base,faces=ds.build_tile(md,frame,tx,ty,elev,ctx,decks,False,False,out,vfs,
                                         show_en=False,aid=aid,russian=(pl,profile.style,used,overhead))
         except Exception:log.warning('RU junction data unavailable',exc_info=True)
+    if dirs and profile.code=='KZ':
+        try:kzguides.add(frame,box,elev,[pav[i] for i in idx],put,out,vfs)
+        except Exception:log.warning('Kazakh guide data unavailable',exc_info=True)
     if dirs and profile.code=='AZ':
         try:azguides.add(frame,box,elev,[pav[i] for i in idx],put,out,vfs)
         except Exception:log.warning('Azerbaijani guide data unavailable',exc_info=True)

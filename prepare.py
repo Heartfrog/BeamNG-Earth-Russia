@@ -51,6 +51,9 @@ def build():
         localized=(localized.replace("names.common['ka'] AS name_ka,", "names.common['ka'] AS name_ka, names.common['az'] AS name_az,")
                    .replace('"name_ka", "src_dataset"', '"name_ka", "name_az", "src_dataset"')
                    .replace("CASE WHEN country='AM'",r"""CASE WHEN country='AZ' THEN coalesce(nullif(names.common['az'],''),names.\"primary\") WHEN country='AM'"""))
+    if "AS name_kk" not in localized:
+        localized=(localized.replace("names.common['az'] AS name_az,", "names.common['az'] AS name_az, names.common['kk'] AS name_kk, names.common['ru'] AS name_ru,")
+                   .replace('"name_az", "src_dataset"', '"name_az", "name_kk", "name_ru", "src_dataset"'))
     if localized!=source:data.write_text(localized,'utf8')
     # Town entry and exit plates share the base game's pole, shape and exit slash.
     entry=RUN/'server/townentry.py'
