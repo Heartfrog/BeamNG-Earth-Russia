@@ -158,7 +158,7 @@ class Batch:
             xy=road.xy_in(frame)-origin
             mask=(xy[:,0]>-130)&(xy[:,1]>-130)&(xy[:,0]<box[2]-box[0]+130)&(xy[:,1]<box[3]-box[1]+130)
             for j,name in enumerate(road.attrs['name']):
-                if not name:continue
+                if not name and not self.ge:continue
                 if road.attrs['class'][j] in ('service','footway','path','cycleway','track','pedestrian'):continue
                 lo=road.coord_off[road.ring_off[road.part_off[j]]]
                 hi=road.coord_off[road.ring_off[road.part_off[j+1]]]
@@ -168,7 +168,9 @@ class Batch:
                 if (by or ua or self.ge) and attr in road.attrs:
                     local=normalize(road.attrs[attr][j])
                     if self.valid(local):
-                        aliases.setdefault(label,set()).add(local)
+                        if self.ge:
+                            if name:aliases.setdefault(str(name).strip().casefold(),set()).add(local)
+                        else:aliases.setdefault(label,set()).add(local)
                         label=local
                 if not self.valid(label) or (not self.ge and not by and not ua and any(c in label for c in CHARS[CHARS.index('_')+1:])):continue
                 for part in road.parts(j,xy):
@@ -184,9 +186,13 @@ class Batch:
             self.points=pts[ids]
             for j in ids:
                 name=normalize(rows[j][2])
-                if len(aliases.get(name,()))==1:name=next(iter(aliases[name]))
-                num=number(rows[j][3])
-                if self.ge and not re.fullmatch('[0-9/-]+',num):num=''
+                alias=str(rows[j][2] or '').strip().casefold() if self.ge else name
+                if len(aliases.get(alias,()))==1:name=next(iter(aliases[alias]))
+                if self.ge:
+                    num=re.sub(r'\s+','',str(rows[j][3] or '').lower())
+                    if not re.fullmatch('[0-9]{1,5}[ა-ჰa-z]?(?:[/-][0-9]{1,4})?',num):num=''
+                    num=re.sub('[a-z]',lambda m:m[0].upper(),num)
+                else:num=number(rows[j][3])
                 self.addresses.append((name,num))
 
     def valid(self,label):

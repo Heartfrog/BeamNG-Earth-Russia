@@ -101,6 +101,9 @@ def towns(md,lat,lon):
 def posted(label,profile):
     names=(destination(n,profile) for n in label.get('names',()))
     refs=map(profile.parse,label.get('routes',()))
+    if profile.code=='GE':
+        values=georgia.routes(label.get('routes',()))
+        refs=[r for r in values if not r.startswith('E')][:1]+[r for r in values if r.startswith('E')][:1]
     return [*dict.fromkeys(filter(None,names))][:2],[*dict.fromkeys(filter(None,refs))][:2]
 
 def exits(md,frame,box,profile):
@@ -298,6 +301,9 @@ def build(md,frame,tx,ty,elev,ctx,decks,out,vfs,dirs,aid):
                 base,faces=ds.build_tile(md,frame,tx,ty,elev,ctx,decks,False,False,out,vfs,
                                         show_en=False,aid=aid,russian=(pl,profile.style,used,overhead))
         except Exception:log.warning('RU junction data unavailable',exc_info=True)
+    if dirs and profile.code=='GE':
+        import gesigns
+        gesigns.add(md,frame,tx,ty,box,elev,[pav[i] for i in idx],put,out,vfs)
     if main:
         try:
             for pin,kind in facilities(md,frame,tx,ty,profile):

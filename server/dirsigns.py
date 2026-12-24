@@ -235,8 +235,8 @@ def _row_content(style, row, table, pl, factor, rounding, show_en, plates=True):
             network, ref = table.items[int(row[k])]
             if style.get("ge"):
                 import georgia
-                ref=georgia.route(ref,network)
-                hit=georgia.shield(ref)
+                marks.extend((*georgia.shield(code),code) for code in georgia.routes(ref,network))
+                continue
             elif style.get("ua"):
                 import ukraine
                 ref=ukraine.route(ref,network)
@@ -249,7 +249,10 @@ def _row_content(style, row, table, pl, factor, rounding, show_en, plates=True):
                 hit = plate_for(style, network, ref)
             if hit is not None:
                 marks.append((hit[0], hit[1], ref))
-    marks = best_plates(sorted(set(marks))) if plates else []     # (a town board has no road number plates)
+    if style.get('ge') and plates:
+        marks=sorted(set(marks))
+        marks=[m for m in marks if m[1]!='e'][:1]+[m for m in marks if m[1]=='e'][:1]
+    else:marks = best_plates(sorted(set(marks))) if plates else []     # (a town board has no road number plates)
     dests = []
     for idx_col, d_col in ((5, 6), (7, 8)):
         i = int(row[idx_col])

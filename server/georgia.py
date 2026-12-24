@@ -6,7 +6,7 @@ from functools import lru_cache
 HUBS=((41.72,44.8,17),(41.64,41.64,8),(42.26,42.7,7),(41.55,45.,5))
 CENTRES=((41.692,44.807,1.6),(41.65,41.64,1.1),(42.27,42.705,1.2))
 ATLAS={'bne_'+x:'bne_ge_'+x.removeprefix('ru_') for x in
-       ('arcade','business','ps5_shops','street','ru_addresses','ru_lettering','estate')}
+       ('ru_traffic','arcade','business','ps5_shops','street','ru_addresses','ru_lettering','estate')}
 def zone(y,x):
     if 41.55<y<41.88 and 44.57<x<45.02:return 'GE_Tbilisi'
     if y>42.61 or (y>42.29 and x>44.28) or (y<41.71 and 42.3<x<43.96):return 'GE_Highland'
@@ -50,16 +50,26 @@ def street(raw):
     s=town(raw)
     return s.replace(' ქუჩა',' ქ.').replace(' გამზირი',' გამზ.').replace(' მოედანი',' მოედ.')
 def route(text,network=''):
-    net=str(network or '').upper()
+    net=str(network or '').strip().lower().replace('ს','s').replace('შ','sh').upper()
     if re.match('^[A-Z]{2}:',net) and not net.startswith('GE:'):return ''
     s=re.sub(r'[\s–—-]','',str(text).lower())
-    if s.isdigit() and net in ('GE:S','GE:SH'):s=net[3:].lower()+s
+    if s.isdigit():
+        s={'GE:S':'s','GE:SH':'sh','GE:INTERNATIONAL':'s',
+           'GE:SECONDARY':'sh','E-ROAD':'e','E_ROAD':'e','EUR:E':'e'}.get(net,'')+s
     hit=re.fullmatch('(ს|შ|s|sh|e)([0-9]{1,3})',s)
     if not hit:return ''
     prefix,n=hit.groups();n=int(n)
-    if prefix=='e':return 'E'+str(n) if n in (60,70,97,117,691,692) else ''
+    if prefix=='e':
+        if n==1 and (s=='e001' or net in ('E-ROAD','E_ROAD','EUR:E')):return 'E001'
+        return 'E'+str(n) if n in (60,70,97,117,691,692) else ''
     if prefix in ('ს','s'):return 'ს'+str(n) if 1<=n<=13 else ''
     return 'შ'+str(n) if n else ''
+def routes(raw,network=''):
+    if raw is None:return []
+    if not isinstance(raw,(list,tuple,set)):raw=[raw]
+    found={r for item in raw for token in re.split(r'[,;/|]',str(item)) if (r:=route(token,network))}
+    return sorted(found,key=lambda r:(shield(r),r))
+
 def shield(ref):
     if ref:return (2,'e') if ref.startswith('E') else (0,'ge') if ref.startswith('ს') else (1,'sh')
 
@@ -79,7 +89,7 @@ def board(out,vfs,style,kind,rows):
     import numpy as np,imagery
     lines=[(int(turn),refs if i==0 else [],name,en,dist.replace(' м',' m'))
            for turn,refs,dests in rows for i,(name,en,dist) in enumerate(dests)]
-    key='bne_dir_ge_'+hashlib.sha1(json.dumps([kind,lines,1]).encode()).hexdigest()[:15]
+    key='bne_dir_ge_'+hashlib.sha1(json.dumps([kind,lines,2]).encode()).hexdigest()[:15]
     path=Path(out)/(key+'.dds')
     h=220*len(lines)+32
     if not path.exists():

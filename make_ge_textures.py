@@ -21,6 +21,7 @@ def face(x,y,w,h,text,bg,fg='white',font='segoeuib.ttf',stretch=False):
 shops='აფთიაქი კაფე ოპტიკა ტექნიკა ფეხსაცმელი წიგნები თონე ყვავილები ტანსაცმელი სალონი ჭურჭელი სათამაშოები სპორტი კოსმეტიკა ატელიე ქსოვილები საჩუქრები ავეჯი რემონტი პიცა მაღაზია ბავშვები კავშირი ელექტრონიკა ჩანთები საკანცელარიო საათები ტექსტილი საკონდიტრო სახლი ჩაი მარკეტი ფოტო სამზარეულო აქსესუარები პარფიუმერია მოდა ტურიზმი პროდუქტები ღვინო'.split()
 slogans=['ახალი კოლექცია','ყველაფერი სახლისთვის','საუკეთესო ფასი','დიდი არჩევანი','ახალი სეზონი','შეთავაზება','ფასდაკლება','ჩვენი ქალაქი']
 for src,dst in georgia.ATLAS.items():
+ if src=="bne_ru_traffic":continue  # Built separately by make_ge_signs.py.
  im=Image.open(root/(src+'.color.png')).convert('RGB')
  draw=ImageDraw.Draw(im)
  if src=='bne_arcade':

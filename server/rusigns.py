@@ -10,15 +10,18 @@ FACES={
  'info.crossing_right':'5.19.1','info.crossing_left':'5.19.2'}
 BY_FACES={**FACES,'info.crossing_right':'5.16.1','info.crossing_left':'5.16.3','mand.bicycle':'4.5.1'}
 UA_FACES=dict(zip(FACES,'1.19 1.24 1.1 1.2 1.3.1 1.3.2 2.1 2.2 3.21 4.10 4.14 5.5 5.38.1 5.38.2'.split()))
+GE_FACES={**FACES,'mand.bicycle':'4.5','info.crossing_right':'5.16.1','info.crossing_left':'5.16.2',
+          'warn.narrow_both':'1.18.1','info.dead_end':'5.19.1'}
 SYSTEM=dict(atlas='vienna_w',lateral=[.85,1.45],mount=[2.2,1.8],gap_m=[30,60],max_on_pole=2,
             only=list(FACES),order=['priority','mandatory','prohibition','information','warning'],
             params=dict(warn_m=160,curve_turn_deg=65,curve_min_rank=3,double_gap_m=90))
+GE_SYSTEM=dict(SYSTEM,only=list(GE_FACES))
 RULES=rs.tables()[1]['rules']
 LOG=logging.getLogger('earthd.rusigns')
-def mesh(signs,ground,road,origin):
+def mesh(signs,ground,road,origin,faces=FACES):
     table=rs.table(signs,ground,road,SYSTEM)
     # Compact atlas indices are independent of the stock sign sheet.
-    for t,row in zip(table,signs):t[6]=list(FACES).index(RULES[int(row[4])])
+    for t,row in zip(table,signs):t[6]=list(faces).index(RULES[int(row[4])])
     model=render(table,origin)
     # On a verified two-way marked crossing the left sign for the opposite
     # approach sits behind the right sign. Keep the existing common pole.
@@ -46,10 +49,10 @@ def render(table,origin):
     uv[t[mi==1].ravel()]=[.125,.875]
     return p,uv,t,mi,(MAT,'bne_works'),colors
 
-def select(rows,box,decks,props,rings):
+def select(rows,box,decks,props,rings,system=SYSTEM):
     out=[];replace=set()
     priority={'prio.give_way':'giveway','prio.stop':'stop'}
-    for row in sorted(rs.supported(rows,SYSTEM),key=lambda r:(RULES[int(r[4])] not in priority,RULES[int(r[4])].startswith('warn.'),r[9],r[10])):
+    for row in sorted(rs.supported(rows,system),key=lambda r:(RULES[int(r[4])] not in priority,RULES[int(r[4])].startswith('warn.'),r[9],r[10])):
         name=RULES[int(row[4])];p=row[:2];d=row[2:4]
         if not np.isfinite(row).all() or not roads.box_owns(box,*p) or exitsigns._on_deck(p,[dict(obj,deck=True) for obj in decks],1.5):continue
         if name.startswith('warn.') and row[8] and np.linalg.norm(p-row[6:8])>105:continue
@@ -77,17 +80,19 @@ def in_ring(p,r):
 
 def tile(md,frame,box,ground,urban,widths,decks,props,rings):
     ctx=signroads.Context(lambda key:md.cell(key,layers=('roads',),kind='prefetch').layers.get('roads'),urban,widths)
-    raw=rs.place(md,frame,box,ctx,False,False,SYSTEM)
-    signs,replace=select(raw,box,decks,props,rings)
+    import russian
+    cc=russian.tile_country(frame,box)
+    faces={'GE':GE_FACES,'UA':UA_FACES,'BY':BY_FACES}.get(cc,FACES)
+    system=GE_SYSTEM if cc=='GE' else SYSTEM
+    raw=rs.place(md,frame,box,ctx,False,False,system)
+    signs,replace=select(raw,box,decks,props,rings,system)
     if not len(signs):return None
     xy=np.vstack([signs[:,:2],signs[:,6:8]])
     la,ln,_=frame.enu_to_geodetic(xy[:,0],xy[:,1],0.)
     z=np.asarray(frame.geodetic_to_enu(la,ln,np.asarray(ground(la,ln),float))[2])
     if not np.isfinite(z).all():return None
     n=len(signs)
-    result=mesh(signs,z[:n],z[n:],box)
+    result=mesh(signs,z[:n],z[n:],box,faces)
     if replace:props[:]=[a for j,a in enumerate(props) if j not in replace]
-    import russian
-    faces=UA_FACES if russian.tile_country(frame,box)=='UA' else BY_FACES if russian.is_by(frame,box) else FACES
     LOG.info('Regional road signs %s near %.5f,%.5f',','.join(faces[RULES[int(r[4])]] for r in signs),la[0],ln[0])
     return result,signs[:,:2]

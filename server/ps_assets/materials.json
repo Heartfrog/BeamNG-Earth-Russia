@@ -1183,5 +1183,26 @@
       }
     ],
     "class": "Material"
+  },
+  "bne_ge_traffic": {
+    "name": "bne_ge_traffic",
+    "mapTo": "bne_ge_traffic",
+    "version": 1.5,
+    "persistentId": "973dda1a-358b-54b4-872f-d00cf90fe220",
+    "Stages": [
+      {
+        "baseColorMap": "/levels/beamng_earth/art/shapes/beamngEarth/bne_ge_traffic.color.png",
+        "baseColorFactor": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "roughnessFactor": 0.52,
+        "metallicFactor": 0,
+        "vertColor": true
+      }
+    ],
+    "class": "Material"
   }
 }

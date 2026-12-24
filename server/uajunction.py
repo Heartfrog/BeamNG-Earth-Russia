@@ -37,6 +37,10 @@ def boards(md,frame,tx,ty,pav,profile,places=None):
             for net,ref,a,b in routes.get(key(fid),()):
                 if min(a,b)>.05 and start or max(a,b)<.95 and end:continue
                 if net and net[:2].isalpha() and net[2:3]==':' and net[:2].upper()!=profile.code:continue
+                if profile.code=='GE':
+                    import georgia
+                    refs.extend(georgia.routes(ref,net))
+                    continue
                 code=profile.parse(ref,net)
                 if code:refs.append(code)
             arms.append((sp,line,length,ray/np.linalg.norm(ray),direction,min(refs,key=profile.shield,default=''),fid))
@@ -76,6 +80,7 @@ def face(arms,out,vfs,profile):
     import imagery
     colors={ref:style['plates'][profile.shield(ref)[1]][1] for _,ref,_ in arms if ref}
     payload=json.dumps([arms,colors,style['board']['road']]).encode()
+    if profile.code=='GE':payload+=b'ge2'
     key='bne_dir_'+profile.code.lower()+'_ring_'+hashlib.sha1(payload).hexdigest()[:14]
     path=Path(out)/(key+'.dds')
     if not path.exists():
@@ -90,14 +95,14 @@ def face(arms,out,vfs,profile):
                 x=512+side*395
                 g.line((512+side*152,570,x,570),'white',34)
                 g.polygon([(x+side*42,570),(x-side*25,520),(x-side*25,620)],'white')
-                cx,cy=512+side*262,398
+                cx,cy=(512+side*284,375) if profile.code=='GE' else (512+side*262,398)
             else:
                 g.line((512,415,512,290),'white',34)
                 g.polygon([(512,245),(462,315),(562,315)],'white')
                 cx,cy=512,(177 if profile.code=="GE" else 161) if label else 111
             if label and profile.code=='GE':
                 georgia.pair(g,cx,(253 if ref else 313) if side else (71 if ref else 122),
-                             label,415 if side else 885,85 if ref and not side else 134)
+                             label,371 if side else 885,85 if ref and not side else 134)
             elif label:
                 width=426 if side else 906
                 y=(286 if ref else 354) if side else (62 if ref else 132)
@@ -114,7 +119,7 @@ def face(arms,out,vfs,profile):
                     g.text((cx,y+60*i),part,'white',font=font,anchor='mm')
             if ref:
                 color=colors[ref]
-                half=48 if profile.code=="GE" and not side and label else 59
+                half=48 if profile.code=="GE" and label else 59
                 g.rounded_rectangle((cx-159,cy-half,cx+159,cy+half),14,fill=tuple(color),outline='white',width=7)
                 if profile.code=='GE':
                     georgia.text(g,(cx,cy-4),ref,282,68 if half==48 else 80)

@@ -24,6 +24,17 @@ The preview shows generated models and sample boards. The destinations are illus
 
 The location hints identify areas to explore. Individual buildings depend on the available footprints. [Georgian traditional houses](https://georgia.travel/georgian-traditions-and-rituals/georgian-traditional-houses) informed the western and Tbilisi models. Veranda width, shutters, railings, infill, roof shape, colours, supports and glazing vary with the model and building dimensions.
 
+### Georgian road signs
+
+![Examples of the Georgian sign faces, route shields, roundabout and pass boards](docs/georgia-signs.png)
+
+Enable **Direction signs** for bilingual junctions, overhead boards, roundabout diagrams, brown attraction signs and pass markers. The preview uses example destinations and generated sign textures. Actual placements depend on map coverage and roadside clearance.
+
+* International **ს** and secondary **შ** numbers can appear alongside green European shields. The parser recognises [Georgia’s mapped European routes](https://wiki.openstreetmap.org/wiki/WikiProject_Georgia_Abkhazia_South-Ossetia#E-Roads) including **E001**, keeping the leading zeroes. Roundabout diagrams show one route per arm and names where available.
+* Brown boards identify nearby Overture attractions on suitable roads. They use Georgian and Latin labels or a bilingual category when only the type is usable. The boards omit turn arrows and distances because a place pin does not establish the access route.
+* Blue summit signs use three reference locations and check road proximity and terrain. Try [Jvari](https://georgia.travel/the-most-beautiful-road-passes-of-georgia) at 42.50446, 44.45373 (2,379 m), [Goderdzi](https://mapcarta.com/13574706) at 41.63259, 42.51028 (2,025 m) and [Gombori](https://georgia.travel/gombori-pass-the-magnificent-road-to-kakheti) at 41.86430, 45.27930 (1,620 m). The coordinates are approximate [OpenStreetMap](https://www.openstreetmap.org/copyright) and [Gombori map](https://mapcarta.com/13574644) anchors. A marker may be absent on short or obstructed approaches.
+* Keep **Buildings** enabled for street plaques and 16 traffic sign faces based on the [Georgian Service Agency catalogue](https://sa.gov.ge/road-signs). The set covers curves, narrowing, signal and roundabout warnings, priority, no entry, cycle paths, one-way traffic, crossings and dead ends. Placement uses the road network and mapped controls. It covers a subset of the catalogue.
+
 Direction signs, including gantries and roundabouts, pair Georgian names with Latin lettering. [Georgian road numbers](https://en.wikipedia.org/wiki/List_of_roads_in_Georgia_%28country%29) use ს and შ. E-route numbers are retained on mapped routes. See [an S1 and E60 sign example](https://commons.wikimedia.org/wiki/File:E60_Sakartvelo.jpg). Airport boards also have a plane pictogram. Symbol-only signs reuse the shared kit.
 
 Town entry and exit signs can add a second line when a Georgian name is available. Street plaques use mapped street names and show a house number only when matched. Georgian names use familiar Latin spellings for selected towns and transliteration elsewhere. A Latin-only source with no known Georgian equivalent may leave a stock town sign unchanged or a destination missing. Shops, adverts, schools, fuel stations and kiosks use Georgian lettering. Georgian border stations are still planned.
