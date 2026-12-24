@@ -2,6 +2,12 @@
 
 Start with [the player guide](README.md), then check `git status --short` and `git log -5 --oneline`. Keep updates in this repository. The long-term goal is worldwide coverage, with shared generators and country-specific language, designs and placement.
 
+## Armenia • replacement coverage
+
+Road cache v32. server/armenia.py expands the fallback for generic footprints. The seed is stable. Explicit residential and mixed-use subtypes take priority, and compatible central buildings use amheritage first. check_amdensity.py exercises the six profiles and guards against inappropriate building uses and foreign placements.
+
+An offline comparison used closed OSM building ways of at least 4 m² in six areas (Yerevan twice, Gyumri, the Ararat Valley, Vanadzor and Goris). Input attributes were building class, numeric height and levels, and roof shape when present. Local ENU rings, no neighbouring walls and flat terrain. Selected 741 then 1,222 of 1,564. Verified the 481 additions using near, distant and collision mesh serialization. See docs/armenia-coverage.png for the Gyumri sample (310 m around 40.787, 43.840). This test does not predict a nationwide percentage.
+
 ## Armenia • border crossings
 
 Road cache v31. server/ruborder.py uses AM_START after the Georgian sites, checks each footprint and selects separate textures when two hosts share one tile. The regional latitude prefilter includes Agarak. Keep AM_ROWS in the order of make_am_border.BOARDS. Rebuild bne_am_border with make_am_border.py. Persian captions are pre-shaped for the basic Pillow layout engine. Red signals and closed panels for AM-TR and AM-AZ are visual, with lane clearance retained.

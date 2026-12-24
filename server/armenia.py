@@ -23,25 +23,40 @@ def zone(y,x):
     return 'South' if x>45.22 or y<39.66 else 'Valley'
 
 def seed(s):return int(s.seed*1000000007)
+GENERIC={'',None,'building','yes','unknown'}
+HOME_CLASSES={'house','detached','residential','bungalow','cabin','dacha','semidetached_house',
+              'terrace','townhouse','semi_detached','single_family','farmhouse'}
+FLAT_CLASSES={'apartments','apartment','residential','mixed_use','residential_commercial','multifamily'}
+
 def choose(s,lo,hi):
     z=s.am_zone
     if not z or s.am_commercial or s.min_h or s.holes or s.deck or s.portal or s.fr_house or s.steeple or s.plain or s.windows is False:return ''
     n=s.floors or 0
-    if not 1<=n<=32 or not (2.15 if n<=2 else 2.3)<=s.height/n<=4.6 or hi-lo>(2.4 if n<=2 else 4):return ''
-    if s.roof not in ('flat','hipped','gabled','skillion') or len(s.ring)>40:return ''
+    if not 1<=n<=32 or not (2.15 if n<=2 else 2.3)<=s.height/n<=4.6 or hi-lo>(3.0 if n<=2 else 4.5):return ''
+    if s.roof not in ('flat','hipped','gabled','skillion') or len(s.ring)>56:return ''
     e=np.roll(s.ring,-1,axis=0)-s.ring
     L=np.linalg.norm(e,axis=1)
     area=abs(s.ring[:,0]@e[:,1]-s.ring[:,1]@e[:,0])*.5
-    if min(L)<.55 or max(L)<5 or sum(L)*n>3800:return ''
+    if min(L)<.24 or max(L)<5 or sum(L)*n>3800:return ''
     k=seed(s)
-    unknown=s.cls in ('',None,'building','yes')
-    if n<=2:
-        if not 37<=area<=405:return ''
-        if not s.am_residential and s.cls not in ('house','detached','residential','bungalow','cabin','dacha','semidetached_house','apartments','terrace') and not (unknown and 58<area<195 and k%100<55):return ''
+    generic=s.cls in GENERIC
+    tagged=(generic and s.am_residential) or s.cls in HOME_CLASSES|FLAT_CLASSES
+    if not tagged and not generic:return ''
+    # Large low-rise apartment blocks need repeated bays instead of a villa roof.
+    block=n>=3 or (n==2 and area>300 and (s.cls in FLAT_CLASSES or s.am_residential or generic))
+    if not block:
+        if not 37<=area<=560:return ''
+        if not tagged:
+            # A small one-storey outbuilding or a large plain hall is ambiguous.
+            if not (52 if n==1 else 43)<=area<=(265 if n==1 else 300):return ''
+            if k%100>=(85 if n==1 else 93):return ''
         pool=HOUSES+{'North':('lodge','veranda','lodge'),'Shirak':('basalt','basalt','manor'),
              'Sevan':('cottage','farm'),'Valley':('farm','veranda'),'South':('manor','basalt'),'Yerevan':('manor','veranda')}[z]
     else:
-        if area<80 or (not s.am_residential and s.cls not in ('apartments','residential','mixed_use','residential_commercial') and not (unknown and area<1000 and k%100<46)):return ''
+        if area<62:return ''
+        if n>3 and s.cls in HOME_CLASSES-FLAT_CLASSES:return ''
+        if not tagged:
+            if area>(630 if n==2 else 1650) or k%100>=(76 if n==2 else 94):return ''
         pool=FLATS[:6] if n<=5 else FLATS[:7] if n<=10 else ('tower','terrace','bay','tower','pilaster')
         if z=='Yerevan' and n<=10:pool+=('rose','pilaster','bay')
     return pool[k//101%len(pool)]

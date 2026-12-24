@@ -95,6 +95,12 @@ These designs adapt to eligible map footprints. They approximate each city's cha
 
 ### Residential buildings
 
+More house-sized buildings and apartment blocks with generic map tags now receive Armenian models. Larger two-storey blocks can use repeated apartment bays. Steep sites, complex footprints and small outbuildings still have fallbacks. The add-on keeps explicit civic, industrial and religious uses out of the residential selection.
+
+![Before and after model selection in Gyumri](docs/armenia-coverage.png)
+
+Around **40.787, 43.840** in Gyumri, the selector picked 372 of 464 sample footprints, up from 245. The comparison uses flat ground and building tags from © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright). Actual coverage varies with terrain, map source and building parts.
+
 ![Armenian homes and apartment variations](docs/armenia-homes.png)
 
 Enable Buildings to see six house and eight apartment designs. Each footprint gets a stable combination of masonry, trim, windows and balconies. Open ironwork, solid parapets, enclosed extensions, projecting bays and timber galleries can vary even within a building. Some mixed-use façades include Armenian shop signs.

@@ -34,8 +34,8 @@ def choose(s,lo,hi):
     area=abs(s.ring[:,0]@e[:,1]-s.ring[:,1]@e[:,0])*.5
     if not 48<=area<=(960 if gy else 3200) or min(L)<.35 or max(L)<6.5 or sum(L)*n>1650:return ''
     if retail and area>1050 and n<=2:return ''
-    rate=86 if retail else 74 if s.cls in HOMES or s.am_residential else 44
-    if s.am_core!='dated' and k%100>=rate*(.56 if s.am_core=='edge' else 1):return ''
+    rate=97 if retail else 90 if s.cls in HOMES or s.am_residential else 72
+    if s.am_core!='dated' and k%100>=rate*(.78 if s.am_core=='edge' else 1):return ''
     if retail:return 'market_row' if gy else 'boulevard'
     if gy:return ('black_house','stepped_house','iron_gallery' if n>1 else 'black_house')[k//103%3]
     return ('rose_arcade','colonnade','loggia')[k//103%3]

@@ -1795,7 +1795,7 @@ def plan(ring, attrs, neighbours=0, lat=None, lon=None, look=None, town=False, d
             if spec.am_zone:
                 spec.am_core=amheritage.district(spec.am_zone,lat,lon,built)
                 spec.am_commercial=attrs.get('subtype')=='commercial'
-            if spec.am_zone and attrs.get('subtype')=='residential' and cls in ('','building','yes'):
+            if spec.am_zone and attrs.get('subtype') in ('residential','mixed_use') and cls in armenia.GENERIC:
                 spec.am_residential=True
             if spec.am_zone and not attrs.get('roof_shape') and not attrs.get('height'):
                 spec.am_pitch=True
