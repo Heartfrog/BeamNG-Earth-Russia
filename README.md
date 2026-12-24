@@ -28,6 +28,16 @@ Direction signs, including gantries and roundabouts, pair Georgian names with La
 
 Town entry and exit signs can add a second line when a Georgian name is available. Street plaques use mapped street names and show a house number only when matched. Georgian names use familiar Latin spellings for selected towns and transliteration elsewhere. A Latin-only source with no known Georgian equivalent may leave a stock town sign unchanged or a destination missing. Shops, adverts, schools, fuel stations and kiosks use Georgian lettering. Historic monuments, a dedicated Batumi skyline and Georgian border stations are outside this first release.
 
+### Apartment streets and enclosed gardens
+
+![Two modern apartment styles, unfinished brickwork, hillside retaining walls, a shared courtyard and a planted garden](docs/georgia-urban.png)
+
+Look around Tbilisi, Kutaisi, Batumi or Rustavi for flat-roofed apartments with continuous glass balcony rails or staggered balconies with timber accents. The generator considers age when available. Ordinary older apartment blocks still appear. Suitable sites with a 2.2–9 m elevation change can receive a stepped stone retaining base that fits inside the building footprint.
+
+The unfinished variant shows exposed concrete columns, slab edges, rebar and partial brick infill. It uses suitable construction footprints and a small share of eligible apartments without a known year. These are procedural details and do not indicate a real property's status.
+
+Detailed scenery adds tanks, satellite dishes and air conditioners to selected roofs. Short, sagging clotheslines can link facing apartments across clear courtyards in the same tile. The generator checks mapped roads, driveways, decks and intervening buildings. The lines are decorative. Garden houses can have climbing vines on the veranda and grape arbors and beds inside enclosed yards where the terrain allows.
+
 ## Village houses and grass verges
 
 A small share of single-storey houses in sparse, low-rise areas have broken windows, boarded doors and partially collapsed roofs. The timber version has weathered planks and the masonry version has flaking plaster and a chimney. Their original collision footprints remain in place. The locations are fictional scenery and do not describe the condition of real buildings.

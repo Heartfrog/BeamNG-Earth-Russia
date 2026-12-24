@@ -7,7 +7,8 @@ def layout(s):
     c,u,width,offset,angle,seed,profile,sides=s.ps_yard[:8]
     if not sides:return []
     rng=random.Random(seed^0xDA4A)
-    if rng.random()<.13:return []
+    ge=(getattr(s,'ru_zone',None) or '').startswith('GE_')
+    if rng.random()<(.035 if ge else .13):return []
     n=np.array([-u[1],u[0]])
     depth=sides[0][2]
     gap=depth-max((s.ring-c)@n)
@@ -19,12 +20,14 @@ def layout(s):
     if not kinds or rng.random()<.73:kinds.append('beds')
     if width>13 and available>2 and len(kinds)==2 and rng.random()<.28:
         kinds.append('glass' if kinds[0]=='shed' else 'shed')
+    if ge and available>=1.32 and width>=8 and rng.random()<.74:
+        kinds=['vine','beds']+(['beds'] if width>14 else [])
     rng.shuffle(kinds)
     sign=rng.choice([-1,1])
     edge=width/2-rng.uniform(.48,.95)
     result=[]
     for kind in kinds:
-        w,d={'shed':(2.32,1.78),'glass':(3.12,1.85),'beds':(rng.uniform(2.1,3.65),rng.uniform(1.1,2.15))}[kind]
+        w,d={'vine':(3.55,2.12),'shed':(2.32,1.78),'glass':(3.12,1.85),'beds':(rng.uniform(2.1,3.65),rng.uniform(1.1,2.15))}[kind]
         d=min(d,available)
         if edge-w< -width/2+.48:break
         x=sign*(edge-w/2)

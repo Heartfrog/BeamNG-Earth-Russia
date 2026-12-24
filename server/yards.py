@@ -181,7 +181,8 @@ def place(s,a,d,L,seg,A,B,D,L2,half,origin,others,used,bands,fast,drive):
     span=np.max(np.abs(local@along))
     back=float(max(local@normal))
     extra=[]
-    for margin in (2.4,1.15):
+    ge=(getattr(s,'ru_zone',None) or '').startswith('GE_')
+    for margin in ((3.3,2.4,1.15) if ge else (2.4,1.15)):
         w=max(width,2*(span+margin))
         depth=back+margin*1.5
         if w>29 or depth>40 or depth<5 or min(local@normal)<1:continue

@@ -1,6 +1,6 @@
 """Footprint-fit Georgian homes. Seeded bay choices are shared across levels of detail."""
 import numpy as np
-import arcade
+import arcade,geurban
 MAT='bne_ge_homes'
 UV=np.array([[((i%4*512+6+500*x)/2048,1-(i//4*512+506-500*y)/2048)
               for x,y in ((0,0),(1,0),(1,1),(0,1))] for i in range(16)])
@@ -15,6 +15,8 @@ PLASTER='ecd5b6 e8c086 d7b699 bdcbb0 e8aca0 fff2d8 c6d4dc d5c4ac'.split()
 ROOFS='ad5033 913e32 626f75 467065 963b2f ab623b 615956'.split()
 
 def select(s,k,area,short,relief):
+    urban=geurban.select(s,k,area,short,relief)
+    if urban:return urban
     if s.shop or s.plain or s.windows is False or not 2.3<=s.height/s.floors<=4.4:return ''
     unknown=s.cls in ('',None,'yes','building')
     if s.floors<=2 and area<=330 and short>=3.3 and relief<2.8:
@@ -60,10 +62,12 @@ def veranda(a,x,X,d,lo,hi,entry,ornate,lite,collision):
 
 def draw(m,s,r,z0,top,lite,materials,kind,k,tok=None):
     import russian
+    if kind in geurban.KINDS:return geurban.build(m,s,r,z0,top,lite,materials,kind,k,tok)
     style=STYLES[s.ru_zone][k//103%5] if kind=='home' else kind
     flat=style=='extensions'
     colors=['ffffff',PLASTER[k//11%8],TRIM[k//37%8],ROOFS[k//79%7],
             '554335','797b76','a6b6b5','dae2dc','8e6746','94786a','527577']
+    colors.extend(geurban.COLORS[11:16]+['435d35','788d45'])
     a=Kit(lite);collision=tok is not None
     f=s.floors;g=top-s.height;h=(s.height-.17)/f
     edges=np.roll(r,-1,axis=0)-r;lengths=np.linalg.norm(edges,axis=1)
@@ -111,6 +115,8 @@ def draw(m,s,r,z0,top,lite,materials,kind,k,tok=None):
                 if porch:
                     d=(.79 if style=='gallery' else 1.03)+.13*(k%3)
                     veranda(a,x,X,d,lo,hi,door,style in ('gallery','oda'),lite,collision)
+                    if not collision and not lite and not door and (i==left or i==right-1) and k%5!=0:
+                        geurban.foliage(a,x+.06,d+.045,lo,h,k+i+17*b)
                     if not door and (i==left or i==right-1):
                         sx=x+.04 if i==left else X-.08
                         a.box(sx,sx+.04,0,d-.11,lo+.8,lo+.89,7,2,True)
@@ -127,7 +133,7 @@ def draw(m,s,r,z0,top,lite,materials,kind,k,tok=None):
                         a.box(c-width-.1,c+width+.1,0,.14,sill-.08,sill,7,2)
                         if style!='mountain' and k%3:
                             for xx in (c-width-.2,c+width+.01):a.panel(xx,xx+.19,.06,sill,head,3,2)
-                    if flat and not lite and (seed+23*b)%13==0:
+                    if flat and not lite and (seed+23*b)%6==0:
                         a.box(c+.06,c+.76,0,.32,lo+.06,lo+.55,15)
         if not collision:
             a.box(0,L,0,.18,top-.05,top+.08,7,5 if flat else 2)
@@ -138,6 +144,7 @@ def draw(m,s,r,z0,top,lite,materials,kind,k,tok=None):
                 a.q([a.pt(x,reach,top-.02),a.pt(X,reach,top-.02),
                      a.pt(X,.04,top+.12),a.pt(x,.04,top+.12)],5 if metal else 4,3)
     roof=not flat and len(r)==4 and min(lengths)>3
+    if flat and not collision and s.roof=='flat':geurban.rooftop(a,r,top,k)
     if roof and not collision:
         russian.pitched(a,r,top,style!='mountain' and (style!='gallery' or k%2==0),5 if metal else 4,2,0,style=='mountain',roof_col=3)
     a.flush(m,materials,colors,tok)

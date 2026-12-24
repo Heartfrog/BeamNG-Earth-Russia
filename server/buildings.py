@@ -887,7 +887,7 @@ class Spec:
     """What is built for one footprint (decided by plan())."""
     __slots__ = ("ring", "floors", "floor_h", "height", "roof", "roof_mat", "facade", "band", "shop", "plain", "min_h", "wall", "door", "windows", "front", "steeple", "stoop",
                  "sign", "porch", "cls", "seed", "deck", "pitch", "portal", "gring", "ship", "fr_house", "across", "hi",
-                 "roof_h", "hf", "holes", "skel", "skel_cap", "tank", "street", "slope_dir", "ml", "eave", "pp", "ps_yard", "historic", "ru_zone", "ru_site", "street_ads", "ru_older", "rural", "estate_entry", "decay")
+                 "roof_h", "hf", "holes", "skel", "skel_cap", "tank", "street", "slope_dir", "ml", "eave", "pp", "ps_yard", "historic", "ru_zone", "ru_site", "street_ads", "ru_older", "rural", "estate_entry", "decay", "ge_city", "ge_year")
 
     def __init__(self, **kw):
         for k in self.__slots__:
@@ -1771,7 +1771,8 @@ def plan(ring, attrs, neighbours=0, lat=None, lon=None, look=None, town=False, d
     if ru_site and russian.country(lat,lon)=='UA':historic=ukraine.historic(lat,lon,built,nf or 0)
     if ru_site and russian.country(lat,lon)=='BY':
         historic=belarus.historic(lat,lon,built,nf or 0)
-    spec = Spec(ru_site=ru_site,ru_older=ps5.MODE=="russia" and 5<=(nf or 0)<=24 and russian.older_area(lat,lon),ru_zone=russian.zone(lat,lon) if ps5.MODE=="russia" else "",historic=historic,ring=ring, floors=nf, floor_h=floor_h, height=h, roof=roof, roof_mat=roof_mat, facade=facade,
+    ge_city=ru_site and russian.country(lat,lon)=='GE' and not russian.older_area(lat,lon)
+    spec = Spec(ge_city=ge_city,ge_year=built,ru_site=ru_site,ru_older=ps5.MODE=="russia" and 5<=(nf or 0)<=24 and russian.older_area(lat,lon),ru_zone=russian.zone(lat,lon) if ps5.MODE=="russia" else "",historic=historic,ring=ring, floors=nf, floor_h=floor_h, height=h, roof=roof, roof_mat=roof_mat, facade=facade,
                 band=band, shop=shop and not shed and nf >= 1, plain=plain, seed=seed, min_h=0.0, wall=wall,
                 windows=windows, steeple=(church and area < 2500 and roof not in DOME_ROOFS and not part
                                           and not attrs.get("_parts_drawn")
@@ -3631,7 +3632,7 @@ def collision_mesh(specs_and_ground,stepped=False):
             regional=russian.choose(spec,gmin,gmax)
             if spec.ru_zone in russian.gehomes.STYLES and regional in ('home','gallery','extensions') and spec.decay is None:
                 russian.draw(m,spec,ring,z0,z1,True,MATERIALS,regional,tok)
-            if regional in ('piles','terrace','crane'):
+            if regional in ('piles','terrace','crane','hillside'):
                 russian.draw(m,spec,ring,z0,z1,True,MATERIALS,regional,tok)
                 continue
             if regional:stepped_here=False
@@ -7683,6 +7684,10 @@ def road_tile(
             checkpoints=[]
             ps5.logging.getLogger('earthd.border').exception('Border station skipped')
     if active and scenery is not None:
+        if ps5.MODE=='russia' and russian.tile_country(frame,(x0,y0,x1,y1))=='GE':
+            import gelaundry
+            washing=gelaundry.mesh(items,scenery,(x0,y0,x1,y1),Mesh,MATERIALS)
+            if washing is not None:meshes.append(washing)
         if sign_inputs is not None and md is not None and scenery[0]:
             import rusigns
             try:

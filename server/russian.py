@@ -63,11 +63,14 @@ def choose(s,lo,hi):
     z=getattr(s,'ru_zone',None)
     if not z or s.holes or s.min_h or s.portal or s.deck or s.fr_house or s.steeple or s.roof not in ('flat','hipped','gabled','skillion'):return ''
     f=s.floors or 0;k=seed(s)
-    if not 1<=f<=32 or not 2.3<=s.height<=105 or len(s.ring)>48 or hi-lo>(7 if z in ('Coast','Pacific') else 4):return ''
+    slope_limit=9 if z in gehomes.STYLES and f>=3 else 7 if z in ('Coast','Pacific') else 4
+    if not 1<=f<=32 or not 2.3<=s.height<=105 or len(s.ring)>48 or hi-lo>slope_limit:return ''
     r=s.ring;e=np.roll(r,-1,axis=0)-r
     L=np.linalg.norm(e,axis=1)
     area=abs(r[:,0]@e[:,1]-r[:,1]@e[:,0])*.5
     if min(L)<.6 or max(L)<5.5 or sum(L)*f>4100 or not 35<=area<=5100:return ''
+    if z in gehomes.STYLES and hi-lo>4:
+        return gehomes.geurban.select(s,k,area,min(L),hi-lo) if s.cls in ("residential","apartments") else ''
     if s.cls in ('crane','gantry_crane','port_crane') and z in ('Pacific','Baltic','Sakhalin','South','Coast'):
         if s.roof=='flat' and 24<=s.height<=80 and len(r)==4 and 8<=min(L)<=25 and max(L)<36 and max(abs((e*np.roll(e,1,axis=0)).sum(1)/(L*np.roll(L,1))))<.06:return 'crane'
         return ''
@@ -116,7 +119,7 @@ def pipe(a,x,X,y,z,r):
 
 def draw(m,s,r,z0,top,lite,materials,kind,tok=None):
     z=s.ru_zone;k=seed(s);a=Kit(lite)
-    if z in gehomes.STYLES and kind in ('home','gallery','extensions'):
+    if z in gehomes.STYLES and kind in ('home','gallery','extensions')+gehomes.geurban.KINDS:
         return gehomes.draw(m,s,r,z0,top,lite,materials,kind,k,tok)
     podillia=z=='Podillia'
     painted=(z=='Petrykivka' and k//100%100<48) or (podillia and k//100%100<22)
