@@ -1246,5 +1246,26 @@
       }
     ],
     "class": "Material"
+  },
+  "bne_am_homes": {
+    "name": "bne_am_homes",
+    "mapTo": "bne_am_homes",
+    "version": 1.5,
+    "persistentId": "4c75a272-0bb0-5aaa-9df7-b5c79f01bc3c",
+    "Stages": [
+      {
+        "baseColorMap": "/levels/beamng_earth/art/shapes/beamngEarth/bne_am_homes.color.png",
+        "baseColorFactor": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "roughnessFactor": 0.62,
+        "metallicFactor": 0,
+        "vertColor": true
+      }
+    ],
+    "class": "Material"
   }
 }

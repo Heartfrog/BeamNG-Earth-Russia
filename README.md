@@ -1,10 +1,27 @@
 # BeamNG.Earth Regional Scenery
 
-**The add-on currently supports Russia, Belarus, Ukraine and Georgia.**
+**The add-on currently supports Russia, Belarus, Ukraine, Georgia and Armenian residential scenery.**
 
 The goal is to bring local scenery to **every country in BeamNG.Earth**, one country at a time. Each region gets buildings, road signs, street furniture and highway details that reflect its architecture, language and roads.
 
-This unofficial add-on works with **BeamNG.Earth 1.11.5 beta** on Windows. Use **Start Russia.cmd** for all four countries. The original client stays installed.
+This unofficial add-on works with **BeamNG.Earth 1.11.5 beta** on Windows. Use **Start Russia.cmd** for all five countries. The original client stays installed.
+
+## Armenia • Հայաստան
+
+![Armenian homes and apartment variations](docs/armenia-homes.png)
+
+Enable Buildings to see six house and eight apartment designs. Each footprint gets a stable combination of masonry, trim, windows and balconies. Open ironwork, solid parapets, enclosed extensions, projecting bays and timber galleries can vary even within a building. Some mixed-use façades include Armenian shop signs.
+
+| Suggested area | Coordinates | More likely to see |
+| --- | --- | --- |
+| Yerevan | 40.180, 44.510 | Rose and peach apartment blocks, glazed towers |
+| Gyumri | 40.790, 43.850 | Charcoal tuff, contrasting apricot trim |
+| Dilijan | 40.740, 44.860 | Timber balconies and covered galleries |
+| Sevan | 40.540, 44.960 | Metal-roof cottages and cool grey stone |
+| Ararat plain | 39.950, 44.550 | Farmhouses and shaded verandas |
+| Goris | 39.510, 46.340 | Stone villas and darker masonry |
+
+The country check uses the offline boundary data. Regional styles use approximate areas. The generator prefers mapped housing and uses a smaller share of unclassified footprints. Complex structures, excessive slopes and incompatible footprints keep their original models. Armenian road signage, civic architecture and street furniture are planned separately.
 
 ## Georgia • საქართველო
 

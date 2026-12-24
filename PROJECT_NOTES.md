@@ -2,12 +2,16 @@
 
 Start with [the player guide](README.md), then check `git status --short` and `git log -5 --oneline`. Keep updates in this repository. The long-term goal is worldwide coverage, with shared generators and country-specific language, designs and placement.
 
+## Armenia • residential foundation
+
+Cache v25. server/armenia.py checks AM in the existing ru_lookup.bin and uses six approximate style regions. buildings.plan sets am_zone independently of ru_site. The tile planner validates all footprint vertices. Keep streetkit and other language-specific systems off in Armenia until localized. make_am_homes.py rebuilds bne_am_homes and its material. check_armenia.py exercises 14 families and 14 primary colors. check_scope.py checks housing independently of street coverage. Test live density, road setbacks and performance in Yerevan before adding city detail.
+
 ## Current scope
 
-* Russia, Belarus, Ukraine and Georgia have scenery profiles. The welcome banner has wider coverage. Country boundaries gate additions. Keep the normal BeamNG.Earth fallback for other countries and for unsuitable footprints.
+* Russia, Belarus, Ukraine and Georgia have scenery profiles. Armenia currently has residential coverage. The welcome banner has wider coverage. Country boundaries gate additions. Keep the normal BeamNG.Earth fallback for other countries and for unsuitable footprints.
 * The shared library covers older panel blocks, modern towers, historic centres, shops, schools, houses, fenced gardens, garages, churches, industry and border stations. Preserve variation, low polygon counts, simplified collision and drivable gate openings.
 * Streets include grass verges, paths, trees, shelters, courtyards, utility lines, advertising and regional details for villages, industrial districts and highways. Prefer stable seeds and mapped features. Avoid placing clutter on fast roads.
-* The original repository name, launcher name and mode value `russia` are retained for compatibility. All four countries use the same launcher.
+* The original repository name, launcher name and mode value `russia` are retained for compatibility. All five countries use the same launcher.
 
 ## Where to edit
 

@@ -36,7 +36,7 @@ import ps_flats as ps5
 import metro
 import pale
 import business
-import gecoast,geheritage,derelict,arcade,works,heritage,russian,streetkit,ruhomes,belarus,ukraine
+import armenia,gecoast,geheritage,derelict,arcade,works,heritage,russian,streetkit,ruhomes,belarus,ukraine
 import village
 import parish
 
@@ -160,7 +160,7 @@ MATERIALS = (FACADE, SHOP, OFFICE, ROOF_FLAT, ROOF_SLATE, ROOF_SHINGLE, SIDING, 
              STONE, MARBLE, BRICK_WALL, CONCRETE, SKY_WALL, LANDMARK_IRON, LANDMARK_STONE, LANDMARK_LAMP,
              LANDMARK_FLOODLIT, LANDMARK_DIAL) + francehouses.MATERIALS + (GLASSHOUSE, ROOF_TILES, LOBBY, ROOF_SLATE_ROUND,
                                                                   ROOF_SLATE_DARK, ROOF_WOOD, STONE_RUBBLE, CINDER,
-                                                                  SKY_WALL_DAY, ROOF_CORRUGATED) + ps5.MATS + (village.MAT,yards.MAT,metro.MAT,pale.MAT,business.MAT,arcade.MAT,works.MAT,heritage.MAT,russian.MAT,streetkit.MAT,ruhomes.MAT,"bne_village_verge","bne_estate",ukraine.FOLK,derelict.MAT,russian.gehomes.MAT,geheritage.MAT,gecoast.MAT,"bne_ge_roads")
+                                                                  SKY_WALL_DAY, ROOF_CORRUGATED) + ps5.MATS + (village.MAT,yards.MAT,metro.MAT,pale.MAT,business.MAT,arcade.MAT,works.MAT,heritage.MAT,russian.MAT,streetkit.MAT,ruhomes.MAT,"bne_village_verge","bne_estate",ukraine.FOLK,derelict.MAT,russian.gehomes.MAT,geheritage.MAT,gecoast.MAT,"bne_ge_roads",armenia.MAT)
 LOOKS = {
     "bne_bridge_steel": (METALWALL, (0.50, 0.52, 0.54)),
     "bne_marble": (MARBLE, (1.0, 1.0, 1.0)),
@@ -887,7 +887,7 @@ class Spec:
     """What is built for one footprint (decided by plan())."""
     __slots__ = ("ring", "floors", "floor_h", "height", "roof", "roof_mat", "facade", "band", "shop", "plain", "min_h", "wall", "door", "windows", "front", "steeple", "stoop",
                  "sign", "porch", "cls", "seed", "deck", "pitch", "portal", "gring", "ship", "fr_house", "across", "hi",
-                 "roof_h", "hf", "holes", "skel", "skel_cap", "tank", "street", "slope_dir", "ml", "eave", "pp", "ps_yard", "historic", "ru_zone", "ru_site", "street_ads", "ru_older", "rural", "estate_entry", "decay", "ge_city", "ge_year", "ge_form")
+                 "roof_h", "hf", "holes", "skel", "skel_cap", "tank", "street", "slope_dir", "ml", "eave", "pp", "ps_yard", "historic", "ru_zone", "ru_site", "street_ads", "ru_older", "rural", "estate_entry", "decay", "ge_city", "ge_year", "ge_form", "am_zone", "am_residential", "am_pitch")
 
     def __init__(self, **kw):
         for k in self.__slots__:
@@ -1789,6 +1789,13 @@ def plan(ring, attrs, neighbours=0, lat=None, lon=None, look=None, town=False, d
                 skel_cap=skel_cap, slope_dir=_slope_dir(roof, attrs.get("roof_direction")), eave=eave)
     if skel:
         spec.pitch = skel_pitch
+    if ps5.MODE=='russia' and not ru_site and not part and not attrs.get('_parts_drawn') and not church:
+        if attrs.get('subtype') in (None,'','residential','mixed_use','unknown'):
+            spec.am_zone=armenia.zone(lat,lon)
+            if spec.am_zone and attrs.get('subtype')=='residential' and cls in ('','building','yes'):
+                spec.am_residential=True
+            if spec.am_zone and not attrs.get('roof_shape') and not attrs.get('height'):
+                spec.am_pitch=True
     if ru_site and (spec.ru_zone or '').startswith('GE_'):
         spec.ge_form=geheritage.classify(spec,attrs,lat,lon,area,part)
         if spec.ge_form:
@@ -3449,6 +3456,10 @@ def build(specs_and_ground, lite=False):
             continue
         z0 = gmin - (SKIRT_LITE_M if lite else SKIRT_M) if mh <= 0.5 else base_z(spec, gmin, gmax) + mh
         z_eave = base_z(spec, gmin, gmax) + mh + spec.height
+        if spec.am_zone and (am_kind:=armenia.choose(spec,gmin,gmax)):
+            if not armenia.draw(m,spec,ring,z0,z_eave,lite,MATERIALS,am_kind):
+                _roof(m,spec,ring,z_eave,mat_idx,lite)
+            continue
         if (ps5.ACTIVE.get() and spec.ru_site):
             if spec.ge_form:
                 if spec.ps_yard is not None:yards.draw_fence(m,spec,gmin,lite,MATERIALS)
@@ -6064,6 +6075,9 @@ def tile_buildings(frame, x0, y0, x1, y1, layers, elev, water=None, part_layers=
                       _fr_part=look is not None or mh > .5, _fr_neighbours=int(sh),
                       _fr_residential=bool(house_res[k]) if house_res is not None else False)
         spec = plan(ring, at, int(sh) if look is None else 0, clat, clon, look, town, dense, west_town, alpine, cover)
+        if spec.am_zone and not all(c=='AM' for c in russian.borders().codes_at(
+                np.column_stack((la_all[i0:i1],lo_all[i0:i1])))):
+            spec.am_zone=''
         if spec.ru_site:
             # plan() receives the tile centre. Test the actual footprint too.
             spec.ru_site=all(c==russian.country(clat,clon) for c in russian.borders().codes_at(
@@ -6425,7 +6439,8 @@ def doors(items, lines, x0, y0, drives=None, infer_fences=True, bands=None, ps_f
         small = village.choose(spec,gmin,gmax) if ps_active else None
         garage_row = ps_active and yards.is_garage(spec,gmin,gmax)
         fitted = garage_row or small is not None or (ps_active and (ps5.eligible(spec,gmin,gmax) or pale.choose(spec,gmin,gmax) is not None or business.choose(spec,gmin,gmax) is not None or arcade.choose(spec,gmin,gmax) is not None or works.choose(spec,gmin,gmax) is not None or heritage.choose(spec,gmin,gmax) or russian.choose(spec,gmin,gmax)))
-        if no_door and not storefront and not fitted:
+        am_home=spec.am_zone and armenia.choose(spec,gmin,gmax)
+        if no_door and not storefront and not fitted and not am_home:
             continue
         ring = drawn_ring(spec) + np.array([x0, y0])
         best = None
@@ -6470,7 +6485,7 @@ def doors(items, lines, x0, y0, drives=None, infer_fences=True, bands=None, ps_f
             continue
         _, a, d, Le, out, edge, on_main, kseg = best
         regional_home=ps_active and russian.choose(spec,gmin,gmax)=='home'
-        if garage_row or (ps_active and not regional_home and (arcade.choose(spec,gmin,gmax) is not None or works.choose(spec,gmin,gmax) is not None or heritage.choose(spec,gmin,gmax) or russian.choose(spec,gmin,gmax))):
+        if am_home or garage_row or (ps_active and not regional_home and (arcade.choose(spec,gmin,gmax) is not None or works.choose(spec,gmin,gmax) is not None or heritage.choose(spec,gmin,gmax) or russian.choose(spec,gmin,gmax))):
             spec.front=edge
             continue
         inferred_home = small is not None and small not in (6,7) and spec.cls in ('','building',None)
