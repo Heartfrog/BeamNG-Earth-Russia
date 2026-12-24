@@ -1,7 +1,7 @@
 """Old Tbilisi, Georgian churches and highland houses. All coordinates are tile-local."""
 import math
 import numpy as np
-import gehomes,geurban
+import gehomes,geurban,geculture
 MAT='bne_ge_heritage'
 # Approximate historic neighbourhoods, not administrative boundaries.
 OLD=((41.691,44.807,.88),(41.695,44.799,.76),(41.694,44.817,.60),(41.703,44.797,.64))
@@ -13,6 +13,8 @@ def near(y,x,centres):
 
 def classify(s,attrs,lat,lon,area,part):
     if part or attrs.get('_parts_drawn') or s.fr_house or s.deck:return ''
+    cultural=geculture.classify(s,attrs,lat,lon,area)
+    if cultural:return cultural
     cls=s.cls
     name=str(attrs.get('name') or '').lower()
     kind=str(attrs.get('subtype') or '').lower()
@@ -53,6 +55,8 @@ def choose(s,box):
     c,u,a,b=box
     p=s.ring
     area=abs(np.dot(p[:,0],np.roll(p[:,1],1))-np.dot(p[:,1],np.roll(p[:,0],1)))*.5
+    if form in geculture.FORMS:
+        return form if b>0 and geculture.fits(form,a,b,area/(4*a*b)) else ''
     if b<1.7 or a>39 or a/b>4.4:return ''
     church=form in ('chapel','domed','basilica')
     if area/(4*a*b)<(.63 if church else .86):return ''
@@ -301,7 +305,9 @@ def draw(m,s,box,form,g,z0,lite,materials,tok=None):
     trim=PAINT[k//13%len(PAINT)] if form in ('balcony','sololaki') else '755235'
     colors=['ffffff',WASH[k//33%6],trim,'a06d52','31291f','ead6ad','ae874d']+geurban.COLORS[7:]+['435d35','788d45']
     a=Kit(lite)
-    if form in ('domed','chapel','basilica'):
+    if form in geculture.FORMS:
+        geculture.draw(a,box,form,z0,g,k,tok is not None)
+    elif form in ('domed','chapel','basilica'):
         church(a,box,z0,g,H,form,k,tok is not None)
     elif form=='tower':
         tower(a,c,u,B*.99,z0,g,H,tok is not None)

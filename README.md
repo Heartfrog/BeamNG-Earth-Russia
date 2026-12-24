@@ -60,6 +60,17 @@ Town entry and exit signs can add a second line when a Georgian name is availabl
 
 The preview shows generated examples. These locations are approximate and the models are original designs. A particular building or palm row depends on local map data, suitable plots and available pavement space.
 
+### Georgian cathedrals, monasteries and mosques
+
+![Generated examples of a Georgian cathedral, a walled monastery and two regional mosque designs](docs/georgia-culture.png)
+
+Keep **Buildings** enabled. These are procedural models fitted to eligible building footprints. The examples use test plots. Individual landmarks and the presence of a specific model at an address depend on map coverage.
+
+* Large cathedral sites can receive a tall conical roof over a central drum, side aisles and paired belfries. Smaller churches and chapels keep the earlier designs.
+* Large, compact monastery footprints can receive a church, outbuildings and stone walls with round corner towers. The gateway has just over 4 m of clear width. [Tserakvi Monastery](https://georgia.travel/tserakvi-monastery-complex) inspired the enclosure. The generator skips sites made up of separately rendered building parts.
+* Small mosques around Adjara use timber walls on stone foundations inspired by [Kvirike](https://www.visitajara.com/en/sights/125). Larger sites and those elsewhere, including Kvemo Kartli, use a domed masonry design inspired by the tuff walls and minaret of [Algeti Mosque](https://georgia.travel/algeti-mosque). A mosque requires a mapped building class, a recognisable name on an eligible building or an explicit Muslim place of worship. Region alone cannot trigger one.
+* Occasional white crosses stand on raised shelves behind rural roads, distinct from the smaller roadside shrines. These are terrain-based scenery.
+
 ### Old Tbilisi, churches and mountain villages
 
 ![Nine generated buildings from Georgia, including the church and tower variants](docs/georgia-heritage.png)

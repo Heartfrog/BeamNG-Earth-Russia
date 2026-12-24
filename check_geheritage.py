@@ -50,6 +50,6 @@ if __name__=='__main__':
     assert not sample(SV,'tower',5,5,H=17,name='Water Tower').ge_form
     assert not sample(TB,'house',12,8,2,_osm_year=2010).ge_form
     assert sample(GE,'place_of_worship',18,12,name='წმინდა გიორგის ეკლესია').ge_form=='domed'
-    for cls,attrs in [('mosque',{}),('church',dict(denomination='catholic')),('religious',{}),('synagogue',{}),('religious',dict(name='მეჩეთი'))]:
+    for cls,attrs in [('mosque',dict(religion='christian')),('church',dict(denomination='catholic')),('religious',{}),('synagogue',{}),('religious',dict(name='მეჩეთი',religion='christian'))]:
         assert not sample(GE,cls,18,12,**attrs).ge_form
     print('Georgian heritage checks passed')

@@ -111,8 +111,25 @@ def plan(frame,box,lines,cells,chunks,props,barriers,obstacles,rings,walls,groun
     C,Q,U,N=[np.stack([s[i] for s in sites]) for i in (3,4,5,6)]
     samples=[C,Q,Q-2.5*U,Q+2.5*U,Q+4*N,Q+13*N,Q+4*N+2*U,Q+4*N-2*U,
              C-2.5*U,C+2.5*U,C-(Q-C)-4*N,Q+2.2*N,Q+5.8*N]
+    # Look for occasional elevated shelves well behind the uphill shoulder.
+    ridge=Q+24*N
+    hill_ids=[i for i,(fid,sp,j,c,q,u,n,turn,cover) in enumerate(sites)
+              if not cover and sp.cls!='motorway' and furniture._owns(box,*ridge[i])
+              and j%4==0 and roll((fid,j,int(n[0]*10),int(n[1]*10)),'hill-cross')==0]
     levels=np.asarray(ground(np.vstack(samples)),float).reshape(len(samples),-1)
     skip=bands.points(Q,1.) if bands is not None else np.zeros(len(Q),bool)
+    if hill_ids:
+        spots=ridge[hill_ids]
+        zhill=np.asarray(ground(np.vstack([spots,spots+[1,0],spots-[1,0],spots+[0,1],spots-[0,1]]))).reshape(5,-1)
+        for idx,i in enumerate(hill_ids):
+            p=ridge[i]
+            h=zhill[:,idx]
+            if not np.isfinite(h).all() or not np.isfinite(levels[0,i]) or h[0]-levels[0,i]<6:continue
+            if np.ptp(h)>1.18 or not free(p,3.5) or not pavement.clear(p,None,12.):continue
+            if bands is not None and bands.points(p[None,:],2.0)[0]:continue
+            jobs.append(Job('hill_cross',p,U[i],h[0],2.,seed=sites[i][2]))
+            stops.append(p)
+            break
     for i,(fid,sp,j,c,q,u,n,turn,cover) in enumerate(sites):
         if len(jobs)>=120:break
         z=levels[:,i]

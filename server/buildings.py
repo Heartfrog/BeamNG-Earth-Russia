@@ -6244,7 +6244,7 @@ def collider_boxes(items, x0, y0):
         r = spec.ring
         out.append([round(float(r[:, 0].min() + x0), 2), round(float(r[:, 1].min() + y0), 2),
                     round(gmin - FOUNDATION_M, 2), round(float(r[:, 0].max() + x0), 2),
-                    round(float(r[:, 1].max() + y0), 2), round(gmax + (max(spec.height+6,20.) if spec.ge_form=='compound' else spec.height+6), 2)])
+                    round(float(r[:, 1].max() + y0), 2), round(gmax + (max(spec.height+6,{'compound':20.,'cathedral':51.,'monastery':32.,'stone_mosque':24.,'timber_mosque':24.}.get(spec.ge_form,0.))), 2)])
     return out
 
 
