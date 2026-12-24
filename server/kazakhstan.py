@@ -227,7 +227,7 @@ def annex(a,kind,c,u,w,d,seed,z):
 def courtyard(m,s,g,lite,mats):
     seed=s.ps_yard[5]
     colors=palette('lime' if seed%2 else 'adobe',seed)
-    # Shared piers, collision alignment and hinge positions. No gas main here.
+    # Shared piers, collision alignment and hinge positions. The shared pipe arch clears both gate leaves.
     az.courtyard(m,s,g,lite,mats,Kit,colors[:12])
     if len(s.ps_yard)>8:
         a=Kit(lite)

@@ -8,6 +8,18 @@ This unofficial add-on works with **BeamNG.Earth 1.11.5 beta** on Windows. Use *
 
 ## Kazakhstan • Қазақстан
 
+### Street life and bus stops
+
+Try **[43.202414, 76.878531 in Almaty](https://www.openstreetmap.org/?mlat=43.202414&mlon=76.878531#map=17/43.202414/76.878531)** with detailed buildings enabled. Several bus stops, produce sellers, shops, playgrounds and billboards are mapped nearby. The models appear where the terrain, road clearance and tile budget allow.
+
+![Kazakhstan bus stops, billboards, markets, courtyards and gas pipes](docs/kazakhstan-street.png)
+
+* City stops mix blue glass and mountain mosaics. Rural stops favor weathered concrete. Look for **АЯЛДАМА** above the bench.
+* Look for striped produce stalls, small shops, covered bazaars, **ШАЙХАНА** tea houses and **КӘУАП** grills. A smaller sign can stand beside an existing shop when the building already occupies the site. The 12 billboard designs use generic Kazakh copy.
+* Apartment grounds can have a slide and swings or a shaded communal seating area. Some houses have blue-and-gold gates with yellow gas pipes rising above the driveway. Lower cable bundles follow connected concrete utility poles.
+
+The [offline site index](server/data/kz_street.bin) contains 24,751 candidate locations from [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright), distributed under ODbL 1.0. The [packer](pack_kz_street.py) includes the query. The shop and shelter designs are illustrative.
+
 ### Open highways and rural roads
 
 Restart **Start Russia.cmd** with detailed buildings enabled. Try [KAZ15 between Karkaraly and Kainar](https://www.openstreetmap.org/way/39575215) around **49.274574, 77.033697** for open steppe. The roughly 66 km mapped road segment has no added service stops in this snapshot.

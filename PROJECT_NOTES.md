@@ -2,6 +2,12 @@
 
 Start with [the player guide](README.md), then check `git status --short` and `git log -5 --oneline`. Keep updates in this repository. The long-term goal is worldwide coverage, with shared generators and country-specific language, designs and placement.
 
+## Kazakhstan • street life and transit
+
+Road cache v49. Run the Overpass query in pack_kz_street.py, then run `python pack_kz_street.py result.json` for the offline ODbL site index. Run `python make_kz_street.py` with Pillow, NumPy and Segoe UI Bold to regenerate the 32-cell atlas. The material registration lives in server/ps_assets/materials.json.
+
+server/kzstreet.py handles native replacements, POIs and seeded apartment grounds. The tile worker runs it after kzhighways so it can avoid existing service sites. Retain native props until mesh attachment succeeds. server/kzstreetart.py uses the shared kzhighart exporter and opaque painted reflections for glass. Gate art and gas arches use the shared courtyard hinges in azerbaijan.py. poleprofiles.py resolves each concrete pole by country, then runetwork and gestreet connect spans and add lower wires. Test with check_kzstreet.py, check_kzhighways.py, check_kazakhstan.py, check_network.py and check_azstreet.py.
+
 ## Kazakhstan • open highways and rural roads
 
 Road cache v48. pack_kz_highways.py lists the four Overpass queries. It reads the settlement index from pack_kz_guides.py and uses Shapely to sample farmyard boundaries. The compressed site index contains candidate samples, including multiple points per farm and fence. Do not treat the row count as a spawn count. The Bozaygyr screen placement uses the KAZ02 warning corridor recorded in the guide packer.

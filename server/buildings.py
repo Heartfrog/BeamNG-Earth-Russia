@@ -161,7 +161,7 @@ MATERIALS = (FACADE, SHOP, OFFICE, ROOF_FLAT, ROOF_SLATE, ROOF_SHINGLE, SIDING, 
              STONE, MARBLE, BRICK_WALL, CONCRETE, SKY_WALL, LANDMARK_IRON, LANDMARK_STONE, LANDMARK_LAMP,
              LANDMARK_FLOODLIT, LANDMARK_DIAL) + francehouses.MATERIALS + (GLASSHOUSE, ROOF_TILES, LOBBY, ROOF_SLATE_ROUND,
                                                                   ROOF_SLATE_DARK, ROOF_WOOD, STONE_RUBBLE, CINDER,
-                                                                  SKY_WALL_DAY, ROOF_CORRUGATED) + ps5.MATS + (village.MAT,yards.MAT,metro.MAT,pale.MAT,business.MAT,arcade.MAT,works.MAT,heritage.MAT,russian.MAT,streetkit.MAT,ruhomes.MAT,"bne_village_verge","bne_estate",ukraine.FOLK,derelict.MAT,russian.gehomes.MAT,geheritage.MAT,gecoast.MAT,"bne_ge_roads",armenia.MAT,amheritage.MAT,amculture.MAT,"bne_am_street",azerbaijan.MAT,baku.MAT,azculture.MAT,azoil.art.MAT,"bne_az_street",kz.MAT,astana.MAT,almaty.MAT,kzculture.MAT,"bne_kz_highways")
+                                                                  SKY_WALL_DAY, ROOF_CORRUGATED) + ps5.MATS + (village.MAT,yards.MAT,metro.MAT,pale.MAT,business.MAT,arcade.MAT,works.MAT,heritage.MAT,russian.MAT,streetkit.MAT,ruhomes.MAT,"bne_village_verge","bne_estate",ukraine.FOLK,derelict.MAT,russian.gehomes.MAT,geheritage.MAT,gecoast.MAT,"bne_ge_roads",armenia.MAT,amheritage.MAT,amculture.MAT,"bne_am_street",azerbaijan.MAT,baku.MAT,azculture.MAT,azoil.art.MAT,"bne_az_street",kz.MAT,astana.MAT,almaty.MAT,kzculture.MAT,"bne_kz_highways","bne_kz_street")
 LOOKS = {
     "bne_bridge_steel": (METALWALL, (0.50, 0.52, 0.54)),
     "bne_marble": (MARBLE, (1.0, 1.0, 1.0)),

@@ -166,11 +166,11 @@ def build(a,j,solid):
                 a.q([pt(r,.78,-.28),pt(R,.78,-.28),pt(R,.78,-.24),pt(r,.78,-.24)],7,9)
             box(-W-.04,W+.04,-.64,-.15,1.06,1.17,13,0)
 
-def mesh(b,jobs,origin,lite=False,solid=False):
+def mesh(b,jobs,origin,lite=False,solid=False,render=build,material=MAT,palette=COLORS,uv=gehomes.UV):
     a=gehomes.Kit(lite)
     for j in jobs:
         start=len(a.faces)
-        build(a,j,solid)
+        render(a,j,solid)
         if len(a.faces)==start:continue
         p,t,i=zip(*a.faces[start:])
         xyz=np.asarray(p,float)
@@ -180,12 +180,12 @@ def mesh(b,jobs,origin,lite=False,solid=False):
     if not a.faces:return
     m=b.Mesh()
     p,t,i=zip(*a.faces)
-    colors=[(b.MATERIALS.index(MAT),tuple(bytes.fromhex(c))+(255,)) for c in COLORS]
-    m.quads(np.asarray(p,float),gehomes.UV[list(t)],np.array(i,np.int64),colors)
+    colors=[(b.MATERIALS.index(material),tuple(bytes.fromhex(c))+(255,)) for c in palette]
+    m.quads(np.asarray(p,float),uv[list(t)],np.array(i,np.int64),colors)
     p,u,t,i,c=m.arrays()
     return p,u,t,i,b.MATERIALS,c
 
-def attach(bld,jobs,box):
+def attach(bld,jobs,box,mesh=mesh,sizes=SIZE):
     if not jobs:return bld
     import buildings as b,roads
     pieces,boxes,col=bld or ([],[],None)
@@ -198,7 +198,7 @@ def attach(bld,jobs,box):
     if solid is not None:col=b._concat([col,solid]) if col is not None else solid
     guards=[]
     for j in jobs:
-        w,d,h=SIZE[j.kind]
+        w,d,h=sizes[j.kind]
         r=abs(j.u)*(j.width/2+.15)+abs(j.u[::-1])*(d+.35)
         guards.append([*(j.c-r),j.z-1,*(j.c+r),j.z+h+.5])
     return [*pieces,near+(far,)],[*boxes,*guards],col

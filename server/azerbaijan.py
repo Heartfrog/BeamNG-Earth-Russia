@@ -196,6 +196,9 @@ def courtyard(m,s,g,lite,mats,kit=Kit,wall_colors=None):
     colors[3]=('28363b','2d443e','422f2b','4d2c31','273545','3a3733')[seed//23%6]
     style=seed//11%4
     gate=seed//47%6
+    if wall_colors and getattr(s,'kz_zone','') and seed%3:
+        colors[3],colors[9]='145782','efbd4b'
+        gate=(0,2,4,5)[seed//47%4]
     colors.extend(['f5bc16','1d6991'])
     for idx,run in enumerate([yard[:7],*yard[7]]):
         _,_,w,offset,angle,_,_=run
@@ -223,7 +226,7 @@ def courtyard(m,s,g,lite,mats,kit=Kit,wall_colors=None):
         else:
             gap=yards.HALF_SPAN
             panel(-w/2,offset-gap);panel(offset+gap,w/2)
-            if not wall_colors and seed//29%100<39 and min(w/2-offset,w/2+offset)>gap+.55:
+            if (not wall_colors or getattr(s,'kz_zone','')) and seed//29%100<39 and min(w/2-offset,w/2+offset)>gap+.55:
                 # Raise the utility line above the full swing of both gate leaves.
                 z=max(4.45,height+2.1)
                 for side in (-1,1):

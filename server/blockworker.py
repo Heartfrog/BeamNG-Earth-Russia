@@ -1733,7 +1733,7 @@ def _plate_key(frame,box,cache_dir=None):
     if os.environ.get('BNE_PS_FLATS')!='russia':return None
     import ruaddressdata
     speed='static' if os.environ.get('BNE_AZ_PUMP_ANIMATION')=='0' else 'animated'
-    return 'ru-by-ua-ge-am-az-kz-v48-'+speed,ruaddressdata.stamp(cache_dir or getattr(getattr(_s,'md',None),'cache_dir',None),frame,box)
+    return 'ru-by-ua-ge-am-az-kz-v49-'+speed,ruaddressdata.stamp(cache_dir or getattr(getattr(_s,'md',None),'cache_dir',None),frame,box)
 
 def _nyc_key(frame, box, cache_dir=None):
     """New York's shard datasets' identities (nycmassing's setbacks, nyctanks' tanks) for the key of a tile that draws
@@ -2122,8 +2122,8 @@ def _tile_parts(mark, frame, tile, zoom, g, buildings, left_hand, mph, gas_stati
     box = roadsmod.tile_bbox(tx, ty)
     if buildings and os.environ.get('BNE_PS_FLATS')=='russia':
         import runetwork,streetkit
-        import azguides
-        if streetkit.inside(frame,box) or azguides.interior(frame,box):wires=runetwork.Network()
+        import azguides,kzguides
+        if streetkit.inside(frame,box) or azguides.interior(frame,box) or kzguides.interior(frame,box):wires=runetwork.Network()
     frontage_country = streetfront.country_at_tile(frame, box) if buildings else None
     if frontage_country == "FR" and signs is None:
         signs = []
@@ -2769,6 +2769,21 @@ def _tile_parts(mark, frame, tile, zoom, g, buildings, left_hand, mph, gas_stati
                 bld=kzhighways.attach(bld,kz_details,box)
             except Exception:
                 log.exception('Kazakhstan rural highway details skipped')
+            try:
+                import gestreet
+                runetwork.repair(wires,props,box,rings,rail_decks+guardrail_decks,frame,elev,bands)
+                gestreet.cables(wires,frame,elev,kz=True)
+            except Exception:
+                log.exception('Kazakhstan utility bundles skipped')
+            wires=list(wires)
+            try:
+                import kzstreet
+                access=drives+rail_decks+guardrail_decks+[dict(n=r[0],w=2*r[1]) for r in lines
+                    if len(r)>2 and r[2] in ('service','track','driveway')]
+                bld=kzstreet.apply(bld,frame,box,near_roads,items,rings,props,park,access,guardrail_rows,
+                    lambda xy:roadmeshmod.drawn_ground(frame,drawn,xy,q),bands,getattr(_s,'sea',None),kz_details)
+            except Exception:
+                log.exception('Kazakhstan street furniture skipped')
         if rutransit.st.inside(frame,box) or azguides.interior(frame,box) or kzguides.interior(frame,box):
             try:
                 import highwaydetail
