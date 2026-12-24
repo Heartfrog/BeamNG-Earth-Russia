@@ -1645,5 +1645,26 @@
       }
     ],
     "class": "Material"
+  },
+  "bne_kz_highways": {
+    "name": "bne_kz_highways",
+    "mapTo": "bne_kz_highways",
+    "version": 1.5,
+    "persistentId": "3bd4f6c6-8011-571a-85de-278c961af8ee",
+    "Stages": [
+      {
+        "baseColorMap": "/levels/beamng_earth/art/shapes/beamngEarth/bne_kz_highways.color.png",
+        "baseColorFactor": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "roughnessFactor": 0.62,
+        "metallicFactor": 0,
+        "vertColor": true
+      }
+    ],
+    "class": "Material"
   }
 }

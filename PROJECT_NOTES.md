@@ -2,6 +2,12 @@
 
 Start with [the player guide](README.md), then check `git status --short` and `git log -5 --oneline`. Keep updates in this repository. The long-term goal is worldwide coverage, with shared generators and country-specific language, designs and placement.
 
+## Kazakhstan • open highways and rural roads
+
+Road cache v48. pack_kz_highways.py lists the four Overpass queries. It reads the settlement index from pack_kz_guides.py and uses Shapely to sample farmyard boundaries. The compressed site index contains candidate samples, including multiple points per farm and fence. Do not treat the row count as a spawn count. The Bozaygyr screen placement uses the KAZ02 warning corridor recorded in the guide packer.
+
+server/kzhighways.py dresses the stock edge runs, adds draped farm approaches and parking before the road mesh, then checks roadside objects against roads, buildings, traffic furniture, native fuel sites, transmission towers and access lanes. Keep the native rail crossing props and kzindustry.bundle. server/kzhighart.py provides near, distant and collision meshes. make_kz_highways.py rebuilds the material and atlas. Test with check_kzhighways.py, check_highways.py, check_kzroads.py and check_kzindustry.py.
+
 ## Kazakhstan • road signs and highways
 
 Road cache v47. pack_kz_guides.py documents the three Overpass queries used for .runtime/kztowns.json, kzways.json and kzhaz.json. Run with a prepared server. kzrefs.py normalizes mixed Cyrillic and Latin road references. Preserve leading zeros in E routes. The path sampler follows one-way edges in reverse from mapped settlement approaches. Distances are approximate and missing paths stay blank. Marker values come from mapped milestones.

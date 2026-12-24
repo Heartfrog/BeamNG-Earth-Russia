@@ -8,6 +8,28 @@ This unofficial add-on works with **BeamNG.Earth 1.11.5 beta** on Windows. Use *
 
 ## Kazakhstan • Қазақстан
 
+### Open highways and rural roads
+
+Restart **Start Russia.cmd** with detailed buildings enabled. Try [KAZ15 between Karkaraly and Kainar](https://www.openstreetmap.org/way/39575215) around **49.274574, 77.033697** for open steppe. The roughly 66 km mapped road segment has no added service stops in this snapshot.
+
+![Kazakhstan road and stop models](docs/kazakhstan-highways.png)
+
+* Straight roads use black-and-white posts at roughly 120 m per side, tightening to 105 m in the north and near snow warnings. Bends can have closer markers. Snow poles and timber drift fencing appear in exposed areas.
+* Gravel follows existing rural pavement edges. Short farm entrances connect to nearby yard boundaries where the terrain allows. Stock fences, weathered concrete barriers and culvert mouths use mapped sites and local clearance checks.
+* Rest stops, truck bays, cafés, motels, shelters and petrol stations follow mapped service locations. A designated truck bay may include a static lorry. The add-on keeps mapped motorway access and uses native fuel facilities where available. Extra fuel canopies are scenery.
+* Red-striped approach markers lead up to mapped railway crossings. BeamNG.Earth provides the tracks, crossing equipment and long-distance power lines. The add-on preserves the connected conductors and keeps roadside structures clear of the pylons.
+
+| Roadside feature | Test area |
+|---|---|
+| [Northern rest area](https://www.openstreetmap.org/way/747475308) | 53.987320, 61.702631 |
+| [Truck parking](https://www.openstreetmap.org/way/211753885) | 42.875269, 73.128157 |
+| [Rail crossing](https://www.openstreetmap.org/node/244151012) | 50.275943, 83.172952 |
+| [Snow screens](https://www.openstreetmap.org/way/358704906) | 42.613921, 70.716356 |
+| [Petrol station](https://www.openstreetmap.org/way/282347022) | 51.198542, 51.883196 |
+| [Motel](https://www.openstreetmap.org/way/445433158) | 53.898748, 61.916303 |
+
+These are candidate sites. Nearby buildings, road layout, terrain and other obstacles can change which details appear. Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL.
+
 ### Road signs and highways
 
 Restart **Start Russia.cmd** and enable detailed buildings and direction signs. The sign faces below are rendered by the add-on. The roundabout is an example layout.

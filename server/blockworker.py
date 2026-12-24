@@ -1733,7 +1733,7 @@ def _plate_key(frame,box,cache_dir=None):
     if os.environ.get('BNE_PS_FLATS')!='russia':return None
     import ruaddressdata
     speed='static' if os.environ.get('BNE_AZ_PUMP_ANIMATION')=='0' else 'animated'
-    return 'ru-by-ua-ge-am-az-kz-v47-'+speed,ruaddressdata.stamp(cache_dir or getattr(getattr(_s,'md',None),'cache_dir',None),frame,box)
+    return 'ru-by-ua-ge-am-az-kz-v48-'+speed,ruaddressdata.stamp(cache_dir or getattr(getattr(_s,'md',None),'cache_dir',None),frame,box)
 
 def _nyc_key(frame, box, cache_dir=None):
     """New York's shard datasets' identities (nycmassing's setbacks, nyctanks' tanks) for the key of a tile that draws
@@ -2311,6 +2311,16 @@ def _tile_parts(mark, frame, tile, zoom, g, buildings, left_hand, mph, gas_stati
                         lambda xy:roadmeshmod.drawn_ground(frame,drawn,xy,q),bands))
             except Exception:
                 log.exception('Azerbaijani field planning skipped')
+        if buildings and os.environ.get('BNE_PS_FLATS')=='russia':
+            try:
+                import kzguides
+                if kzguides.interior(frame,box):
+                    import kzhighways
+                    kzhighways.shoulders(chunks,near_roads)
+                    drives.extend(kzhighways.surfaces(frame,box,near_roads,rings,props,drives,
+                        lambda xy:roadmeshmod.drawn_ground(frame,drawn,xy,q),bands,getattr(_s,'sea',None)))
+            except Exception:
+                log.exception('Kazakhstan shoulder and driveway pass skipped')
         chunks += drives
         if drives and roadsmod._sw_v2():    # (sidewalks v2: a lowered kerb and apron where a house's drive crosses)
             roadsmod.walk_drive_ranges(walks, drives)
@@ -2746,10 +2756,23 @@ def _tile_parts(mark, frame, tile, zoom, g, buildings, left_hand, mph, gas_stati
             except Exception:
                 log.exception('Armenian street furniture skipped')
         import azguides,kzguides
+        kz_details=[]
+        if items is not None and kzguides.interior(frame,box):
+            try:
+                import kzhighways
+                kz_rings=list(rings)
+                if bld:
+                    kz_rings.extend(np.array([[r[0],r[1]],[r[3],r[4]]]) for r in bld[1] if len(r)>=6)
+                kz_details=kzhighways.plan(frame,box,near_roads,kz_rings,props,guardrail_rows,
+                    drives+rail_decks+guardrail_decks,park,fuel,
+                    lambda xy:roadmeshmod.drawn_ground(frame,drawn,xy,q),bands,getattr(_s,'sea',None))
+                bld=kzhighways.attach(bld,kz_details,box)
+            except Exception:
+                log.exception('Kazakhstan rural highway details skipped')
         if rutransit.st.inside(frame,box) or azguides.interior(frame,box) or kzguides.interior(frame,box):
             try:
                 import highwaydetail
-                marker_props=props
+                marker_props=list(props)+[('barrier',*j.c) for j in kz_details] if kz_details else props
                 if az_details:
                     marker_props=list(props)+[('eu_chevron' if j.kind=='bend' else 'barrier',*j.c)
                         for j in az_details if j.kind in ('bend','az_block','net','wall','drain')]

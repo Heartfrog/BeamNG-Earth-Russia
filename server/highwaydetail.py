@@ -19,7 +19,7 @@ class Profile:
     classes:tuple=('motorway','trunk','primary','secondary')
 
 # Representative scenery presets. Distances are gameplay choices, not surveyed.
-PROFILES={'KZ':Profile(0,1,1.10,.15,50.,.065),'AZ':Profile(0,1,1.04,.15,46.,.06),'UA':Profile(0,1,1.0,.14,50.,.05),'RU':Profile(0,1,1.05,.145,50.,.065),
+PROFILES={'KZ':Profile(0,1,1.08,.15,120.,.065),'AZ':Profile(0,1,1.04,.15,46.,.06),'UA':Profile(0,1,1.0,.14,50.,.05),'RU':Profile(0,1,1.05,.145,50.,.065),
           'BY':Profile(2,3,.98,.13,50.,0.)}
 REGIONS={('RU',z):Profile(0,1,1.12,.15,48.,.065,True)
          for z in ('North','Siberia','Sakhalin')}
@@ -28,7 +28,10 @@ def profile(frame,box):
     x,y,X,Y=box
     la,lo,_=frame.enu_to_geodetic((x+X)/2,(y+Y)/2,0.)
     import azguides,kzguides
-    if kzguides.interior(frame,box):return 'KZ',PROFILES['KZ']
+    if kzguides.interior(frame,box):
+        exposed=la>=50. or any(k=='snow' and abs(y-la)<.044 and abs(x-lo)<.062
+                               for y,x,k in kzguides.data()['hazards'])
+        return 'KZ',Profile(0,1,1.12,.15,105.,.065,True) if exposed else PROFILES['KZ']
     if azguides.interior(frame,box):
         # Tighter post spacing on northern mountain approaches.
         if azguides.azerbaijan.zone(la,lo)=='North':return 'AZ',Profile(0,1,1.13,.15,38.,.06)
@@ -53,6 +56,9 @@ def candidates(roads,box,style):
         if length<32:continue
         step=style.spacing/2
         phase=furniture._h01(fid,'verge-stations')*step
+        if style.spacing>90 and length<style.spacing:
+            # A road broken into many short map ways must not get a pair per way.
+            phase*=2
         s=np.arange(phase,length-9,step)
         if not len(s):continue
         pts,tan=furniture._at(line,s)
