@@ -162,7 +162,7 @@ def plan(frame,box,lines,cells,chunks,props,barriers,obstacles,rings,walls,groun
         view=mountain and z[5]<z[0]-2.9 and mark<3
         if view:obj='lookout'
         elif mark==0 and mountain:obj='shrine' if k%2 else 'cross'
-        elif mark==1:obj=('honey','fruit','water')[roll((fid,j),'wares')%3]
+        elif mark==1 or (mark==2 and not mountain):obj=('honey','fruit','water')[roll((fid,j),'wares')%3]
         else:continue
         if np.ptp(z[[4,6,7,11,12]])>(.61 if view else .4):continue
         if not furniture._owns(box,*pos) or not free(pos,3.85 if view else 2.22) or (bands is not None and bands.points(pos[None,:],2.2)[0]):continue
@@ -198,7 +198,7 @@ def attach(bld,jobs,box):
     if solid is not None:
         collision=b._concat([collision,solid]) if collision is not None else solid
         for j in jobs:
-            if j.kind in ('drain','portal'):continue
+            if j.kind in ('drain','portal','channel'):continue
             depth=j.height+.7 if j.kind=='gallery' else 1.7 if j.kind=='lookout' else 1.
             r=abs(j.u)*j.width*.51+abs(j.u[::-1])*depth
             guards.append([*(j.c-r),j.z-2.,*(j.c+r),j.z+max(3.,j.height+1.,7.7 if j.kind=='gallery' else 0.)])

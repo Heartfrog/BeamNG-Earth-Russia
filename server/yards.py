@@ -36,11 +36,12 @@ def finish(seed,colour=None,age=None):
     h=rng.choice((1.72,1.86,1.96))
     return rng,c,age,h
 
-def fence(width,seed,lite=False,opening=0,angle=0,colour=None,age=None,masonry=False):
+def fence(width,seed,lite=False,opening=0,angle=0,colour=None,age=None,masonry=False,ornate=False):
     b=Builder()
     rng,c,age,h=finish(seed,colour,age)
     infill=ironwork.style(seed)
     gate=infill if infill!='solid' or seed%4 else 'rail'
+    if ornate:gate="vine"
     def metal(points):b.quad(points,59)
     gap=HALF_SPAN
     for side in (-1,1):
@@ -262,7 +263,12 @@ def draw_fence(m,s,g,lite,materials):
     import ps_flats,streetkit
     if ps_flats.MODE=='russia' and getattr(s,'street_ads',False):streetkit.ad_on_yard(m,s,g,materials)
     south=getattr(s,'ru_zone',None) in ('South','Coast','GE_East','GE_Tbilisi','GE_Adjara') or (getattr(s,'ru_zone',None)=='Podillia' and seed%3!=0)
-    faces=fence(w,seed,lite,offset,angle,masonry=south)
+    ge=(getattr(s,'ru_zone',None) or '').startswith('GE_')
+    south=south or (ge and seed%4!=0)
+    if ge:
+        import gestreet
+        gestreet.pergola(m,s,g,lite,materials)
+    faces=fence(w,seed,lite,offset,angle,masonry=south,ornate=ge and seed%5!=0)
     p,uv,_=zip(*faces)
     p=transform(np.array(p,float),s.ps_yard,g)
     for run in s.ps_yard[7] if len(s.ps_yard)>7 else ():
@@ -270,7 +276,15 @@ def draw_fence(m,s,g,lite,materials):
         p=np.concatenate([p,points])
         uv+=tex
     ids=np.array([int(finishes.tile(q[0],8)<56) for q in uv],np.int64)
-    m.quads(p,np.asarray(uv,float),ids,[(materials.index(MAT),color) for color in ((255,255,255,255),finishes.colors(seed)[4])])
+    palette=[(materials.index(MAT),color) for color in ((255,255,255,255),finishes.colors(seed)[4])]
+    if ge and south:
+        import geheritage,gehomes
+        palette.append((materials.index(geheritage.MAT),(255,255,255,255)))
+        uv=list(uv)
+        for i,t in enumerate(uv):
+            if finishes.tile(t[0],8) in (56,57):
+                ids[i]=2;uv[i]=gehomes.UV[seed%2]
+    m.quads(p,np.asarray(uv,float),ids,palette)
 
 def solids(yard,g,wood=False):
     """Closed, outward-facing prisms. No single span across an open entrance."""

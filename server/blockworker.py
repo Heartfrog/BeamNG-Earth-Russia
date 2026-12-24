@@ -1729,7 +1729,7 @@ def _md_versions(buildings=False):
 def _plate_key(frame,box,cache_dir=None):
     if os.environ.get('BNE_PS_FLATS')!='russia':return None
     import ruaddressdata
-    return 'ru-by-ua-ge-v22',ruaddressdata.stamp(cache_dir or getattr(getattr(_s,'md',None),'cache_dir',None),frame,box)
+    return 'ru-by-ua-ge-v23',ruaddressdata.stamp(cache_dir or getattr(getattr(_s,'md',None),'cache_dir',None),frame,box)
 
 def _nyc_key(frame, box, cache_dir=None):
     """New York's shard datasets' identities (nycmassing's setbacks, nyctanks' tanks) for the key of a tile that draws
@@ -2622,6 +2622,9 @@ def _tile_parts(mark, frame, tile, zoom, g, buildings, left_hand, mph, gas_stati
             try:
                 try:
                     runetwork.repair(wires,props,box,rings,rail_decks+guardrail_decks,frame,elev,bands)
+                    if rutransit.st.russian.tile_country(frame,box)=='GE':
+                        import gestreet
+                        gestreet.cables(wires,frame,elev)
                 except Exception:
                     log.exception('Pole continuity pass skipped')
                 import rudetail
@@ -2657,6 +2660,11 @@ def _tile_parts(mark, frame, tile, zoom, g, buildings, left_hand, mph, gas_stati
                     road_jobs=geroads.plan(frame,box,near_roads,cells,chunks,props,guardrail_rows,
                         drives+rail_decks+guardrail_decks+[dict(n=r[0],w=2*r[1]) for r in lines
                             if len(r)>2 and r[2] in ('service','track','driveway')],rings,rwalls,
+                        lambda xy:roadmeshmod.drawn_ground(frame,drawn,xy,q),bands)
+                    import gestreet
+                    road_jobs+=gestreet.channels(box,near_roads,walks if walks_raw is None else walks_raw,park,props,
+                        drives+rail_decks+guardrail_decks+[dict(n=r[0],w=2*r[1]) for r in lines
+                            if len(r)>2 and r[2] in ('service','track','driveway')],rings,
                         lambda xy:roadmeshmod.drawn_ground(frame,drawn,xy,q),bands)
                     bld=geroads.attach(bld,road_jobs,box)
                 except Exception:

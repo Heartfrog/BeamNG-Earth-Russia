@@ -24,6 +24,14 @@ The preview shows generated models and sample boards. The destinations are illus
 
 The location hints identify areas to explore. Individual buildings depend on the available footprints. [Georgian traditional houses](https://georgia.travel/georgian-traditions-and-rituals/georgian-traditional-houses) informed the western and Tbilisi models. Veranda width, shutters, railings, infill, roof shape, colours, supports and glazing vary with the model and building dimensions.
 
+### Georgian street furniture
+
+![Georgian bus shelters, street shops, marshrutka, posters and courtyard](docs/georgia-street.png)
+
+With Buildings enabled, look for mosaic concrete shelters and modern metal shelters at existing stops. Yellow marshrutkas are parked scenery. Each uses an ordinary parking space and leaves bus bays free. Local bakeries, kiosks, produce stands, wine and mountain tourism ads and nonpartisan election notices vary by location. Petrol stations keep the original pumps under red and white or green and gold canopy trim.
+
+Some stone courtyards have wrought iron gates and grape pergolas over open driveways. Additional wires follow existing concrete poles. Open concrete drains are visual details on suitable residential stretches without sidewalks. They leave gaps at mapped driveways and do not cut into the terrain.
+
 ### Georgian mountain roads
 
 ![Generated Georgian road assets including the portal surround, gallery, rockfall netting, stalls and lookout](docs/georgia-roads.png)

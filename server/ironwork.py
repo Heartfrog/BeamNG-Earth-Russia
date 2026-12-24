@@ -36,7 +36,16 @@ def panel(emit,l,r,z,h,kind,lite=False,gate=False):
                 emit(p);emit(p[::-1])
         if kind=='spear':bar(l,cap-.19,r,cap-.19,.042,.017)
         if gate:
-            if kind=='rail':bar(l,base,r,cap,.065,.035)
+            if kind=='vine':
+                mid=(l+r)/2;cy=(base+cap)/2
+                for radius in (.32,.46):
+                    pts=[(mid+radius*math.cos(t*math.pi/8),cy+radius*math.sin(t*math.pi/8)) for t in range(17)]
+                    for a,b in zip(pts,pts[1:]):bar(*a,*b,.043,.046)
+                for side in (-1,1):
+                    bar(mid,cy+.46,mid+side*.68,cy,.04,.065)
+                    bar(mid,cy-.46,mid+side*.68,cy,.04,.065)
+                for z in (base+.2,cap-.2):bar(l,z,r,z,.043,.035)
+            elif kind=='rail':bar(l,base,r,cap,.065,.035)
             else:
                 mid=(l+r)/2;cy=(base+cap)/2
                 for a in [-1,1]:

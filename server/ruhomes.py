@@ -82,7 +82,7 @@ def draw(m,s,r,z0,top,lite,materials,k):
         a.box(0,L,0,.2,top-.16,top,0,3)
     flush(a,m,materials,colors)
 
-def station_mesh(fuel,origin,b,lite):
+def station_mesh(fuel,origin,b,lite,ge=False):
     import gasstations as gs
     a=works.Kit(lite)
     for site in fuel:
@@ -108,11 +108,19 @@ def station_mesh(fuel,origin,b,lite):
                 edge=d/2+.12
                 a.box(-w,w,edge-.24,edge,z-.08,z+.72,0,1+k,True)
                 a.box(-w,w,edge,edge+.04,z+.02,z+.13,0,3 if k else 0)
+                if ge:
+                    a.box(-w,w,edge+.045,edge+.09,z+.61,z+.73,0,0,True)
+                    for end in (-1,1):
+                        for i in range(3):
+                            q=end*(w-.28-.37*i)
+                            a.box(q-.112,q+.112,edge+.06,edge+.108,z+.18,z+.54,0,3 if k else 0,True)
+                    if not k:
+                        a.box(-w*.46,w*.46,edge-.12,edge+.13,z+.72,z+1.08,0,1,True)
                 length=min(2.55,w*.58)
-                a.panel(-length,length,edge+.07,z+.14,z+.71,17+k)
+                a.panel(-length,length,edge+.07,z+.14,z+.60 if ge else z+.71,17+k)
                 if k:
                     a.box(-length-.12,length+.12,edge-.32,edge+.09,z+.72,z+.88,0,3,True)
-                if not lite:
+                if not lite and not ge:
                     for x0 in (-w*.8,w*.8):
                         a.panel(x0-.49,x0+.49,edge+.06,z+.23,z+.62,19)
             for side in (1,-1):
@@ -120,6 +128,6 @@ def station_mesh(fuel,origin,b,lite):
                 a.box(-d/2,d/2,w-.1,w+.08,z-.07,z+.71,0,1+k,True)
     if not a.faces:return None
     m=b.Mesh()
-    flush(a,m,b.MATERIALS,['ffffff','ba2822','15558c','ffc547'])
+    flush(a,m,b.MATERIALS,['ffffff','b1202d','13645b','f8b733'] if ge else ['ffffff','ba2822','15558c','ffc547'])
     P,U,T,M,C=m.arrays()
     return P,U,T,M,b.MATERIALS,C

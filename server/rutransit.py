@@ -92,7 +92,10 @@ def stops(props,lines,frame,origin):
         rad=math.radians(yaw)
         u=np.array([math.sin(rad),-math.cos(rad)])
         kind='urban' if town else 'rural'
-        if not town and st.russian.country(float(lat),float(lon))=='UA':
+        cc=st.russian.country(float(lat),float(lon))
+        if cc=='GE':
+            kind='ge_glass' if k//7%100<(76 if town else 24) else 'ge_mosaic'
+        if not town and cc=='UA':
             if k//4%100 < (65 if lon<27 else 30):kind='mosaic'
         jobs.append((kind,p-origin,u,min(4.3 if town else 2.88,2*d.half),z-d.lift,k))
         taken.add(i)
@@ -161,7 +164,12 @@ def apply(bld,props,lines,frame,box,elev,items,rings,drives,fuel=(),context=None
     except Exception:
         st.logging.getLogger('earthd.transit').exception('Courtyard skipped')
     import ruhomes
-    fascia=ruhomes.station_mesh(fuel,origin,b,False)
+    ge=frame is not None and st.russian.tile_country(frame,box)=='GE' and st.russian.interior(frame,box)
+    occupied=set()
+    if ge and context and context[2]:
+        import gestreet
+        occupied=gestreet.vans(context[2],origin,frame,box,jobs,context[1])
+    fascia=ruhomes.station_mesh(fuel,origin,b,False,ge)
     additions=None
     if context is not None:
         try:
@@ -189,7 +197,7 @@ def apply(bld,props,lines,frame,box,elev,items,rings,drives,fuel=(),context=None
         extra=join(extra,additions[2])
         guards.extend(additions[3])
     if fascia is not None:
-        distant=ruhomes.station_mesh(fuel,origin,b,True)
+        distant=ruhomes.station_mesh(fuel,origin,b,True,ge)
         near=b._concat([near,fascia]) if near is not None else fascia
         far=b._concat([far,distant]) if far is not None else distant
     if palms:
@@ -205,7 +213,7 @@ def apply(bld,props,lines,frame,box,elev,items,rings,drives,fuel=(),context=None
         import belarus
         near,far=belarus.local_mesh(near,atlas),belarus.local_mesh(far,atlas)
     for kind,c,u,w,g,k in jobs:
-        radius=abs(u)*w/2+abs(u[::-1])*(3 if kind=='court' else .72)
+        radius=abs(u)*w/2+abs(u[::-1])*(3 if kind=='court' else 1.2 if kind=='ge_van' else .72)
         guards.append([*(origin+c-radius),g-.4,*(origin+c+radius),g+2.7])
     import roads
     parts=list(meshes)
@@ -228,5 +236,6 @@ def apply(bld,props,lines,frame,box,elev,items,rings,drives,fuel=(),context=None
         if len(parts)>=roads.BLD_PARTS_MAX:return bld
         parts.append(near+(far,))
     result=(parts,[*boxes,*guards],extra)
+    if occupied:context[2][:]=[p for i,p in enumerate(context[2]) if i not in occupied]
     props[:]=[p for i,p in enumerate(props) if i not in taken]
     return result

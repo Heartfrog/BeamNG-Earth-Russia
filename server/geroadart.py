@@ -54,6 +54,12 @@ def build(a,j,solid):
                     def pt(x,d):return a.pt(x,.018,H+1.32+sign*(x-start-.90)*1.15+d)
                     p=[pt(l,0),pt(r,0),pt(r,.025),pt(l,.025)]
                     a.q(p,7,5);a.q(p[::-1],7,5)
+    elif kind=='channel':
+        if solid:return
+        box(-X,X,-.33,.33,-.19,.022,0,2)
+        for side in (-1,1):
+            box(-X,X,side*.277-.055,side*.277+.055,.022,.18,0,1)
+        box(-X,X,-.218,.218,.022,.03,7,13)
     elif kind=='drain':
         if solid:return
         box(-X,X,-.5,.5,-.46,.04,0,1)

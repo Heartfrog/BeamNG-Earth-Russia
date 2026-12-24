@@ -4,7 +4,7 @@ import numpy as np
 import works,russian,yards,ironwork,ukraine
 MAT='bne_street'
 UV=np.array([[((i%8*512+9+494*x)/4096,1-(i//8*256+247-238*z)/4096) for x,z in [(0,0),(1,0),(1,1),(0,1)]] for i in range(128)])
-COL=['ffffff','48505a','bfc9c8','955039','3f7869','d6b057','507a96','7b8785','cf4d32','ff631a','42612c','739042']
+COL=['ffffff','48505a','bfc9c8','955039','3f7869','d6b057','507a96','7b8785','cf4d32','ff631a','42612c','739042','f8bb19','223948','465961','222326','533456']
 class Kit(works.Kit):
     def q(self,pts,t,c=0):self.faces.append((pts,0 if t==51 else t,c))
     def flush(self,m,materials,tok=None):
@@ -31,7 +31,10 @@ class Kit(works.Kit):
 
 def draw(a,kind,w,g,k,collision=False):
     h=w/2;detail=not (a.lite or collision)
-    if kind in ('urban','rural','court','mosaic'):
+    if kind.startswith('ge_'):
+        import gestreet
+        gestreet.draw(a,kind,w,g,k,collision)
+    elif kind in ('urban','rural','court','mosaic'):
         import rutransit
         rutransit.draw(a,kind,w,g,k,collision)
     elif kind in SMALL:
@@ -152,7 +155,9 @@ def ad_on_yard(m,s,g,materials):
     a.wall(c+u*x,u)
     z=(g if profile is None else np.interp(x,np.linspace(-w/2,w/2,5),profile))+.37
     a.solid(-width/2,width/2,.05,.093,z,z+width*.5,0,1)
-    a.board(width-.08,z+.03,width*.5-.06,k//17,.115)
+    key=k//17
+    if (getattr(s,'ru_zone',None) or '').startswith('GE_'):key%=112
+    a.board(width-.08,z+.03,width*.5-.06,key,.115)
     a.flush(m,materials)
 
 MAJOR_ROADS={'motorway','trunk','primary','secondary','tertiary'}
@@ -167,6 +172,7 @@ def inside(frame,box):
 def plan(frame,box,items,ground,lines,drives=(),rings=(),props=(),decks=(),radii=()):
     import roads,fast
     if not lines or ground is None or not inside(frame,box):return []
+    ge=russian.tile_country(frame,box)=='GE'
     origin=np.asarray(box[:2],float)
     size=np.subtract(box[2:],origin)
     bounds=[];industry=[]
@@ -243,14 +249,19 @@ def plan(frame,box,items,ground,lines,drives=(),rings=(),props=(),decks=(),radii
         decorative=kind in FENCES or kind=='planter'
         if decorative and (main or (not urban and (kind=='planter' or density>=8))):continue
         w={'cones':3.4,'bollards':5.2,'stops':4.5,'planter':2.1,'rail':7.5,'mesh':7.5,'spear':7.5,'heat':17.,'crossing':2*(half+4.2),'wall':12.5,'fence':10.,'column':1.4,'billboard':6.3,'bins':4.,'cabinet':2.8}[kind]
+        if ge and urban and cls in ('secondary','tertiary','unclassified','residential') and kind in ('column','cabinet','bins','billboard') and k//97%100<46:
+            kind='ge_bakery' if k//67%2 else 'ge_kiosk'
+            w=3.85
         v=d if k&1 else -d
         normal=np.array([-v[1],v[0]])
         cross=kind=='crossing'
         c=q if cross else q+normal*(half+(5.8 if kind=='billboard' else 4.25))
         u=normal if cross else (.8*v+.6*normal if kind=='billboard' else v)
+        if kind in ('ge_bakery','ge_kiosk'):c=q+normal*(half+6.85)
         extent=w/2+(.99 if cross else .15)
         pts=c+np.linspace(-extent,extent,int(extent*3)+3)[:,None]*u
         if np.any(pts<3) or np.any(pts>size-3) or not all(roads.box_owns(box,*point) for point in pts[[0,-1]]+origin):continue
+        if kind in ('ge_bakery','ge_kiosk'):pts=np.vstack([pts,pts-1.2*normal,pts+1.2*normal])
         l=pts.min(0)-1.05;h=pts.max(0)+1.05
         if ((lo<h).all(1)&(hi>l).all(1)).any():continue
         if any(np.linalg.norm(old-c)<max(18,oldw+w/2+4) for old,oldw in used):continue
@@ -270,7 +281,17 @@ def plan(frame,box,items,ground,lines,drives=(),rings=(),props=(),decks=(),radii
         if not np.isfinite(z).all() or np.ptp(z)>(1.25 if kind in ('heat','crossing') else .07 if kind in SMALL else .4):continue
         if counts.get(kind,0)>=(1 if kind in ('crossing','billboard') else 3):continue
         sources.append((j,half))
-        jobs.append((kind,c,u,w,float(max(z)),k>>8))
+        if ge and kind=='wall' and k//17%3==0:
+            kind='ge_posters'
+        seed=k>>8
+        if ge and kind=='billboard':
+            # Reserve the last 16 cells for shelter mosaics and shop labels on both faces.
+            seed=seed%24 if seed%5<3 else 32+seed%42
+        elif ge and kind=='column':
+            seed%=35
+        elif ge and kind in FENCES and seed%128>=112:
+            seed-=80
+        jobs.append((kind,c,u,w,float(max(z)),seed))
         counts[kind]=counts.get(kind,0)+1
         if len(jobs)>=limit:break
     nbase=len(jobs)

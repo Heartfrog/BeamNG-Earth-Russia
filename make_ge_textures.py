@@ -49,6 +49,9 @@ for src,dst in georgia.ATLAS.items():
         face(x+pad,y,295,110,shops[(row*8+i%8)%len(shops)],bg,fg)
         face(x+pad,y+110,295,63,slogans[row],bg,fg)
         face(x+pad,y+173,295,83,['ყოველდღე','ჩვენთან','ღიაა','შაბათს','ოჯახთან ერთად','შემოგვიერთდი','გვეწვიეთ','კვირას'][row],fg,bg)
+ if src=='bne_street':
+    from make_ge_ads import decorate
+    decorate(im)
  if src=='bne_ru_addresses':
     for i in range(4):
         x=i%2*1024;y=i//2*1024
