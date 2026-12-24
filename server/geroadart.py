@@ -4,7 +4,7 @@ import numpy as np
 import gehomes
 
 MAT='bne_ge_roads'
-COLORS='ffffff 84837b 413d37 694933 b09b78 555f60 f6ede0 f6b531 b94026 83974b 5297ba 936323 817565 353a3e f2a800 0033a0 d90012'.split()
+COLORS='ffffff 84837b 413d37 694933 b09b78 555f60 f6ede0 f6b531 b94026 83974b 5297ba 936323 817565 353a3e f2a800 0033a0 d90012 496636 31573b 406674'.split()
 class Job(NamedTuple):
     kind:str
     c:np.ndarray
@@ -16,6 +16,9 @@ class Job(NamedTuple):
     seed:int=0
 
 def build(a,j,solid):
+    if j.kind.startswith('az_'):
+        import azroadart
+        return azroadart.build(a,j,solid)
     kind,c,u,g,w,_,H,k=j
     a.wall(c,u)
     X=w*.5

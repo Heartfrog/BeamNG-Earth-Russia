@@ -2,6 +2,12 @@
 
 Start with [the player guide](README.md), then check `git status --short` and `git log -5 --oneline`. Keep updates in this repository. The long-term goal is worldwide coverage, with shared generators and country-specific language, designs and placement.
 
+## Azerbaijan • streets and mountain infrastructure
+
+Road cache v38. server/azinfra.py places the city kit on generated sidewalks, fixed deck ribbons and opposing one-way pairs. server/azroadart.py shares the bne_ge_roads atlas and geroads geometry exporter. Native bridge geometry and physical kerbs stay in place. Added flyover trim, lanterns, footbridges, underpass mouths and landscaping are visual. Barriers, retaining walls and lookout platforms use simplified collision. The AZ terrain branch disables Georgian cultural extras. Highway posts avoid the new obstacles.
+
+pack_az_infra.py contains the Overpass queries for server/data/az_infra.bin. The offline index has 429 straight bridge spans, 293 tunnel endpoints and 2,500 possible track ends before runtime filters. These are map candidates, not spawn counts. Where a separate track already exists, clearance checks can suppress the gravel approach. Run check_azinfra.py for country scope, divided roads, driveway gaps, slopes, decks, crossings, collision and access strips. The preview shows meshes offline, without native roads or ambient lighting.
+
 ## Azerbaijan • road signs and highway details
 
 Road cache v37. The AZ profile uses a nine-point country check independent of the Russia scenery switch. Keep the existing launcher mode. The shared sign stream, gantries and roundabout renderer call server/azguides.py. It uses blue M1–M8 and R1–R66 shields and green E60, E99, E119 and E002 shields. The 16 traffic rules use shared silhouettes with a separate AZ atlas. Plaques use the Azerbaijani street field when available, with matching OSM address points for numbers.

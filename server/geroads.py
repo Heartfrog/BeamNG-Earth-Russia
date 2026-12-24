@@ -42,15 +42,18 @@ def portals(chunks,box):
             d=d/np.linalg.norm(d)
             yield Job('portal',mid[i]+d*.36,np.array([-d[1],d[0]]),z[i],w,height=ch.get('tunnel_h') or roadmesh.TUNNEL_H)
 
-def plan(frame,box,lines,cells,chunks,props,barriers,obstacles,rings,walls,ground,bands=None,am=False):
-    if am:
+def plan(frame,box,lines,cells,chunks,props,barriers,obstacles,rings,walls,ground,bands=None,am=False,az=False):
+    if az:
+        import azguides
+        if not azguides.interior(frame,box):return []
+    elif am:
         import amguides
         if not amguides.interior(frame,box):return []
     elif russian.tile_country(frame,box)!='GE' or not russian.interior(frame,box):return []
     x,y,X,Y=box
     lat,lon,_=frame.enu_to_geodetic((x+X)*.5,(y+Y)*.5,0.)
-    high=not am and russian.zone(float(lat),float(lon))=='GE_Highland'
-    jobs=[p._replace(kind='am_portal') if am else p for p in portals(chunks,box)]
+    high=not (am or az) and russian.zone(float(lat),float(lon))=='GE_Highland'
+    jobs=[p._replace(kind='az_portal') if az else p._replace(kind='am_portal') if am else p for p in portals(chunks,box)]
     circles=islands.ring_fids(lines)
     eligible=[(fid,sp,p) for fid,sp,p,_ in lines if not sp.link and not sp.urban and
               sp.cls in ('motorway','trunk','primary','secondary','tertiary') and sp.kind=='paved'
@@ -116,7 +119,7 @@ def plan(frame,box,lines,cells,chunks,props,barriers,obstacles,rings,walls,groun
              C-2.5*U,C+2.5*U,C-(Q-C)-4*N,Q+2.2*N,Q+5.8*N]
     # Look for occasional elevated shelves well behind the uphill shoulder.
     ridge=Q+24*N
-    hill_ids=[] if am else [i for i,(fid,sp,j,c,q,u,n,turn,cover) in enumerate(sites)
+    hill_ids=[] if am or az else [i for i,(fid,sp,j,c,q,u,n,turn,cover) in enumerate(sites)
               if not cover and sp.cls!='motorway' and furniture._owns(box,*ridge[i])
               and j%4==0 and roll((fid,j,int(n[0]*10),int(n[1]*10)),'hill-cross')==0]
     levels=np.asarray(ground(np.vstack(samples)),float).reshape(len(samples),-1)
@@ -156,6 +159,7 @@ def plan(frame,box,lines,cells,chunks,props,barriers,obstacles,rings,walls,groun
             kind='block' if k<34 else 'barrier'
         elif abs(z[9]-z[8])>.17 and uphill>-.28 and k<78:kind='drain'
         if kind:
+            if az and kind in ('block','barrier'):kind='az_block'
             if am and kind=='barrier' and j%4==0:kind='am_barrier'
             jobs.append(Job(kind,q,u,z[1],5.,rise,h,k))
         # Small rest stops and stalls need a broad unobstructed shoulder.
@@ -165,7 +169,7 @@ def plan(frame,box,lines,cells,chunks,props,barriers,obstacles,rings,walls,groun
         pos=q+4*n
         view=mountain and z[5]<z[0]-2.9 and mark<3
         if view:obj='lookout'
-        elif am:continue
+        elif am or az:continue
         elif mark==0 and mountain:obj='shrine' if k%2 else 'cross'
         elif mark==1 or (mark==2 and not mountain):obj=('honey','fruit','water')[roll((fid,j),'wares')%3]
         else:continue
@@ -203,6 +207,7 @@ def attach(bld,jobs,box):
     if solid is not None:
         collision=b._concat([collision,solid]) if collision is not None else solid
         for j in jobs:
+            if j.kind.startswith('az_') and j.kind not in ('az_wall','az_block'):continue
             if j.kind in ('drain','portal','am_portal','channel'):continue
             depth=j.height+.7 if j.kind=='gallery' else 1.7 if j.kind=='lookout' else 1.
             r=abs(j.u)*j.width*.51+abs(j.u[::-1])*depth

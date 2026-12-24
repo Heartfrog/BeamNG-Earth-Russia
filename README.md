@@ -8,6 +8,18 @@ This unofficial add-on works with **BeamNG.Earth 1.11.5 beta** on Windows. Use *
 
 ## Azerbaijan • Azərbaycan
 
+### City streets and mountain roads
+
+Enable **detailed buildings** and **sidewalks**, then restart with **Start Russia.cmd**. Look for painted kerbs, iron railings and twin lanterns on urban streets. On wide divided avenues, opposing lanes can frame low hedges, cypresses and flower beds. The generator keeps the existing traffic lanes. Stone walls follow rising ground and concrete trim follows the simulator’s elevated road decks.
+
+![Offline model previews of Azerbaijani urban and mountain road scenery](docs/azerbaijan-infrastructure.png)
+
+Try the M1 near **40.451247, 49.763746** or the M4 near **40.467980, 49.632347** for mapped pedestrian crossings. These are candidate sites. Existing decks, obstacles or steep approaches can prevent placement. Covered footbridges and stone underpass entrances are exterior scenery. The lamps are decorative.
+
+Outside cities, look for concrete blocks, stone walls, rockfall mesh, open drains, curve markers, tunnel portals and occasional viewing terraces. Northern roads have closer delineator spacing. Short gravel access strips follow mapped track approaches where there is room. They do not add new navigation routes.
+
+Crossing and track geometry © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL.
+
 ### Road signs and highway markers
 
 Turn on **Direction signs**, **Highway signs** and **detailed buildings**. Restart with **Start Russia.cmd**. On the M4 west of Bakı, try **40.498129, 49.305672** heading east toward Xırdalan. The offline route follows about 40 km of mapped road to the town approach. Terrain, carriageway direction and overlapping signs can suppress a board.

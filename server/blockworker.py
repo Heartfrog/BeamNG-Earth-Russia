@@ -1730,7 +1730,7 @@ def _plate_key(frame,box,cache_dir=None):
     if os.environ.get('BNE_PS_FLATS')!='russia':return None
     import ruaddressdata
     speed='static' if os.environ.get('BNE_AZ_PUMP_ANIMATION')=='0' else 'animated'
-    return 'ru-by-ua-ge-am-az-v37-'+speed,ruaddressdata.stamp(cache_dir or getattr(getattr(_s,'md',None),'cache_dir',None),frame,box)
+    return 'ru-by-ua-ge-am-az-v38-'+speed,ruaddressdata.stamp(cache_dir or getattr(getattr(_s,'md',None),'cache_dir',None),frame,box)
 
 def _nyc_key(frame, box, cache_dir=None):
     """New York's shard datasets' identities (nycmassing's setbacks, nyctanks' tanks) for the key of a tile that draws
@@ -2302,6 +2302,9 @@ def _tile_parts(mark, frame, tile, zoom, g, buildings, left_hand, mph, gas_stati
                     az_jobs,spurs=azoil.prepare(frame,box,lines,near_roads,rings,props,park,drives,
                         lambda xy:roadmeshmod.drawn_ground(frame,drawn,xy,q),bands,az_existing,getattr(_s,'sea',None))
                     drives.extend(spurs)
+                    import azinfra
+                    drives.extend(azinfra.approaches(frame,box,near_roads,drives,rings,props,
+                        lambda xy:roadmeshmod.drawn_ground(frame,drawn,xy,q),bands))
             except Exception:
                 log.exception('Azerbaijani field planning skipped')
         chunks += drives
@@ -2631,6 +2634,17 @@ def _tile_parts(mark, frame, tile, zoom, g, buildings, left_hand, mph, gas_stati
         import rutransit
         import armenia
         cy,cx,_=frame.enu_to_geodetic((box[0]+box[2])/2,(box[1]+box[3])/2,0.)
+        az_details=[]
+        if 38.30<cy<41.96 and 44.63<cx<50.97:
+            try:
+                import azinfra
+                az_details=azinfra.plan(frame,box,near_roads,cells,chunks,
+                    walks if walks_raw is None else walks_raw,props,guardrail_rows,
+                    drives+rail_decks+guardrail_decks,rings,rwalls,
+                    lambda xy:roadmeshmod.drawn_ground(frame,drawn,xy,q),bands)
+                bld=azinfra.attach(bld,az_details,box)
+            except Exception:
+                log.exception('Azerbaijani roadside infrastructure skipped')
         if items is not None and armenia.zone(float(cy),float(cx)):
             try:
                 import ammonuments
@@ -2661,7 +2675,11 @@ def _tile_parts(mark, frame, tile, zoom, g, buildings, left_hand, mph, gas_stati
         if rutransit.st.inside(frame,box) or azguides.interior(frame,box):
             try:
                 import highwaydetail
-                markers=highwaydetail.plan(frame,box,near_roads,props,guardrail_rows,
+                marker_props=props
+                if az_details:
+                    marker_props=list(props)+[('eu_chevron' if j.kind=='bend' else 'barrier',*j.c)
+                        for j in az_details if j.kind in ('bend','az_block','net','wall','drain')]
+                markers=highwaydetail.plan(frame,box,near_roads,marker_props,guardrail_rows,
                     drives+rail_decks+guardrail_decks,rings,
                     lambda xy:roadmeshmod.drawn_ground(frame,drawn,xy,q),bands)
                 P.signs=highwaydetail.append(signs,markers,box)

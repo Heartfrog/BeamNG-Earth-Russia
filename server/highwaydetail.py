@@ -19,7 +19,7 @@ class Profile:
     classes:tuple=('motorway','trunk','primary','secondary')
 
 # Representative scenery presets. Distances are gameplay choices, not surveyed.
-PROFILES={'AZ':Profile(0,1,1.0,.14,50.,.05),'UA':Profile(0,1,1.0,.14,50.,.05),'RU':Profile(0,1,1.05,.145,50.,.065),
+PROFILES={'AZ':Profile(0,1,1.04,.15,46.,.06),'UA':Profile(0,1,1.0,.14,50.,.05),'RU':Profile(0,1,1.05,.145,50.,.065),
           'BY':Profile(2,3,.98,.13,50.,0.)}
 REGIONS={('RU',z):Profile(0,1,1.12,.15,48.,.065,True)
          for z in ('North','Siberia','Sakhalin')}
@@ -28,7 +28,10 @@ def profile(frame,box):
     x,y,X,Y=box
     la,lo,_=frame.enu_to_geodetic((x+X)/2,(y+Y)/2,0.)
     import azguides
-    if azguides.interior(frame,box):return 'AZ',PROFILES['AZ']
+    if azguides.interior(frame,box):
+        # Tighter post spacing on northern mountain approaches.
+        if azguides.azerbaijan.zone(la,lo)=='North':return 'AZ',Profile(0,1,1.13,.15,38.,.06)
+        return 'AZ',PROFILES['AZ']
     cc=russian.country(float(la),float(lo))
     if cc not in PROFILES or not russian.interior(frame,box):return None
     return cc,REGIONS.get((cc,russian.zone(float(la),float(lo))),PROFILES[cc])
