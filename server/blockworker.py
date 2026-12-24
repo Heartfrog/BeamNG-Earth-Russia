@@ -1729,7 +1729,8 @@ def _md_versions(buildings=False):
 def _plate_key(frame,box,cache_dir=None):
     if os.environ.get('BNE_PS_FLATS')!='russia':return None
     import ruaddressdata
-    return 'ru-by-ua-ge-am-az-v35',ruaddressdata.stamp(cache_dir or getattr(getattr(_s,'md',None),'cache_dir',None),frame,box)
+    speed='static' if os.environ.get('BNE_AZ_PUMP_ANIMATION')=='0' else 'animated'
+    return 'ru-by-ua-ge-am-az-v36-'+speed,ruaddressdata.stamp(cache_dir or getattr(getattr(_s,'md',None),'cache_dir',None),frame,box)
 
 def _nyc_key(frame, box, cache_dir=None):
     """New York's shard datasets' identities (nycmassing's setbacks, nyctanks' tanks) for the key of a tile that draws
@@ -2272,6 +2273,7 @@ def _tile_parts(mark, frame, tile, zoom, g, buildings, left_hand, mph, gas_stati
     if _s.airports is not None:         # runway markings, drawn by the road mesh like the lane lines
         chunks += _s.airports.tile_chunks(frame, tx, ty, elev, roadsmod.tile_bbox)
     mark("airports")
+    az_jobs=[];az_existing=None
     x0, y0, _, _ = box
     if items is not None:               # front doors and shopfronts, driveways into the road mesh
         frontage_walks = walks if walks_raw is None else walks_raw
@@ -2291,6 +2293,17 @@ def _tile_parts(mark, frame, tile, zoom, g, buildings, left_hand, mph, gas_stati
                               lambda xy:roadmeshmod.drawn_ground(frame,drawn,xy,q),bands)
             except Exception:
                 log.exception('Village approaches skipped')
+        if buildings and os.environ.get('BNE_PS_FLATS')=='russia':
+            try:
+                import azoil,oilwells
+                lat_az,lon_az,_=frame.enu_to_geodetic(x0,y0,0.)
+                if 38.30<lat_az<41.96 and 44.63<lon_az<50.97:
+                    az_existing=oilwells.tile_wells(frame,tx,ty,elev)
+                    az_jobs,spurs=azoil.prepare(frame,box,lines,near_roads,rings,props,park,drives,
+                        lambda xy:roadmeshmod.drawn_ground(frame,drawn,xy,q),bands,az_existing,getattr(_s,'sea',None))
+                    drives.extend(spurs)
+            except Exception:
+                log.exception('Azerbaijani field planning skipped')
         chunks += drives
         if drives and roadsmod._sw_v2():    # (sidewalks v2: a lowered kerb and apron where a house's drive crosses)
             roadsmod.walk_drive_ranges(walks, drives)
@@ -2483,7 +2496,7 @@ def _tile_parts(mark, frame, tile, zoom, g, buildings, left_hand, mph, gas_stati
                                                out_dir=out_dir, vfs_dir=vfs_dir, entries=_entries, sign_inputs=(urban,_s.widths), scenery=(lines,drives,rings,props,guardrail_decks+rail_decks), radii=_radii)
         mark("bld")
         garage_sound = buildingsmod.garage_sound_boxes(items, *box[:2], roadsmod.SOUND_GARAGE)
-        oil_wells = oilwells.tile_wells(frame, tx, ty, elev)     # (the mod's pump jacks)
+        oil_wells = az_existing if az_existing is not None else oilwells.tile_wells(frame, tx, ty, elev)     # (the mod's pump jacks)
         import powerlines
         # high-voltage towers and conductors, on the ground as the DEM has it: graded heights at towers up to a span
         # past the tile planned the grading of 12 more map cells per road tile (16 cells planned, 40 roads cells read
@@ -2609,6 +2622,12 @@ def _tile_parts(mark, frame, tile, zoom, g, buildings, left_hand, mph, gas_stati
         if turbine_rows:
             turbine_rows = [r for r, hit in zip(turbine_rows, bands.points([(r["x"], r["y"]) for r in turbine_rows])) if not hit]
     if buildings and os.environ.get('BNE_PS_FLATS')=='russia':
+        if az_jobs:
+            try:
+                import azoil
+                bld=azoil.attach(bld,az_jobs,box,oil_wells,rail_decks+guardrail_decks)
+            except Exception:
+                log.exception('Azerbaijani industrial mesh skipped')
         import rutransit
         import armenia
         cy,cx,_=frame.enu_to_geodetic((box[0]+box[2])/2,(box[1]+box[3])/2,0.)

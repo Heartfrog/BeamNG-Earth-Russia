@@ -8,6 +8,26 @@ This unofficial add-on works with **BeamNG.Earth 1.11.5 beta** on Windows. Use *
 
 ## Azerbaijan • Azərbaycan
 
+### Oil fields and Caspian industry
+
+Enable **Buildings** and restart the launcher. These coordinates mark scenery areas in the simulator. For a driving start, choose an adjacent street.
+
+| Area | Latitude, longitude | What to look for |
+| --- | --- | --- |
+| Bibi-Heybat, 20-ci Sahə | 40.32840, 49.82760 | Pumpjacks, derricks, gravel approaches and weathered fencing |
+| Absheron, field No. 3 | 40.45956, 49.93402 | Scattered pumping equipment |
+| Suraxanı | 40.41976, 50.01039 | Lattice derricks and workshops |
+| Baku refinery | 40.40690, 49.91932 | Interconnected process columns, tanks, stacks and flare towers |
+| Ələt port | 39.97552, 49.43873 | Gantry cranes and stacked containers |
+
+![Offline industrial kit preview showing the optional static pumpjack](docs/azerbaijan-industry.png)
+
+The new pumpjacks use BeamNG.Earth’s existing client animation by default. To use the static model shown here, set the environment variable `BNE_AZ_PUMP_ANIMATION=0` before starting the launcher. This applies to the extra field equipment only. Original game wells keep their existing behavior.
+
+The add-on uses mapped oil-field, refinery, terminal and port boundaries to generate plausible scenery. Equipment locations within them are illustrative. Mapped above-ground pipeline sections and fence runs break at roads and obstacles. Short gravel approaches use driveway surfaces on existing terrain and do not add AI navigation routes. Substation equipment needs a sufficiently large mapped parcel. Flare towers have no active fire effect.
+
+The [Bibi-Heybat and Balakhani reference](https://azerbaijan.travel/from-oil-innovation-to-artistic-creation) informed the field scenery. The offline index in `server/data/az_industry.json` contains modified data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). See `pack_az_industry.py` for the source queries and sampling rules.
+
 ### Mosques, minarets, mausoleums and caravanserais
 
 Enable **Buildings** and choose a nearby street to explore these locations. The coordinates mark the buildings themselves.

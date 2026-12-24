@@ -2,6 +2,12 @@
 
 Start with [the player guide](README.md), then check `git status --short` and `git log -5 --oneline`. Keep updates in this repository. The long-term goal is worldwide coverage, with shared generators and country-specific language, designs and placement.
 
+## Azerbaijan • oil fields, industry and ports
+
+Road cache v36 includes BNE_AZ_PUMP_ANIMATION. server/azoil.py plans static hardware and extra native well rows before driveway draping. blockworker attaches meshes and well rows after guardrail and rail checks. server/azoilart.py builds visual, simplified and collision geometry. Eligible mapped industrial buildings use the workshop and tank renderer. No stock client assets are bundled. The environment switch changes the extra field pumps only.
+
+pack_az_industry.py uses Shapely offline. It records source IDs for site-derived candidates, mapped pipeline spans, substations, tank centres and perimeter runs. make_az_industry.py builds one material atlas. check_azoil.py covers both pump modes, obstacles, water, country scope, collision and serialized meshes. A separate offline sample of roads and building ways around Bibi-Heybat on flat ground yielded 15 pumps, two derricks, four racks and six gravel approaches across 16 tiles. Live terrain, data and tile alignment can change coverage. No live game capture was used.
+
 ## Azerbaijan • religious architecture and caravanserais
 
 Road cache v35. server/azculture.py checks mapped points inside the ring or way and relation bounds centres, then checks building use, geometry and terrain. The category overrides Baku streets and residential replacement. Generic religious tags alone are insufficient. A point is a placement hint, not a guaranteed building. Include server/data/az_culture.json in releases. Coordinates, type and source ID are from the Overpass exports listed in pack_az_culture.py. The atlas generator is make_az_culture.py.
