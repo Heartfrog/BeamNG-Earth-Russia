@@ -1435,5 +1435,47 @@
       }
     ],
     "class": "Material"
+  },
+  "bne_az_traffic": {
+    "name": "bne_az_traffic",
+    "mapTo": "bne_az_traffic",
+    "version": 1.5,
+    "persistentId": "c9c59ff2-cbd3-5292-8557-21ddff79eaca",
+    "Stages": [
+      {
+        "baseColorMap": "/levels/beamng_earth/art/shapes/beamngEarth/bne_az_traffic.color.png",
+        "baseColorFactor": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "roughnessFactor": 0.52,
+        "metallicFactor": 0,
+        "vertColor": true
+      }
+    ],
+    "class": "Material"
+  },
+  "bne_az_addresses": {
+    "name": "bne_az_addresses",
+    "mapTo": "bne_az_addresses",
+    "version": 1.5,
+    "persistentId": "64ff63fb-f7a7-5145-8bb9-6b0aea605ac3",
+    "Stages": [
+      {
+        "baseColorMap": "/levels/beamng_earth/art/shapes/beamngEarth/bne_az_addresses.color.png",
+        "baseColorFactor": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "roughnessFactor": 0.86,
+        "metallicFactor": 0,
+        "vertColor": true
+      }
+    ],
+    "class": "Material"
   }
 }

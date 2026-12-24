@@ -15,6 +15,8 @@ GE_FACES={**FACES,'mand.bicycle':'4.5','info.crossing_right':'5.16.1','info.cros
 SYSTEM=dict(atlas='vienna_w',lateral=[.85,1.45],mount=[2.2,1.8],gap_m=[30,60],max_on_pole=2,
             only=list(FACES),order=['priority','mandatory','prohibition','information','warning'],
             params=dict(warn_m=160,curve_turn_deg=65,curve_min_rank=3,double_gap_m=90))
+# AZ 1.7 through 5.19.1 use the same cell order and sign numbers.
+AZ_FACES=dict(GE_FACES)
 GE_SYSTEM=dict(SYSTEM,only=list(GE_FACES))
 RULES=rs.tables()[1]['rules']
 LOG=logging.getLogger('earthd.rusigns')
@@ -78,12 +80,12 @@ def in_ring(p,r):
     m=(y>p[1])!=(v>p[1])
     return np.count_nonzero(x[m]+(p[1]-y[m])*(u[m]-x[m])/(v[m]-y[m])>p[0])%2
 
-def tile(md,frame,box,ground,urban,widths,decks,props,rings,am=False):
+def tile(md,frame,box,ground,urban,widths,decks,props,rings,am=False,az=False):
     ctx=signroads.Context(lambda key:md.cell(key,layers=('roads',),kind='prefetch').layers.get('roads'),urban,widths)
     import russian
     cc=russian.tile_country(frame,box)
-    faces=GE_FACES if am else {'GE':GE_FACES,'UA':UA_FACES,'BY':BY_FACES}.get(cc,FACES)
-    system=GE_SYSTEM if am or cc=='GE' else SYSTEM
+    faces=AZ_FACES if az else GE_FACES if am else {'GE':GE_FACES,'UA':UA_FACES,'BY':BY_FACES}.get(cc,FACES)
+    system=GE_SYSTEM if az or am or cc=='GE' else SYSTEM
     raw=rs.place(md,frame,box,ctx,False,False,system)
     signs,replace=select(raw,box,decks,props,rings,system)
     if not len(signs):return None
@@ -93,7 +95,8 @@ def tile(md,frame,box,ground,urban,widths,decks,props,rings,am=False):
     if not np.isfinite(z).all():return None
     n=len(signs)
     result=mesh(signs,z[:n],z[n:],box,faces)
-    if am:result=(*result[:4],('bne_ge_traffic','bne_works'),result[5])
+    if az:result=(*result[:4],('bne_az_traffic','bne_works'),result[5])
+    elif am:result=(*result[:4],('bne_ge_traffic','bne_works'),result[5])
     if replace:props[:]=[a for j,a in enumerate(props) if j not in replace]
     LOG.info('Regional road signs %s near %.5f,%.5f',','.join(faces[RULES[int(r[4])]] for r in signs),la[0],ln[0])
     return result,signs[:,:2]

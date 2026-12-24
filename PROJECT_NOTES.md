@@ -2,6 +2,12 @@
 
 Start with [the player guide](README.md), then check `git status --short` and `git log -5 --oneline`. Keep updates in this repository. The long-term goal is worldwide coverage, with shared generators and country-specific language, designs and placement.
 
+## Azerbaijan • road signs and highway details
+
+Road cache v37. The AZ profile uses a nine-point country check independent of the Russia scenery switch. Keep the existing launcher mode. The shared sign stream, gantries and roundabout renderer call server/azguides.py. It uses blue M1–M8 and R1–R66 shields and green E60, E99, E119 and E002 shields. The 16 traffic rules use shared silhouettes with a separate AZ atlas. Plaques use the Azerbaijani street field when available, with matching OSM address points for numbers.
+
+Run check_azroads.py --preview with the prepared environment to regenerate docs/azerbaijan-signs.png. make_az_signs.py rebuilds the two texture atlases and material entries. pack_az_guides.py documents the Overpass inputs and rebuilds server/data/az_guides.json, az_paths.bin and az_km.bin. The bundled extract has 2,666 localities, 185 route and town combinations, 15 candidate distance boards, one tagged milestone and 67 derived markers. Negative marker IDs mean approximate chainage. The 15 supplemental boards follow continuous M-road geometry. Junction distances use reverse shortest paths on mapped numbered ways and omit disconnected matches. The offline tests use synthetic roads and real map samples. Check in-game rendering after release.
+
 ## Azerbaijan • oil fields, industry and ports
 
 Road cache v36 includes BNE_AZ_PUMP_ANIMATION. server/azoil.py plans static hardware and extra native well rows before driveway draping. blockworker attaches meshes and well rows after guardrail and rail checks. server/azoilart.py builds visual, simplified and collision geometry. Eligible mapped industrial buildings use the workshop and tank renderer. No stock client assets are bundled. The environment switch changes the extra field pumps only.

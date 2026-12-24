@@ -233,6 +233,10 @@ def _row_content(style, row, table, pl, factor, rounding, show_en, plates=True):
     for k in range(2, 5):
         if row[k] >= 0:
             network, ref = table.items[int(row[k])]
+            if style.get('az'):
+                import azguides
+                marks.extend((*azguides.shield(code),code) for code in azguides.routes(ref,network))
+                continue
             if style.get('am'):
                 import amguides
                 marks.extend((*amguides.shield(code),code) for code in amguides.routes(ref,network))
@@ -253,7 +257,7 @@ def _row_content(style, row, table, pl, factor, rounding, show_en, plates=True):
                 hit = plate_for(style, network, ref)
             if hit is not None:
                 marks.append((hit[0], hit[1], ref))
-    if (style.get('ge') or style.get('am')) and plates:
+    if (style.get('ge') or style.get('am') or style.get('az')) and plates:
         marks=sorted(set(marks))
         marks=[m for m in marks if m[1] not in ('e','ah')][:1]+[m for m in marks if m[1] in ('e','ah')][:1]
     else:marks = best_plates(sorted(set(marks))) if plates else []     # (a town board has no road number plates)
@@ -273,7 +277,7 @@ def _row_content(style, row, table, pl, factor, rounding, show_en, plates=True):
 
 def _face(out_dir, vfs_dir, style, plate_keys, kind, content, face):
     """(material name, vfs texture path, width m, height m) of a board's face: drawn once (by its hash)."""
-    if style.get('ge') or style.get('am'):
+    if style.get('ge') or style.get('am') or style.get('az'):
         import georgia
         return georgia.board(out_dir,vfs_dir,style,kind,content)
     plates = [style["plates"][k] for k in plate_keys]
@@ -392,6 +396,9 @@ def build_tile(md, frame, tx, ty, elev, context, decks, left_hand, mph, out_dir,
                                for r in mine) if c]
         if not content:
             continue
+        if style.get('az'):
+            import azguides
+            content=azguides.measured(frame,b[4:6],content)
         plate_keys = sorted({k for _, marks, _ in content for _, k, _ in marks})
         flat = [(t, [(k, txt) for _, k, txt in marks], dests) for t, marks, dests in content]
         if len(faces) >= MAX_FACES:

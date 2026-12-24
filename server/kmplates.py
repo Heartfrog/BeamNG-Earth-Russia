@@ -10,7 +10,7 @@ MAT='bne_kilometres'
 @lru_cache(1)
 def index():
     cells={}
-    for filename in ('ru_by_km.bin','ua_km.bin'):
+    for filename in ('ru_by_km.bin','ua_km.bin','az_km.bin'):
         with gzip.open(Path(__file__).parent/'data'/filename,'rt',encoding='utf8') as src:
             for key,rows in json.load(src)['cells'].items():
                 cells.setdefault(key,[]).extend(rows)
@@ -28,7 +28,7 @@ def nearby(frame,box):
 
 def candidates(frame,box,roads,cc):
     for lat,lon,number,node in nearby(frame,box):
-        if russian.country(lat,lon)!=cc:continue
+        if (russian.borders().at(lat,lon) if cc=="AZ" else russian.country(lat,lon))!=cc:continue
         p=np.array(frame.geodetic_to_enu(lat,lon,0.)[:2])
         best=None
         for fid,sp,line,_ in roads:

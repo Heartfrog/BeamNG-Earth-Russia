@@ -93,7 +93,10 @@ def board(out,vfs,style,kind,rows):
     if style.get('am'):
         import amguides
         regional_pair=amguides.pair
-    key=('bne_dir_am_' if style.get('am') else 'bne_dir_ge_')+hashlib.sha1(json.dumps([kind,lines,2]).encode()).hexdigest()[:15]
+    if style.get('az'):
+        import azguides
+        regional_pair=azguides.pair
+    key=('bne_dir_az_' if style.get('az') else 'bne_dir_am_' if style.get('am') else 'bne_dir_ge_')+hashlib.sha1(json.dumps([kind,lines,2]).encode()).hexdigest()[:15]
     path=Path(out)/(key+'.dds')
     h=220*len(lines)+32
     if not path.exists():

@@ -43,7 +43,8 @@ def keys(frame,box):
 def stamp(cache,frame,box):
     if not cache or os.environ.get('BNE_PS_FLATS')!='russia':return None
     import russian
-    if not russian.interior(frame,box):return None
+    import azguides
+    if not russian.interior(frame,box) and not azguides.interior(frame,box):return None
     return tuple(str(k) for k in keys(frame,box) if path(cache,k).is_file())
 
 @lru_cache(48)
@@ -71,7 +72,8 @@ class Queue:
 
     def fetch(self,key):
         import russian
-        cc=russian.country(*key.center())
+        import azerbaijan
+        cc='AZ' if azerbaijan.zone(*key.center()) else russian.country(*key.center())
         if not cc:return 0
         if path(self.cache,key).exists():return 0
         rows=[r for r in self.source.read(key) if r[2] and r[3]]
@@ -89,7 +91,8 @@ class Queue:
         for tile in tiles:
             for key in self.server.fuel_cells(aid,anchor.frame,tile,geo):
                 import russian
-                if key in self.done or not russian.contains(*key.center()):continue
+                import azerbaijan
+                if key in self.done or not (russian.contains(*key.center()) or azerbaijan.zone(*key.center())):continue
                 if key not in self.pending:
                     if len(self.pending)>=6:continue
                     self.pending[key]=set()

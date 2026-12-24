@@ -19,7 +19,7 @@ class Profile:
     classes:tuple=('motorway','trunk','primary','secondary')
 
 # Representative scenery presets. Distances are gameplay choices, not surveyed.
-PROFILES={'UA':Profile(0,1,1.0,.14,50.,.05),'RU':Profile(0,1,1.05,.145,50.,.065),
+PROFILES={'AZ':Profile(0,1,1.0,.14,50.,.05),'UA':Profile(0,1,1.0,.14,50.,.05),'RU':Profile(0,1,1.05,.145,50.,.065),
           'BY':Profile(2,3,.98,.13,50.,0.)}
 REGIONS={('RU',z):Profile(0,1,1.12,.15,48.,.065,True)
          for z in ('North','Siberia','Sakhalin')}
@@ -27,6 +27,8 @@ REGIONS={('RU',z):Profile(0,1,1.12,.15,48.,.065,True)
 def profile(frame,box):
     x,y,X,Y=box
     la,lo,_=frame.enu_to_geodetic((x+X)/2,(y+Y)/2,0.)
+    import azguides
+    if azguides.interior(frame,box):return 'AZ',PROFILES['AZ']
     cc=russian.country(float(la),float(lo))
     if cc not in PROFILES or not russian.interior(frame,box):return None
     return cc,REGIONS.get((cc,russian.zone(float(la),float(lo))),PROFILES[cc])
@@ -106,7 +108,7 @@ def plan(frame,box,roads,props,barriers,obstacles,rings,ground,bands=None):
     for i,(kind,q,d,road,divided) in enumerate(sites):
         if skip[i] or not np.isfinite(z[:,i]).all():continue
         if np.ptp(z[:5,i])>.23 or abs(z[0,i]-z[-1,i])>.85:continue
-        if russian.country(float(lat[i]),float(lon[i]))!=cc:continue
+        if (russian.borders().at if cc=="AZ" else russian.country)(float(lat[i]),float(lon[i]))!=cc:continue
         out.append((kind,np.r_[q,z[0,i]],d,style,divided))
     return out
 

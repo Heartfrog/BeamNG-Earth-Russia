@@ -3185,7 +3185,7 @@ def build_parts(specs_and_ground, lite=False, max_verts=MAX_MESH_VERTS, with_lod
         if cur and n + len(one[0]) > max_verts:
             flush()
             cur, cur_lite, lod_items, n = [], [], [], 0
-        if plates is not None and item[0].ru_site:
+        if plates is not None and (item[0].ru_site or (plates.az and item[0].az_zone)):
             try:plates.visit(item,one)
             except Exception:
                 ps5.logging.getLogger('earthd.ruaddress').exception('Plaque skipped')
@@ -7778,7 +7778,9 @@ def road_tile(
                 ps5.logging.getLogger("earthd.ps8").info("PS8: %d enclosed yards, %d churches on %s,%s",enclosed,churches,tx,ty)
             if nf or ng: ps5.logging.getLogger('earthd.ps7').info('PS7 yards: %d fences, %d garage footprints on %s,%s',nf,ng,tx,ty)
         plates=None
-        if active and ps5.MODE=='russia' and items and hasattr(md,'cache_dir') and streetkit.inside(frame,(x0,y0,x1,y1)):
+        import azguides
+        az_signs=ps5.MODE=='russia' and azguides.interior(frame,(x0,y0,x1,y1))
+        if items and hasattr(md,'cache_dir') and (az_signs or (active and ps5.MODE=='russia' and streetkit.inside(frame,(x0,y0,x1,y1)))):
             try:
                 import ruplates
                 plates=ruplates.Batch(md,frame,(x0,y0,x1,y1))
@@ -7834,7 +7836,7 @@ def road_tile(
     if ps5.MODE=='russia' and scenery is not None and not active:
         import amguides
         am_signs=amguides.interior(frame,(x0,y0,x1,y1))
-    if (active or am_signs) and scenery is not None:
+    if (active or am_signs or az_signs) and scenery is not None:
         if ps5.MODE=='russia' and russian.tile_country(frame,(x0,y0,x1,y1))=='GE':
             import gelaundry
             washing=gelaundry.mesh(items,scenery,(x0,y0,x1,y1),Mesh,MATERIALS)
@@ -7842,7 +7844,7 @@ def road_tile(
         if sign_inputs is not None and md is not None and scenery[0]:
             import rusigns
             try:
-                signs=rusigns.tile(md,frame,roads.tile_bbox(tx,ty),ground,*sign_inputs,scenery[4],scenery[3],scenery[2],am=am_signs)
+                signs=rusigns.tile(md,frame,roads.tile_bbox(tx,ty),ground,*sign_inputs,scenery[4],scenery[3],scenery[2],am=am_signs,az=az_signs)
                 if signs is not None:
                     sign_mesh,positions=signs
                     meshes.append(sign_mesh)

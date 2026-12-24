@@ -8,6 +8,18 @@ This unofficial add-on works with **BeamNG.Earth 1.11.5 beta** on Windows. Use *
 
 ## Azerbaijan • Azərbaycan
 
+### Road signs and highway markers
+
+Turn on **Direction signs**, **Highway signs** and **detailed buildings**. Restart with **Start Russia.cmd**. On the M4 west of Bakı, try **40.498129, 49.305672** heading east toward Xırdalan. The offline route follows about 40 km of mapped road to the town approach. Terrain, carriageway direction and overlapping signs can suppress a board.
+
+![Azerbaijani sign designs rendered with example destinations and distances](docs/azerbaijan-signs.png)
+
+The preview shows sample layouts. In the game, look for blue M and R shields, green E shields, overhead gantries, roundabout diagrams, airport and service signs. Local names come first, with a second line when a distinct English name is available. Brown signs identify nearby mosques and monuments. Street plaques support Ə, Ğ, İ, Ö, Ş, Ü and Ç. House numbers require an unambiguous mapped address inside the footprint that matches the street.
+
+Distances are rounded road lengths to town approaches. Junctions without a matching route can show names alone. The map extract contained one tagged kilometre post. The additional 5 km markers estimate distance from the start of a connected section of an M road. Official kilometre numbering can differ.
+
+The [Azerbaijani sign catalogue](https://en.wikipedia.org/wiki/Road_signs_in_Azerbaijan#Information_signs) informed the designs. Locality, road and milestone data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL.
+
 ### Oil fields and Caspian industry
 
 Enable **Buildings** and restart the launcher. These coordinates mark scenery areas in the simulator. For a driving start, choose an adjacent street.

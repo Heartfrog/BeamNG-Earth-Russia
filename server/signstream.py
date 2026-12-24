@@ -92,8 +92,8 @@ def build_tile(md, frame, aid, tx, ty, elev, out_dir, vfs_dir, urban=None, width
     speeds = _speeds(frame, tx, ty, elev, context, decks, left_hand, mph, speedsigns.style(country, us), dej, towns)
     ru=False
     if os.environ.get("BNE_PS_FLATS") == "russia" and not left_hand:
-        import streetkit,amguides
-        ru=streetkit.inside(frame,(x0,y0,x1,y1)) or amguides.interior(frame,(x0,y0,x1,y1))
+        import streetkit,amguides,azguides
+        ru=streetkit.inside(frame,(x0,y0,x1,y1)) or azguides.interior(frame,(x0,y0,x1,y1)) or amguides.interior(frame,(x0,y0,x1,y1))
     dir_mesh, dir_faces = (_dirs(md, frame, tx, ty, elev, context, decks, left_hand, mph, out_dir, vfs_dir, aid,
                                  autobahn=german) if dirs and not ru else (None, {}))
     rsign_mesh = _rsigns(md, frame, tx, ty, elev, context, decks, left_hand, mph, country) if rsigns else None
