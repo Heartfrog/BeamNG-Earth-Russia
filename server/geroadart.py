@@ -24,6 +24,9 @@ def build(a,j,solid):
             import azflora
             azflora.draw(a,j)
         return
+    if j.kind=='kz_median':
+        import astana
+        return astana.median_art(a,j,solid)
     if j.kind.startswith('az_'):
         import azroadart
         return azroadart.build(a,j,solid)

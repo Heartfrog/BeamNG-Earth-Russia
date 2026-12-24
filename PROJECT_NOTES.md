@@ -2,6 +2,12 @@
 
 Start with [the player guide](README.md), then check `git status --short` and `git log -5 --oneline`. Keep updates in this repository. The long-term goal is worldwide coverage, with shared generators and country-specific language, designs and placement.
 
+## Kazakhstan • Astana
+
+Road cache v43. The tile_buildings parent match runs before building parts. It checks the centre and area, then lets the owning tile emit one model per site. Keep the full parent for Nur Alem (OSM way 454857501), whose sphere is mapped as a part. server/astana.py supplies near, distant and collision shapes, plus civic and retail façades. make_astana.py builds the low-roughness glass atlas. Use check_astana.py to verify matching, neighbouring tiles, distant meshes and road clearances.
+
+The median planner uses azinfra.medians with wide=True only within the Astana profile. Pass native rail rows through euguardrails._rail_segments. The geroadart path supplies near and simplified meshes. Keep lamps and planting off the carriageways.
+
 ## Kazakhstan • residential foundation
 
 Road cache v42. server/kazakhstan.py defines eight approximate regions behind the KZ country mask. The buildings.py integration checks the footprint, routes both mesh detail levels, and preserves the default roof and collision for holed apartment blocks. Reuse armenia.family for the same residential rates as Armenia and Azerbaijan. The separate street kit remains disabled in KZ.

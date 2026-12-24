@@ -140,7 +140,7 @@ def streets(box,walks,lines,ground,free,rails,major):
                 elif seed<(58 if major else 32) and min(s[i],length-s[i+1])>=5:k='az_rail'
             yield Job(k,c,u,(z+Z)/2,w,side*(Z-z),h,seed)
 
-def medians(box,lines,ground,free,rails):
+def medians(box,lines,ground,free,rails,wide=False):
     ways=[r for r in lines if r[1].urban and r[1].oneway and r[1].dir and not r[1].link
           and r[1].cls in ('primary','trunk','secondary','tertiary') and len(r[2])>1]
     if len(ways)<2:return
@@ -163,10 +163,10 @@ def medians(box,lines,ground,free,rails):
                 hit=exitsigns._nearest(p+n*(sp.width/2+5),others)
                 if not hit or hit[7]@d*hit[2].dir>-.985:continue
                 gap=(hit[6]-p)@n-(sp.width+hit[2].width)/2
-                if not 3.8<gap<14:continue
+                if not 3.8<gap<(21 if wide else 14):continue
                 c=p+n*(sp.width+gap)/2
                 if not furniture._owns(box,*c):continue
-                h=min(3.25,gap/2-.64)
+                h=min(6. if wide else 3.25,gap/2-.64)
                 sites=np.array([c-2.47*d,c,c+2.47*d])
                 if not all(free(t,h+.24) and not euguardrails._near_barrier(t,rails,h+.3) for t in sites):continue
                 sites_to_check.append((c,d,h,int(s/5),np.vstack((sites,c+h*n,c-h*n))))

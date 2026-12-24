@@ -1733,7 +1733,7 @@ def _plate_key(frame,box,cache_dir=None):
     if os.environ.get('BNE_PS_FLATS')!='russia':return None
     import ruaddressdata
     speed='static' if os.environ.get('BNE_AZ_PUMP_ANIMATION')=='0' else 'animated'
-    return 'ru-by-ua-ge-am-az-kz-v42-'+speed,ruaddressdata.stamp(cache_dir or getattr(getattr(_s,'md',None),'cache_dir',None),frame,box)
+    return 'ru-by-ua-ge-am-az-kz-v43-'+speed,ruaddressdata.stamp(cache_dir or getattr(getattr(_s,'md',None),'cache_dir',None),frame,box)
 
 def _nyc_key(frame, box, cache_dir=None):
     """New York's shard datasets' identities (nycmassing's setbacks, nyctanks' tanks) for the key of a tile that draws
@@ -2638,6 +2638,14 @@ def _tile_parts(mark, frame, tile, zoom, g, buildings, left_hand, mph, gas_stati
         import rutransit
         import armenia
         cy,cx,_=frame.enu_to_geodetic((box[0]+box[2])/2,(box[1]+box[3])/2,0.)
+        if 50.96<cy<51.31 and 71.19<cx<71.76:
+            try:
+                import astana,azinfra
+                jobs=astana.boulevards(frame,box,near_roads,rings,props,park,guardrail_rows,
+                    drives+rail_decks+guardrail_decks,bands,lambda xy:roadmeshmod.drawn_ground(frame,drawn,xy,q))
+                bld=azinfra.attach(bld,jobs,box)
+            except Exception:
+                log.exception('Astana median details skipped')
         az_details=[]
         if 38.30<cy<41.96 and 44.63<cx<50.97:
             try:

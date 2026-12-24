@@ -1540,5 +1540,26 @@
       }
     ],
     "class": "Material"
+  },
+  "bne_kz_astana": {
+    "name": "bne_kz_astana",
+    "mapTo": "bne_kz_astana",
+    "version": 1.5,
+    "persistentId": "e60afde1-42db-5a4f-bd86-7fed169409ba",
+    "Stages": [
+      {
+        "baseColorMap": "/levels/beamng_earth/art/shapes/beamngEarth/bne_kz_astana.color.png",
+        "baseColorFactor": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "roughnessFactor": 0.27,
+        "metallicFactor": 0.32,
+        "vertColor": true
+      }
+    ],
+    "class": "Material"
   }
 }

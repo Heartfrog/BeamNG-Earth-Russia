@@ -8,7 +8,25 @@ This unofficial add-on works with **BeamNG.Earth 1.11.5 beta** on Windows. Use *
 
 ## Kazakhstan • Қазақстан
 
-The first Kazakhstan release covers residential buildings and enclosed yards. Restart **Start Russia.cmd** and enable detailed buildings. Enable inferred fences for courtyard walls and gates. The generator uses the mapped footprint and varies wall finishes, roof colours, balcony glazing, window bays and gates with a stable seed.
+### Astana skyline and boulevards
+
+Enable detailed buildings and restart **Start Russia.cmd**. The three landmark models replace matching map footprints. These coordinates mark building centres, so start on a nearby road.
+
+| Landmark | Map coordinates | Model |
+|---|---|---|
+| [Baiterek](https://www.openstreetmap.org/way/230401645) | 51.128288, 71.430455 | White lattice around a golden sphere |
+| [Khan Shatyr](https://www.openstreetmap.org/way/460703779) | 51.132509, 71.403873 | Ribbed tent with an inclined mast |
+| [Nur Alem](https://www.openstreetmap.org/way/454857501) | 51.089252, 71.416193 | Blue glass sphere above the EXPO podium |
+
+![Astana landmarks, six skyscraper silhouettes, civic buildings, shopping centres, lamps and median planting rendered offline](docs/astana.png)
+
+Eligible high-rises use six silhouettes, eight glass tints and a choice of crowns. Government buildings and shopping centres use separate façade modules. On divided urban roads the add-on places planting beds and decorative twin lanterns where the existing median has clearance. Road alignment is unchanged. Lamps are decorative. The preview shows offline geometry and approximate colours. In-game reflections depend on lighting and graphics settings.
+
+Footprint references © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright). Design references include [Foster + Partners](https://www.fosterandpartners.com/projects/khan-shatyr-entertainment-center/) and [Visit Astana](https://visitastana.kz/en/about-city/what-to-see/territoriya-expo/).
+
+### Residential buildings and enclosed yards
+
+Enable inferred fences for courtyard walls and gates. The generator uses the mapped footprint and varies wall finishes, roof colours, balcony glazing, window bays and gates with a stable seed.
 
 ![Offline renders of Kazakh apartments, houses and enclosed yards](docs/kazakhstan-homes.png)
 
@@ -23,7 +41,7 @@ The first Kazakhstan release covers residential buildings and enclosed yards. Re
 | Caspian | Pale houses and newer apartment complexes |
 | Central steppe | Weathered flats, farmsteads and painted roofs |
 
-These are approximate style regions. Large apartment wings follow mapped building outlines and retain mapped courtyard openings. Where roads and terrain allow, houses can receive masonry walls and open or closed double gates. A few roomy rural plots get a livestock shed or yurt. Roads, landmarks and landscape customisation for Kazakhstan are planned separately.
+These are approximate style regions. Large apartment wings follow mapped building outlines and retain mapped courtyard openings. Where roads and terrain allow, houses can receive masonry walls and open or closed double gates. A few roomy rural plots get a livestock shed or yurt. Other Kazakhstan road and landscape updates are planned separately.
 
 ## Azerbaijan • Azərbaycan
 
