@@ -1733,7 +1733,7 @@ def _plate_key(frame,box,cache_dir=None):
     if os.environ.get('BNE_PS_FLATS')!='russia':return None
     import ruaddressdata
     speed='static' if os.environ.get('BNE_AZ_PUMP_ANIMATION')=='0' else 'animated'
-    return 'ru-by-ua-ge-am-az-v41-'+speed,ruaddressdata.stamp(cache_dir or getattr(getattr(_s,'md',None),'cache_dir',None),frame,box)
+    return 'ru-by-ua-ge-am-az-kz-v42-'+speed,ruaddressdata.stamp(cache_dir or getattr(getattr(_s,'md',None),'cache_dir',None),frame,box)
 
 def _nyc_key(frame, box, cache_dir=None):
     """New York's shard datasets' identities (nycmassing's setbacks, nyctanks' tanks) for the key of a tile that draws

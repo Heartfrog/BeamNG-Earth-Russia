@@ -2,6 +2,12 @@
 
 Start with [the player guide](README.md), then check `git status --short` and `git log -5 --oneline`. Keep updates in this repository. The long-term goal is worldwide coverage, with shared generators and country-specific language, designs and placement.
 
+## Kazakhstan • residential foundation
+
+Road cache v42. server/kazakhstan.py defines eight approximate regions behind the KZ country mask. The buildings.py integration checks the footprint, routes both mesh detail levels, and preserves the default roof and collision for holed apartment blocks. Reuse armenia.family for the same residential rates as Armenia and Azerbaijan. The separate street kit remains disabled in KZ.
+
+make_kz_homes.py builds the atlas with Kazakh shop lettering, ram horns, timber and damaged plaster. The gate builder in azerbaijan.py accepts a separate material and palette. yards.py tries extra rear clearance for sparse Kazakh plots. gardens.py samples terrain before attaching sheds or yurts. Keep seed-based placement, yard checks and open-gate collision aligned. Use check_kazakhstan.py and check_scope.py after changes.
+
 ## Azerbaijan • border stations
 
 Road cache v41. server/data/az_crossings.json holds 13 approach anchors checked against [OpenStreetMap](https://www.openstreetmap.org/copyright) road geometry. The station planner in server/ruborder.py samples the Azerbaijani country mask even on mixed tiles. Keep bare AZ (Russian host) distinct from AZ-RU (Azerbaijani host). The southern latitude guard includes Astara. AZ-AM mirrors AM-AZ with closed signals and an unobstructed road.
@@ -107,7 +113,7 @@ Cache v25. server/armenia.py checks AM in the existing ru_lookup.bin and uses si
 * Russia, Belarus, Ukraine and Georgia have scenery profiles. Armenia currently has residential coverage. The welcome banner has wider coverage. Country boundaries gate additions. Keep the normal BeamNG.Earth fallback for other countries and for unsuitable footprints.
 * The shared library covers older panel blocks, modern towers, historic centres, shops, schools, houses, fenced gardens, garages, churches, industry and border stations. Preserve variation, low polygon counts, simplified collision and drivable gate openings.
 * Streets include grass verges, paths, trees, shelters, courtyards, utility lines, advertising and regional details for villages, industrial districts and highways. Prefer stable seeds and mapped features. Avoid placing clutter on fast roads.
-* The original repository name, launcher name and mode value `russia` are retained for compatibility. All six countries use the same launcher.
+* The original repository name, launcher name and mode value `russia` are retained for compatibility. All seven countries use the same launcher.
 
 ## Where to edit
 

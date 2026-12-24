@@ -36,6 +36,7 @@ import ps_flats as ps5
 import metro
 import pale
 import business
+import kazakhstan as kz
 import azoil,azculture,baku,azerbaijan,amculture,amheritage,armenia,gecoast,geheritage,derelict,arcade,works,heritage,russian,streetkit,ruhomes,belarus,ukraine
 import village
 import parish
@@ -160,7 +161,7 @@ MATERIALS = (FACADE, SHOP, OFFICE, ROOF_FLAT, ROOF_SLATE, ROOF_SHINGLE, SIDING, 
              STONE, MARBLE, BRICK_WALL, CONCRETE, SKY_WALL, LANDMARK_IRON, LANDMARK_STONE, LANDMARK_LAMP,
              LANDMARK_FLOODLIT, LANDMARK_DIAL) + francehouses.MATERIALS + (GLASSHOUSE, ROOF_TILES, LOBBY, ROOF_SLATE_ROUND,
                                                                   ROOF_SLATE_DARK, ROOF_WOOD, STONE_RUBBLE, CINDER,
-                                                                  SKY_WALL_DAY, ROOF_CORRUGATED) + ps5.MATS + (village.MAT,yards.MAT,metro.MAT,pale.MAT,business.MAT,arcade.MAT,works.MAT,heritage.MAT,russian.MAT,streetkit.MAT,ruhomes.MAT,"bne_village_verge","bne_estate",ukraine.FOLK,derelict.MAT,russian.gehomes.MAT,geheritage.MAT,gecoast.MAT,"bne_ge_roads",armenia.MAT,amheritage.MAT,amculture.MAT,"bne_am_street",azerbaijan.MAT,baku.MAT,azculture.MAT,azoil.art.MAT,"bne_az_street")
+                                                                  SKY_WALL_DAY, ROOF_CORRUGATED) + ps5.MATS + (village.MAT,yards.MAT,metro.MAT,pale.MAT,business.MAT,arcade.MAT,works.MAT,heritage.MAT,russian.MAT,streetkit.MAT,ruhomes.MAT,"bne_village_verge","bne_estate",ukraine.FOLK,derelict.MAT,russian.gehomes.MAT,geheritage.MAT,gecoast.MAT,"bne_ge_roads",armenia.MAT,amheritage.MAT,amculture.MAT,"bne_am_street",azerbaijan.MAT,baku.MAT,azculture.MAT,azoil.art.MAT,"bne_az_street",kz.MAT)
 LOOKS = {
     "bne_bridge_steel": (METALWALL, (0.50, 0.52, 0.54)),
     "bne_marble": (MARBLE, (1.0, 1.0, 1.0)),
@@ -887,7 +888,7 @@ class Spec:
     """What is built for one footprint (decided by plan())."""
     __slots__ = ("ring", "floors", "floor_h", "height", "roof", "roof_mat", "facade", "band", "shop", "plain", "min_h", "wall", "door", "windows", "front", "steeple", "stoop",
                  "sign", "porch", "cls", "seed", "deck", "pitch", "portal", "gring", "ship", "fr_house", "across", "hi",
-                 "roof_h", "hf", "holes", "skel", "skel_cap", "tank", "street", "slope_dir", "ml", "eave", "pp", "ps_yard", "historic", "ru_zone", "ru_site", "street_ads", "ru_older", "rural", "estate_entry", "decay", "ge_city", "ge_year", "ge_form", "am_zone", "am_residential", "am_pitch", "am_core", "am_commercial", "am_form", "az_zone", "az_residential", "az_pitch", "az_form", "az_culture", "az_industry")
+                 "roof_h", "hf", "holes", "skel", "skel_cap", "tank", "street", "slope_dir", "ml", "eave", "pp", "ps_yard", "historic", "ru_zone", "ru_site", "street_ads", "ru_older", "rural", "estate_entry", "decay", "ge_city", "ge_year", "ge_form", "am_zone", "am_residential", "am_pitch", "am_core", "am_commercial", "am_form", "az_zone", "az_residential", "az_pitch", "az_form", "az_culture", "az_industry", "kz_zone", "kz_residential", "kz_pitch", "kz_rural")
 
     def __init__(self, **kw):
         for k in self.__slots__:
@@ -1796,6 +1797,11 @@ def plan(ring, attrs, neighbours=0, lat=None, lon=None, look=None, town=False, d
                 if azerbaijan.zone(by,bx)=='Baku':
                     baku.assign(spec,attrs,by,bx,area,built)
             if attrs.get('subtype')!='commercial' and not attrs.get('_am_faith'):
+                spec.kz_zone=kz.zone(lat,lon)
+                if spec.kz_zone:
+                    spec.kz_residential=attrs.get('subtype') in ('residential','mixed_use')
+                    spec.kz_pitch=not attrs.get('roof_shape') and not attrs.get('height')
+                    spec.kz_rural=not dense and neighbours<3 and (cover is None or cover<.105)
                 spec.az_zone=azerbaijan.zone(lat,lon)
                 if spec.az_zone:
                     spec.az_residential=attrs.get('subtype') in ('residential','mixed_use')
@@ -3501,6 +3507,11 @@ def build(specs_and_ground, lite=False):
                 baku.tower(m,spec,ring,oriented_box(ring),z0,base_z(spec,gmin,gmax),lite,MATERIALS,form)
             else:
                 baku.street(m,spec,ring,z0,z_eave,lite,MATERIALS,form)
+                _roof(m,spec,ring,z_eave,mat_idx,lite)
+            continue
+        if spec.kz_zone and (kind:=kz.choose(spec,gmin,gmax)):
+            if spec.ps_yard is not None:kz.courtyard(m,spec,gmin,lite,MATERIALS)
+            if not kz.draw(m,spec,ring,z0,z_eave,lite,MATERIALS,kind):
                 _roof(m,spec,ring,z_eave,mat_idx,lite)
             continue
         if spec.az_zone and (az_kind:=azerbaijan.choose(spec,gmin,gmax)):
@@ -6156,6 +6167,9 @@ def tile_buildings(frame, x0, y0, x1, y1, layers, elev, water=None, part_layers=
             faith=amculture.match(la_all[i0:i1],lo_all[i0:i1])
             if faith:at=dict(at,_am_faith=faith)
         spec = plan(ring, at, int(sh) if look is None else 0, clat, clon, look, town, dense, west_town, alpine, cover)
+        if spec.kz_zone and not all(c=='KZ' for c in russian.borders().codes_at(
+                np.column_stack((la_all[i0:i1],lo_all[i0:i1])))):
+            spec.kz_zone=''
         if (spec.az_zone or spec.az_form or spec.az_culture or spec.az_industry) and not all(c=='AZ' for c in russian.borders().codes_at(
                 np.column_stack((la_all[i0:i1],lo_all[i0:i1])))):
             spec.az_zone=spec.az_form=spec.az_culture=spec.az_industry=''
@@ -6536,7 +6550,8 @@ def doors(items, lines, x0, y0, drives=None, infer_fences=True, bands=None, ps_f
             continue
         am_home=spec.am_zone and (amheritage.choose(spec,gmin,gmax) or armenia.choose(spec,gmin,gmax))
         az_home=(spec.az_form and baku.style(spec,gmin,gmax)) or (spec.az_zone and azerbaijan.choose(spec,gmin,gmax))
-        if no_door and not storefront and not fitted and not am_home and not az_home:
+        kz_home=spec.kz_zone and kz.choose(spec,gmin,gmax)
+        if no_door and not storefront and not fitted and not am_home and not az_home and not kz_home:
             continue
         ring = drawn_ring(spec) + np.array([x0, y0])
         best = None
@@ -6581,13 +6596,13 @@ def doors(items, lines, x0, y0, drives=None, infer_fences=True, bands=None, ps_f
             continue
         _, a, d, Le, out, edge, on_main, kseg = best
         regional_home=ps_active and russian.choose(spec,gmin,gmax)=='home'
-        if az_home:
+        if az_home or kz_home:
             spec.front=edge
-            if (not spec.az_form and az_home in azerbaijan.HOUSES and infer_fences and ps_frame is not None and not spec.shop
+            if ((kz_home in kz.HOUSES or (not spec.az_form and az_home in azerbaijan.HOUSES)) and infer_fences and ps_frame is not None and not spec.shop
                     and not on_main and not SMAJOR[kseg] and not SMINOR[kseg] and gmax-gmin<1.1):
                 origin=np.array([x0,y0])
                 yards.place(spec,a,d,Le,kseg,A,B,D,L2,SHALF,origin,others,used_yards,bands,fast._ef,False)
-                if spec.ps_yard and not azerbaijan.in_country(ps_frame,origin,spec.ps_yard):
+                if spec.ps_yard and not azerbaijan.in_country(ps_frame,origin,spec.ps_yard,'KZ' if kz_home else 'AZ'):
                     spec.ps_yard=None
                     used_yards.pop()
             continue
@@ -7756,6 +7771,8 @@ def road_tile(
         items = _suppress_under_models(items, radii, x0, y0)
     if props is not None and lines:
         props.extend(doors(items, lines, x0, y0, ps_frame=frame,ps_box=(x0,y0,x1,y1)))
+    if ps5.MODE=='russia' and any(s.kz_zone and s.ps_yard for s,_,_ in items):
+        yards.elevations([item for item in items if item[0].kz_zone],frame,x0,y0,ground)
     if ps5.MODE=='russia' and any(s.az_zone and s.ps_yard for s,_,_ in items):
         yards.elevations([item for item in items if item[0].az_zone],frame,x0,y0,ground,gardens_on=False)
     active = ps5.enabled(frame,x0,y0,(x0,y0,x1,y1))

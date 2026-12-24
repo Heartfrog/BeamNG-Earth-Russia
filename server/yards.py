@@ -183,7 +183,9 @@ def place(s,a,d,L,seg,A,B,D,L2,half,origin,others,used,bands,fast,drive):
     back=float(max(local@normal))
     extra=[]
     ge=(getattr(s,'ru_zone',None) or '').startswith('GE_')
-    for margin in ((3.3,2.4,1.15) if ge else (2.4,1.15)):
+    margins=(3.3,2.4,1.15) if ge else (2.4,1.15)
+    if getattr(s,'kz_rural',False):margins=(4.1,2.4,1.15)
+    for margin in margins:
         w=max(width,2*(span+margin))
         depth=back+margin*1.5
         if w>29 or depth>40 or depth<5 or min(local@normal)<1:continue

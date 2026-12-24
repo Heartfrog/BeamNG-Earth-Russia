@@ -1,10 +1,29 @@
 # BeamNG.Earth Regional Scenery
 
-**The add-on currently supports Russia, Belarus, Ukraine, Georgia, Armenia and Azerbaijan.**
+**The add-on currently supports Russia, Belarus, Ukraine, Georgia, Armenia, Azerbaijan and Kazakhstan.**
 
 The goal is to bring local scenery to **every country in BeamNG.Earth**, one country at a time. Each region gets buildings, road signs, street furniture and highway details that reflect its architecture, language and roads.
 
-This unofficial add-on works with **BeamNG.Earth 1.11.5 beta** on Windows. Use **Start Russia.cmd** for all six countries. The original client stays installed.
+This unofficial add-on works with **BeamNG.Earth 1.11.5 beta** on Windows. Use **Start Russia.cmd** for all seven countries. The original client stays installed.
+
+## Kazakhstan • Қазақстан
+
+The first Kazakhstan release covers residential buildings and enclosed yards. Restart **Start Russia.cmd** and enable detailed buildings. Enable inferred fences for courtyard walls and gates. The generator uses the mapped footprint and varies wall finishes, roof colours, balcony glazing, window bays and gates with a stable seed.
+
+![Offline renders of Kazakh apartments, houses and enclosed yards](docs/kazakhstan-homes.png)
+
+| Area | Residential mix |
+|---|---|
+| Astana | Cream and brown façades, colourful new blocks and courtyard wings |
+| Almaty | Glazed balconies, modern apartments and sheltered verandas |
+| North | Timber cottages, farms and pastel panel flats |
+| East | Timber houses, metal roofs and occasional rural yurts |
+| South | Adobe, whitewashed brick and patterned end walls |
+| West | Light masonry, villas and painted metal roofs |
+| Caspian | Pale houses and newer apartment complexes |
+| Central steppe | Weathered flats, farmsteads and painted roofs |
+
+These are approximate style regions. Large apartment wings follow mapped building outlines and retain mapped courtyard openings. Where roads and terrain allow, houses can receive masonry walls and open or closed double gates. A few roomy rural plots get a livestock shed or yurt. Roads, landmarks and landscape customisation for Kazakhstan are planned separately.
 
 ## Azerbaijan • Azərbaycan
 

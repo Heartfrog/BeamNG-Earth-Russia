@@ -55,11 +55,12 @@ def palette(zone,kind,k):
             ('543128','784733','a26537')[k//29%3],'898680','c2d5d5','d6a552','b26648','373e42']
 
 class Kit(arcade.Kit):
+    material=MAT
     def flush(self,m,mats,colors):
         if not self.faces:return
         p,t,c=zip(*self.faces)
         m.quads(np.asarray(p,float),gehomes.UV[np.where(np.asarray(t)==51,7,t)],np.asarray(c,np.int64),
-            [(mats.index(MAT),tuple(bytes.fromhex(x))+(255,)) for x in colors])
+            [(mats.index(self.material),tuple(bytes.fromhex(x))+(255,)) for x in colors])
 
 def draw(m,s,r,z0,top,lite,mats,kind):
     a=Kit(lite);k=shared.seed(s);n=s.floors;home=kind in HOUSES
@@ -182,23 +183,23 @@ def draw(m,s,r,z0,top,lite,mats,kind):
     a.flush(m,mats,colors)
     return pitched
 
-def in_country(frame,origin,yard):
+def in_country(frame,origin,yard,country='AZ'):
     pts=np.vstack([c+origin+np.linspace(-w/2,w/2,5)[:,None]*u for c,u,w,*_ in [yard[:7],*yard[7]]])
     lat,lon,_=frame.enu_to_geodetic(pts[:,0],pts[:,1],0.)
-    return all(c=='AZ' for c in russian.borders().codes_at(np.column_stack((lat,lon))))
+    return all(c==country for c in russian.borders().codes_at(np.column_stack((lat,lon))))
 
-def courtyard(m,s,g,lite,mats):
+def courtyard(m,s,g,lite,mats,kit=Kit,wall_colors=None):
     # Same hinge axes, terrain samples and gate travel as yards.solids.
     yard=s.ps_yard
     seed=yard[5];height=yards.finish(seed)[3]
-    colors=palette(s.az_zone,'brick' if s.az_zone=='Ganja' and seed%2 else 'garden',seed)
+    colors=wall_colors or palette(s.az_zone,'brick' if s.az_zone=='Ganja' and seed%2 else 'garden',seed)
     colors[3]=('28363b','2d443e','422f2b','4d2c31','273545','3a3733')[seed//23%6]
     style=seed//11%4
     gate=seed//47%6
     colors.extend(['f5bc16','1d6991'])
     for idx,run in enumerate([yard[:7],*yard[7]]):
         _,_,w,offset,angle,_,_=run
-        a=Kit(lite)
+        a=kit(lite)
         def box(x,X,y,Y,z,Z,col,t=7):
             a.box(x,X,y,Y,z,Z,t,col,True)
         def pier(x,h,b):
@@ -211,18 +212,18 @@ def courtyard(m,s,g,lite,mats):
                 n=max(1,round((right-left)/3.1))
                 for j in range(n):
                     x=left+(right-left)*j/n;X=left+(right-left)*(j+1)/n
-                    box(x,X,-.075,.045,-.19,height-.07,0,(0,2,1,3)[style])
+                    box(x,X,-.075,.045,-.19,height-.07,2 if wall_colors else 0,(0,2,1,3)[style])
                     box(x,X,-.11,.08,height-.07,height+.035,1 if style%2 else 2)
                     if not lite and X-x>.6:
                         a.panel(x,X,.058,.01,.26,3,7)
                         if style==2:a.panel(x+.08,X-.08,.059,height-.55,height-.13,14,2)
-                        if style==3:a.panel(x+.14,X-.14,.063,.39,height-.24,0,2)
+                        if style==3:a.panel(x+.14,X-.14,.063,.39,height-.24,1 if wall_colors else 0,2)
                     if x>l+.22 and (not lite or not idx):pier(x,height,.1)
         if idx:panel(-w/2,w/2)
         else:
             gap=yards.HALF_SPAN
             panel(-w/2,offset-gap);panel(offset+gap,w/2)
-            if seed//29%100<39 and min(w/2-offset,w/2+offset)>gap+.55:
+            if not wall_colors and seed//29%100<39 and min(w/2-offset,w/2+offset)>gap+.55:
                 # Raise the utility line above the full swing of both gate leaves.
                 z=max(4.45,height+2.1)
                 for side in (-1,1):

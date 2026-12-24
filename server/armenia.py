@@ -28,9 +28,9 @@ HOME_CLASSES={'house','detached','residential','bungalow','cabin','dacha','semid
               'terrace','townhouse','semi_detached','single_family','farmhouse'}
 FLAT_CLASSES={'apartments','apartment','residential','mixed_use','residential_commercial','multifamily'}
 
-def family(s,lo,hi,residential):
+def family(s,lo,hi,residential,courtyard=False):
     # Shared Armenian and Azerbaijani residential eligibility and rates.
-    if s.min_h or s.holes or s.deck or s.portal or s.fr_house or s.steeple or s.plain or s.windows is False:return ''
+    if s.min_h or (s.holes and not courtyard) or s.deck or s.portal or s.fr_house or s.steeple or s.plain or s.windows is False:return ''
     n=s.floors or 0
     if not 1<=n<=32 or not (2.15 if n<=2 else 2.3)<=s.height/n<=4.6 or hi-lo>(3.0 if n<=2 else 4.5):return ''
     if s.roof not in ('flat','hipped','gabled','skillion') or len(s.ring)>56:return ''
