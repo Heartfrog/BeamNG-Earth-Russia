@@ -26,7 +26,20 @@ The location hints identify areas to explore. Individual buildings depend on the
 
 Direction signs, including gantries and roundabouts, pair Georgian names with Latin lettering. [Georgian road numbers](https://en.wikipedia.org/wiki/List_of_roads_in_Georgia_%28country%29) use ს and შ. E-route numbers are retained on mapped routes. See [an S1 and E60 sign example](https://commons.wikimedia.org/wiki/File:E60_Sakartvelo.jpg). Airport boards also have a plane pictogram. Symbol-only signs reuse the shared kit.
 
-Town entry and exit signs can add a second line when a Georgian name is available. Street plaques use mapped street names and show a house number only when matched. Georgian names use familiar Latin spellings for selected towns and transliteration elsewhere. A Latin-only source with no known Georgian equivalent may leave a stock town sign unchanged or a destination missing. Shops, adverts, schools, fuel stations and kiosks use Georgian lettering. Historic monuments, a dedicated Batumi skyline and Georgian border stations are outside this first release.
+Town entry and exit signs can add a second line when a Georgian name is available. Street plaques use mapped street names and show a house number only when matched. Georgian names use familiar Latin spellings for selected towns and transliteration elsewhere. A Latin-only source with no known Georgian equivalent may leave a stock town sign unchanged or a destination missing. Shops, adverts, schools, fuel stations and kiosks use Georgian lettering. A dedicated Batumi skyline and Georgian border stations are still planned.
+
+### Old Tbilisi, churches and mountain villages
+
+![Nine generated buildings from Georgia, including the church and tower variants](docs/georgia-heritage.png)
+
+These are offline previews of the generated meshes. The coordinates below are starting points for exploring. Individual buildings depend on map coverage, footprint shape and the local mix of styles.
+
+* **Old Tbilisi and Sololaki** — Try 41.691, 44.807 and 41.695, 44.799. Look for painted wooden galleries, coloured glass, small projecting balconies and masonry townhouses on two- to four-storey streets. Buildings dated 1955 or later keep their usual styles.
+* **Churches across Georgia** — Small chapels, longer village churches and cross-domed churches use stone arches and slate roofs. Placement needs a church tag or a recognisable name or denomination. An unspecified place of worship alone is insufficient.
+* **Caucasus highlands** — Start around Stepantsminda at 42.690, 44.590 for timber lodges and stone houses with covered balconies.
+* **Upper Svaneti** — Explore Mestia at 43.044, 42.727 or Ushguli at 42.916, 43.011. Tapered defensive towers use mapped towers and selected tall, compact footprints. Some larger houses also get a procedural family tower. The village areas are approximate and the towers do not reproduce individual landmarks.
+
+The designs draw on [Betlemi Street](https://georgia.travel/betlemi-st-3-tbilisi), [Nikortsminda Cathedral](https://georgia.travel/nikortsminda-cathedral) and [UNESCO’s description of Upper Svaneti](https://whc.unesco.org/pg.cfm?cid=31&id_site=709).
 
 ### Apartment streets and enclosed gardens
 

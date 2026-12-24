@@ -11,7 +11,7 @@ def spans(items,scenery,box):
     for s,lo,hi in items:
         p=s.ring
         bounds.append((p.min(0)-.7,p.max(0)+.7,s))
-        if s.ru_zone not in gehomes.STYLES or not s.ru_site or s.roof!='flat' or not 3<=(s.floors or 0)<=12:continue
+        if s.ge_form or s.ru_zone not in gehomes.STYLES or not s.ru_site or s.roof!='flat' or not 3<=(s.floors or 0)<=12:continue
         if s.cls not in ('residential','apartments') or not geurban.rectangle(p):continue
         if russian.choose(s,lo,hi) not in ('gallery','extensions','ribbon','screen'):continue
         for x,y in zip(p,np.roll(p,-1,axis=0)):

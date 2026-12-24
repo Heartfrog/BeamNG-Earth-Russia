@@ -36,7 +36,7 @@ import ps_flats as ps5
 import metro
 import pale
 import business
-import derelict,arcade,works,heritage,russian,streetkit,ruhomes,belarus,ukraine
+import geheritage,derelict,arcade,works,heritage,russian,streetkit,ruhomes,belarus,ukraine
 import village
 import parish
 
@@ -160,7 +160,7 @@ MATERIALS = (FACADE, SHOP, OFFICE, ROOF_FLAT, ROOF_SLATE, ROOF_SHINGLE, SIDING, 
              STONE, MARBLE, BRICK_WALL, CONCRETE, SKY_WALL, LANDMARK_IRON, LANDMARK_STONE, LANDMARK_LAMP,
              LANDMARK_FLOODLIT, LANDMARK_DIAL) + francehouses.MATERIALS + (GLASSHOUSE, ROOF_TILES, LOBBY, ROOF_SLATE_ROUND,
                                                                   ROOF_SLATE_DARK, ROOF_WOOD, STONE_RUBBLE, CINDER,
-                                                                  SKY_WALL_DAY, ROOF_CORRUGATED) + ps5.MATS + (village.MAT,yards.MAT,metro.MAT,pale.MAT,business.MAT,arcade.MAT,works.MAT,heritage.MAT,russian.MAT,streetkit.MAT,ruhomes.MAT,"bne_village_verge","bne_estate",ukraine.FOLK,derelict.MAT,russian.gehomes.MAT)
+                                                                  SKY_WALL_DAY, ROOF_CORRUGATED) + ps5.MATS + (village.MAT,yards.MAT,metro.MAT,pale.MAT,business.MAT,arcade.MAT,works.MAT,heritage.MAT,russian.MAT,streetkit.MAT,ruhomes.MAT,"bne_village_verge","bne_estate",ukraine.FOLK,derelict.MAT,russian.gehomes.MAT,geheritage.MAT)
 LOOKS = {
     "bne_bridge_steel": (METALWALL, (0.50, 0.52, 0.54)),
     "bne_marble": (MARBLE, (1.0, 1.0, 1.0)),
@@ -887,7 +887,7 @@ class Spec:
     """What is built for one footprint (decided by plan())."""
     __slots__ = ("ring", "floors", "floor_h", "height", "roof", "roof_mat", "facade", "band", "shop", "plain", "min_h", "wall", "door", "windows", "front", "steeple", "stoop",
                  "sign", "porch", "cls", "seed", "deck", "pitch", "portal", "gring", "ship", "fr_house", "across", "hi",
-                 "roof_h", "hf", "holes", "skel", "skel_cap", "tank", "street", "slope_dir", "ml", "eave", "pp", "ps_yard", "historic", "ru_zone", "ru_site", "street_ads", "ru_older", "rural", "estate_entry", "decay", "ge_city", "ge_year")
+                 "roof_h", "hf", "holes", "skel", "skel_cap", "tank", "street", "slope_dir", "ml", "eave", "pp", "ps_yard", "historic", "ru_zone", "ru_site", "street_ads", "ru_older", "rural", "estate_entry", "decay", "ge_city", "ge_year", "ge_form")
 
     def __init__(self, **kw):
         for k in self.__slots__:
@@ -1789,6 +1789,18 @@ def plan(ring, attrs, neighbours=0, lat=None, lon=None, look=None, town=False, d
                 skel_cap=skel_cap, slope_dir=_slope_dir(roof, attrs.get("roof_direction")), eave=eave)
     if skel:
         spec.pitch = skel_pitch
+    if ru_site and (spec.ru_zone or '').startswith('GE_'):
+        spec.ge_form=geheritage.classify(spec,attrs,lat,lon,area,part)
+        if spec.ge_form:
+            spec.ge_form=geheritage.choose(spec,oriented_box(ring))
+        if spec.ge_form=='tower':
+            # The bespoke tower includes its cap in the total mapped height.
+            mapped=float(attrs.get('height') or 0)
+            levels=float(attrs.get('num_floors') or 0)
+            if np.isfinite(mapped) and mapped>0:spec.height=mapped
+            elif np.isfinite(levels) and levels>0:spec.height=levels*3.5
+            else:spec.height=14.5+int(spec.seed*1000000007)%6
+            if not 9<=spec.height<=32:spec.ge_form=''
     return francehouses.adapt(spec, attrs, lat, lon)
 
 
@@ -3436,6 +3448,11 @@ def build(specs_and_ground, lite=False):
         z0 = gmin - (SKIRT_LITE_M if lite else SKIRT_M) if mh <= 0.5 else base_z(spec, gmin, gmax) + mh
         z_eave = base_z(spec, gmin, gmax) + mh + spec.height
         if (ps5.ACTIVE.get() and spec.ru_site):
+            if spec.ge_form:
+                if spec.ps_yard is not None:yards.draw_fence(m,spec,gmin,lite,MATERIALS)
+                if not geheritage.draw(m,spec,oriented_box(spec.ring),spec.ge_form,gmax,z0,lite,MATERIALS):
+                    _roof(m,spec,spec.ring,z_eave,mat_idx,lite)
+                continue
             if spec.decay is not None:
                 if spec.ps_yard is not None:yards.draw_fence(m,spec,gmin,lite,MATERIALS)
                 derelict.draw(m,spec,ring,z0,z_eave,lite,MATERIALS)
@@ -3628,6 +3645,9 @@ def collision_mesh(specs_and_ground,stepped=False):
         mh = spec.min_h or 0.0
         z0 = gmin - FOUNDATION_M if mh <= 0.5 else base_z(spec, gmin, gmax) + mh
         z1 = base_z(spec, gmin, gmax) + mh + (spec.floor_h if spec.cls == "ship" else spec.height)  # (a ship: its deck)
+        if stepped and spec.ru_site and spec.ge_form and spec.ge_form not in ('balcony','sololaki'):
+            geheritage.draw(m,spec,oriented_box(spec.ring),spec.ge_form,gmax,z0,True,MATERIALS,tok)
+            continue
         if stepped and spec.ru_site and not heritage.choose(spec,gmin,gmax):
             regional=russian.choose(spec,gmin,gmax)
             if spec.ru_zone in russian.gehomes.STYLES and regional in ('home','gallery','extensions') and spec.decay is None:
@@ -6220,7 +6240,7 @@ def collider_boxes(items, x0, y0):
         r = spec.ring
         out.append([round(float(r[:, 0].min() + x0), 2), round(float(r[:, 1].min() + y0), 2),
                     round(gmin - FOUNDATION_M, 2), round(float(r[:, 0].max() + x0), 2),
-                    round(float(r[:, 1].max() + y0), 2), round(gmax + spec.height + 6.0, 2)])
+                    round(float(r[:, 1].max() + y0), 2), round(gmax + (max(spec.height+6,20.) if spec.ge_form=='compound' else spec.height+6), 2)])
     return out
 
 

@@ -12,7 +12,7 @@ for group in (townentry.G_ENTRY,townentry.G_EXIT):
         townentry.face_image('გორი',group,country='GE')
         paired.assert_called_once()
 mats=json.loads(Path('server/ps_assets/materials.json').read_bytes())
-for name in (*ge.ATLAS.values(),gehomes.MAT):
+for name in (*ge.ATLAS.values(),gehomes.MAT,b.geheritage.MAT):
     assert mats[name]['mapTo']==name
     assert Path('textures',name+'.color.png').is_file()
 assert len({bytes(ge.font(64).getmask(c)) for c in ge.KA})==33
@@ -42,8 +42,9 @@ for y,x,zone in [(41.71,44.8,'Tbilisi'),(41.65,41.64,'Adjara'),(42.25,42.7,'West
         mesh=result[0][0]
         for model in (mesh,mesh[6]):
             verify(model)
-            assert gehomes.MAT in {model[4][i] for i in model[3]}
-            ids=model[2][model[3]==model[4].index(gehomes.MAT)]
+            mat=b.geheritage.MAT if s.ge_form else gehomes.MAT
+            assert mat in {model[4][i] for i in model[3]}
+            ids=model[2][model[3]==model[4].index(mat)]
             assert np.min(model[1][ids])>=0 and np.max(model[1][ids])<=1
             assert 'bne_ge_street' in model[4] and 'bne_street' not in model[4]
         verify(b.collision_mesh(tile,stepped=True),True)
