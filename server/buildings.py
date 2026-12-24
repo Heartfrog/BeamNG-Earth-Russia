@@ -36,7 +36,7 @@ import ps_flats as ps5
 import metro
 import pale
 import business
-import geheritage,derelict,arcade,works,heritage,russian,streetkit,ruhomes,belarus,ukraine
+import gecoast,geheritage,derelict,arcade,works,heritage,russian,streetkit,ruhomes,belarus,ukraine
 import village
 import parish
 
@@ -160,7 +160,7 @@ MATERIALS = (FACADE, SHOP, OFFICE, ROOF_FLAT, ROOF_SLATE, ROOF_SHINGLE, SIDING, 
              STONE, MARBLE, BRICK_WALL, CONCRETE, SKY_WALL, LANDMARK_IRON, LANDMARK_STONE, LANDMARK_LAMP,
              LANDMARK_FLOODLIT, LANDMARK_DIAL) + francehouses.MATERIALS + (GLASSHOUSE, ROOF_TILES, LOBBY, ROOF_SLATE_ROUND,
                                                                   ROOF_SLATE_DARK, ROOF_WOOD, STONE_RUBBLE, CINDER,
-                                                                  SKY_WALL_DAY, ROOF_CORRUGATED) + ps5.MATS + (village.MAT,yards.MAT,metro.MAT,pale.MAT,business.MAT,arcade.MAT,works.MAT,heritage.MAT,russian.MAT,streetkit.MAT,ruhomes.MAT,"bne_village_verge","bne_estate",ukraine.FOLK,derelict.MAT,russian.gehomes.MAT,geheritage.MAT)
+                                                                  SKY_WALL_DAY, ROOF_CORRUGATED) + ps5.MATS + (village.MAT,yards.MAT,metro.MAT,pale.MAT,business.MAT,arcade.MAT,works.MAT,heritage.MAT,russian.MAT,streetkit.MAT,ruhomes.MAT,"bne_village_verge","bne_estate",ukraine.FOLK,derelict.MAT,russian.gehomes.MAT,geheritage.MAT,gecoast.MAT)
 LOOKS = {
     "bne_bridge_steel": (METALWALL, (0.50, 0.52, 0.54)),
     "bne_marble": (MARBLE, (1.0, 1.0, 1.0)),
@@ -1793,6 +1793,8 @@ def plan(ring, attrs, neighbours=0, lat=None, lon=None, look=None, town=False, d
         spec.ge_form=geheritage.classify(spec,attrs,lat,lon,area,part)
         if spec.ge_form:
             spec.ge_form=geheritage.choose(spec,oriented_box(ring))
+        if not spec.ge_form:
+            spec.ge_form=gecoast.choose(spec,attrs,lat,lon,area,part)
         if spec.ge_form=='tower':
             # The bespoke tower includes its cap in the total mapped height.
             mapped=float(attrs.get('height') or 0)
@@ -3450,7 +3452,8 @@ def build(specs_and_ground, lite=False):
         if (ps5.ACTIVE.get() and spec.ru_site):
             if spec.ge_form:
                 if spec.ps_yard is not None:yards.draw_fence(m,spec,gmin,lite,MATERIALS)
-                if not geheritage.draw(m,spec,oriented_box(spec.ring),spec.ge_form,gmax,z0,lite,MATERIALS):
+                artist=gecoast if spec.ge_form in gecoast.KINDS else geheritage
+                if not artist.draw(m,spec,oriented_box(spec.ring),spec.ge_form,gmax,z0,lite,MATERIALS):
                     _roof(m,spec,spec.ring,z_eave,mat_idx,lite)
                 continue
             if spec.decay is not None:
@@ -3646,7 +3649,8 @@ def collision_mesh(specs_and_ground,stepped=False):
         z0 = gmin - FOUNDATION_M if mh <= 0.5 else base_z(spec, gmin, gmax) + mh
         z1 = base_z(spec, gmin, gmax) + mh + (spec.floor_h if spec.cls == "ship" else spec.height)  # (a ship: its deck)
         if stepped and spec.ru_site and spec.ge_form and spec.ge_form not in ('balcony','sololaki'):
-            geheritage.draw(m,spec,oriented_box(spec.ring),spec.ge_form,gmax,z0,True,MATERIALS,tok)
+            artist=gecoast if spec.ge_form in gecoast.KINDS else geheritage
+            artist.draw(m,spec,oriented_box(spec.ring),spec.ge_form,gmax,z0,True,MATERIALS,tok)
             continue
         if stepped and spec.ru_site and not heritage.choose(spec,gmin,gmax):
             regional=russian.choose(spec,gmin,gmax)

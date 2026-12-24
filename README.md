@@ -19,14 +19,24 @@ The preview shows generated models and sample boards. The destinations are illus
 | Tbilisi, 41.715, 44.800 | Painted galleries, timber railings and irregular enclosed additions to Soviet apartment blocks |
 | Western Georgia around Kutaisi, 42.26, 42.70 | Oda houses with broad covered verandas and a timber upper floor over masonry |
 | Eastern Georgia around Telavi, 41.92, 45.47 | Brick and stone garden houses, tiled roofs and masonry yards |
-| Adjara around Batumi, 41.64, 41.64 | Coastal houses with deep balconies alongside shared modern flats |
+| Adjara around Batumi, 41.64, 41.64 | Coastal houses, resort hotels and modern towers near the Batumi waterfront |
 | Highlands around Stepantsminda, 42.66, 44.64 | Steep roofs, timber and stone |
 
 The location hints identify areas to explore. Individual buildings depend on the available footprints. [Georgian traditional houses](https://georgia.travel/georgian-traditions-and-rituals/georgian-traditional-houses) informed the western and Tbilisi models. Veranda width, shutters, railings, infill, roof shape, colours, supports and glazing vary with the model and building dimensions.
 
 Direction signs, including gantries and roundabouts, pair Georgian names with Latin lettering. [Georgian road numbers](https://en.wikipedia.org/wiki/List_of_roads_in_Georgia_%28country%29) use ს and შ. E-route numbers are retained on mapped routes. See [an S1 and E60 sign example](https://commons.wikimedia.org/wiki/File:E60_Sakartvelo.jpg). Airport boards also have a plane pictogram. Symbol-only signs reuse the shared kit.
 
-Town entry and exit signs can add a second line when a Georgian name is available. Street plaques use mapped street names and show a house number only when matched. Georgian names use familiar Latin spellings for selected towns and transliteration elsewhere. A Latin-only source with no known Georgian equivalent may leave a stock town sign unchanged or a destination missing. Shops, adverts, schools, fuel stations and kiosks use Georgian lettering. A dedicated Batumi skyline and Georgian border stations are still planned.
+Town entry and exit signs can add a second line when a Georgian name is available. Street plaques use mapped street names and show a house number only when matched. Georgian names use familiar Latin spellings for selected towns and transliteration elsewhere. A Latin-only source with no known Georgian equivalent may leave a stock town sign unchanged or a destination missing. Shops, adverts, schools, fuel stations and kiosks use Georgian lettering. Georgian border stations are still planned.
+
+### Batumi and the Black Sea coast
+
+![Preview of six procedural Georgian coastal buildings, from modern high-rises to a small guest house](docs/georgia-coast.png)
+
+* **Batumi waterfront** — Start near 41.636, 41.612 and head northeast toward 41.651, 41.635. Selected buildings with 14 or more floors get curved balcony rings, a tapered glass tower with an angled crown, or two offset towers on one podium. The generator uses the building's floor count and footprint to choose a suitable model.
+* **Kobuleti and Ureki** — Try 41.841, 41.777 or 41.996, 41.763. Look for stepped hotels, bowed façades and small guest houses with Georgian signs. Wider pool decks have loungers and striped parasols. Other pockets include Gonio, Kvariati and Chakvi.
+* **Palm rows** — Selected coastal boulevards use palms in existing grass-strip tree positions. Palm planters also flank entrances. Palms, pool furniture and rooftop details are decorative. Main building volumes have simplified collision.
+
+The preview shows generated examples. These locations are approximate and the models are original designs. A particular building or palm row depends on local map data, suitable plots and available pavement space.
 
 ### Old Tbilisi, churches and mountain villages
 

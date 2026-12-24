@@ -279,6 +279,10 @@ def boulevard(walks,props,frame,box,elev,rings,lines):
         if paved:continue
         lat,lon,_=frame.enu_to_geodetic(*base[len(s)//2],0.)
         zone=russian.zone(float(lat),float(lon))
+        palms=False
+        if zone in ('GE_Adjara','GE_West'):
+            import gecoast
+            palms=gecoast.near(lat,lon,gecoast.BATUMI+gecoast.RESORTS) and roll(key,'palm')<68
         for row in range(2):
             if roll(key,'backline' if row else 'frontline')>=(30 if row else 82):continue
             sites=rear if row else base+(extra*.5+.46)*normal
@@ -293,6 +297,9 @@ def boulevard(walks,props,frame,box,elev,rings,lines):
                 h=(zr[i] if row else z[i]+.10)-.06
                 props.append([rudetail.species(zone,(key,row)),float(x),float(y),float(h),
                               roll(token,'turn')*3.6,1.,6.5+roll(token,'size')*.035,roll(token,'rank')*.01])
+                if palms and not row:
+                    # Keep the tree as fallback until the tile accepts the palm mesh.
+                    w.setdefault('ge_palms',[]).append(props[-1])
 
 def widen(mesh,piece,origin,profile,grass=None):
     if mesh is None:return mesh

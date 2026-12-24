@@ -173,7 +173,9 @@ def apply(bld,props,lines,frame,box,elev,items,rings,drives,fuel=(),context=None
                            estate.mesh(features,paths,b.Mesh,b.MATERIALS,collision=True),reserved)
         except Exception:
             st.logging.getLogger('earthd.transit').exception('Apartment grounds skipped')
-    if not jobs and fascia is None and additions is None:return bld
+    candidates={id(p) for w in (context[0] or ()) for p in w.get('ge_palms',())} if context else set()
+    palms=[i for i,p in enumerate(props) if id(p) in candidates][:32] if candidates else []
+    if not jobs and fascia is None and additions is None and not palms:return bld
     near=st.mesh(jobs,b.Mesh,b.MATERIALS)
     far=st.mesh(jobs,b.Mesh,b.MATERIALS,lite=True)
     extra=st.mesh(jobs,b.Mesh,b.MATERIALS,collision=True)
@@ -190,6 +192,14 @@ def apply(bld,props,lines,frame,box,elev,items,rings,drives,fuel=(),context=None
         distant=ruhomes.station_mesh(fuel,origin,b,True)
         near=b._concat([near,fascia]) if near is not None else fascia
         far=b._concat([far,distant]) if far is not None else distant
+    if palms:
+        import gecoast
+        rows=[props[i] for i in palms]
+        def planted(mesh,lite):
+            trees=gecoast.row_mesh(b,rows,origin,lite)
+            return b._concat([mesh,trees]) if mesh is not None else trees
+        near,far=planted(near,False),planted(far,True)
+        taken.update(palms)
     if col is not None:extra=b._concat([col,extra]) if extra is not None else col
     if frame is not None and (atlas:=st.russian.atlas(frame,box)):
         import belarus
