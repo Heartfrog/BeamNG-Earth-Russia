@@ -73,7 +73,7 @@ with tempfile.TemporaryDirectory() as td:
     for side in (-1,0,1):ruguides.panel(side,['АЕРОПОРТ'],[],'500 м','road',td,'/test',profile)
     ruguides.icon('airport','100 м',td,'/test')
 countries=set()
-for lat,lon,cc,node in ruborder.SITES[ruborder.UA_START:]:
+for lat,lon,cc,node in ruborder.SITES[ruborder.UA_START:ruborder.GE_START]:
     frame=geodesy.EnuFrame(lat,lon)
     pav=[('main',roads.Spec(8.,'paved',False,'primary',False),np.array([[-190.,0.,0.],[190.,0.,0.]]),8.)]
     with patch.object(signroads,'Context',return_value=SimpleNamespace(pavements=lambda *a,**kw:pav)):

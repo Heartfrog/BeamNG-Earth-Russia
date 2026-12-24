@@ -25,6 +25,9 @@ for site in json.loads((Path(__file__).parent/'data/by_crossings.json').read_byt
     SITES.append([site['lat'],site['lon'],site['neighbour'],site['name']])
 UA_START=len(SITES)
 SITES.extend(json.loads((Path(__file__).parent/'data/ua_crossings.json').read_bytes()))
+GE_START=len(SITES)
+GE_ROWS=('RU','AM','AZ','TR')
+SITES.extend(json.loads((Path(__file__).parent/'data/ge_crossings.json').read_bytes()))
 LL=np.array([r[:2] for r in SITES])
 COL=['ffffff','203348','e7e8e1','386487','142938','7095a3','e3ac30','b72329','244778','5ee999','566574','989f9d','f7faf8','287048']
 class Kit(streetkit.Kit):
@@ -49,7 +52,11 @@ def draw(m,code,w,base,roof,paired,collision=False,lite=False):
     # Local x across the carriageway, y towards the arriving driver.
     by=code.startswith('BY-')
     ua=code.startswith('UA-')
-    k=2+2*list(ukraine.NEIGHBOURS).index(code[3:]) if ua else 28 if code=='BY-RU' else 2+list(LANG).index(code.split('-')[-1])*2
+    ge=code.startswith('GE-')
+    if ge:k=2+2*GE_ROWS.index(code[3:])
+    elif ua:k=2+2*list(ukraine.NEIGHBOURS).index(code[3:])
+    elif code=='BY-RU':k=28
+    else:k=2+2*list(LANG).index(code.split('-')[-1])
     half=w*.5;edge=half+1.75
     def block(x,X,y,Y,z,Z,c):
         m.solid(x,X,y,Y,z,Z,0,c)
@@ -57,7 +64,7 @@ def draw(m,code,w,base,roof,paired,collision=False,lite=False):
     right=edge+1.24
     if not collision:
         block(left,right,-4.3,4.3,roof+.18,roof+1.04,2)
-        block(left-.08,right+.08,-4.4,4.4,roof+1.04,roof+1.19,8)
+        block(left-.08,right+.08,-4.4,4.4,roof+1.04,roof+1.19,7 if ge else 8)
         block(left,right,-4.31,4.31,roof+.18,roof+.31,1)
         for yy in (-3.05,3.05):
             block(left+.1,right-.1,yy-.15,yy+.15,roof,roof+.18,10)
@@ -82,7 +89,7 @@ def draw(m,code,w,base,roof,paired,collision=False,lite=False):
         for yy in (-3.05,3.05):
             b(-.24,.24,yy-.24,yy+.24,.17,roof-base+.04,10)
         if collision:continue
-        b(-1.09,1.09,-2.03,2.03,3.06,3.26,8)
+        b(-1.09,1.09,-2.03,2.03,3.06,3.26,7 if ge else 8)
         b(-1.01,1.01,-1.95,1.95,.19,.49,1)
         b(-1.012,1.012,-1.953,1.953,1.12,2.43,4)
         for face in (-1,1):
@@ -96,7 +103,7 @@ def draw(m,code,w,base,roof,paired,collision=False,lite=False):
         for yy in (-3.05,3.05):
             # Diagonal struts from the post to the transverse beams.
             m.tube((x,yy,roof-1.55),(x-side*1.72,yy,roof+.06),.113,10)
-            for j,col in enumerate((6,6,3) if ua else (13,7,7) if by else (7,8,0)):
+            for j,col in enumerate((0,7,0) if ge else (6,6,3) if ua else (13,7,7) if by else (7,8,0)):
                 b(-.255,.255,yy-.255,yy+.255,3.55+j*.26,3.808+j*.26,col)
         # Raised boom, signal and striped protective bollards remain on the island.
         xx=-side*.74
@@ -167,7 +174,7 @@ def plan(md,frame,box,ground,sign_inputs,scenery):
     result=[]
     for idx in ids:
         lat,lon,code,name=SITES[idx]
-        host='UA' if idx>=UA_START else 'BY' if idx>=RU_COUNT else 'RU'
+        host='GE' if idx>=GE_START else 'UA' if idx>=UA_START else 'BY' if idx>=RU_COUNT else 'RU'
         point=np.array(frame.geodetic_to_enu(lat,lon,0.)[:2])
         if np.any(point<np.array([x,y])-160) or np.any(point>np.array([X,Y])+160):continue
         cells={}
@@ -215,6 +222,9 @@ def mesh(jobs,Mesh,mats,collision=False,lite=False):
         kit.wall(c,u)
         draw(kit,*args,collision=collision,lite=lite)
     result=kit.mesh(Mesh,mats,collision)
+    if not collision and result and jobs[0][2].startswith('GE-'):
+        import belarus
+        return belarus.local_mesh(result,{MAT:'bne_ge_border'})
     if not collision and result and jobs[0][2].startswith('UA-'):
         import belarus
         return belarus.local_mesh(result,ukraine.ATLAS)

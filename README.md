@@ -24,6 +24,23 @@ The preview shows generated models and sample boards. The destinations are illus
 
 The location hints identify areas to explore. Individual buildings depend on the available footprints. [Georgian traditional houses](https://georgia.travel/georgian-traditions-and-rituals/georgian-traditional-houses) informed the western and Tbilisi models. Veranda width, shutters, railings, infill, roof shape, colours, supports and glazing vary with the model and building dimensions.
 
+### Georgian border crossings
+
+Georgian checkpoints display country names and border control signs on both approaches. The second line uses the neighboring country's language. The original Russian station remains at Verkhny Lars.
+
+| Neighbor | Language alongside Georgian | Example map location |
+| --- | --- | --- |
+| Russia | Russian | [Dariali](https://www.openstreetmap.org/node/2657369393) |
+| Armenia | Armenian | [Sadakhlo](https://www.openstreetmap.org/node/557849494) |
+| Azerbaijan | Azerbaijani | [Red Bridge](https://www.openstreetmap.org/node/311951973) |
+| Turkey | Turkish | [Sarpi](https://www.openstreetmap.org/node/1844021669) |
+
+![Georgian checkpoint models and signs](docs/georgia-borders.png)
+
+With Buildings enabled, ten mapped checkpoint locations are eligible. The generator looks for a clear, gently graded road on the Georgian side and skips sites that do not fit. The raised barriers are scenery and do not reflect real-world crossing status.
+
+The anchors in `server/data/ge_crossings.json` contain modified data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) under the [ODbL](https://opendatacommons.org/licenses/odbl/1-0/). The last field is the source node ID.
+
 ### Georgian street furniture
 
 ![Georgian bus shelters, street shops, marshrutka, posters and courtyard](docs/georgia-street.png)

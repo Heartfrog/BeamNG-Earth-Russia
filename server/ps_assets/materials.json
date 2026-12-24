@@ -1225,5 +1225,26 @@
       }
     ],
     "class": "Material"
+  },
+  "bne_ge_border": {
+    "name": "bne_ge_border",
+    "mapTo": "bne_ge_border",
+    "version": 1.5,
+    "persistentId": "aac85602-a116-5c4e-8b68-23330b25c573",
+    "Stages": [
+      {
+        "baseColorMap": "/levels/beamng_earth/art/shapes/beamngEarth/bne_ge_border.color.png",
+        "baseColorFactor": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "roughnessFactor": 0.86,
+        "metallicFactor": 0,
+        "vertColor": true
+      }
+    ],
+    "class": "Material"
   }
 }
