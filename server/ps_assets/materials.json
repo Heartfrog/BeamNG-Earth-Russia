@@ -979,5 +979,167 @@
       }
     ],
     "class": "Material"
+  },
+  "bne_ge_arcade": {
+    "name": "bne_ge_arcade",
+    "mapTo": "bne_ge_arcade",
+    "version": 1.5,
+    "persistentId": "10486480-bb3b-57a9-9283-42c2965637a2",
+    "Stages": [
+      {
+        "baseColorMap": "/levels/beamng_earth/art/shapes/beamngEarth/bne_ge_arcade.color.png",
+        "baseColorFactor": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "roughnessFactor": 0.62,
+        "metallicFactor": 0,
+        "vertColor": true
+      }
+    ],
+    "class": "Material"
+  },
+  "bne_ge_business": {
+    "name": "bne_ge_business",
+    "mapTo": "bne_ge_business",
+    "version": 1.5,
+    "persistentId": "dc709933-25e4-5578-9394-f7faaa784797",
+    "Stages": [
+      {
+        "baseColorMap": "/levels/beamng_earth/art/shapes/beamngEarth/bne_ge_business.color.png",
+        "baseColorFactor": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "roughnessFactor": 0.34,
+        "metallicFactor": 0,
+        "vertColor": true
+      }
+    ],
+    "class": "Material"
+  },
+  "bne_ge_ps5_shops": {
+    "name": "bne_ge_ps5_shops",
+    "mapTo": "bne_ge_ps5_shops",
+    "version": 1.5,
+    "persistentId": "c1ec8075-3135-5197-8766-1fe21602ead3",
+    "Stages": [
+      {
+        "baseColorMap": "/levels/beamng_earth/art/shapes/beamngEarth/bne_ge_ps5_shops.color.png",
+        "baseColorFactor": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "roughnessFactor": 0.86,
+        "metallicFactor": 0
+      }
+    ],
+    "class": "Material"
+  },
+  "bne_ge_street": {
+    "name": "bne_ge_street",
+    "mapTo": "bne_ge_street",
+    "version": 1.5,
+    "persistentId": "7ef7e793-2cb7-5bb1-8dcd-faaf4fac2581",
+    "Stages": [
+      {
+        "baseColorMap": "/levels/beamng_earth/art/shapes/beamngEarth/bne_ge_street.color.png",
+        "baseColorFactor": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "roughnessFactor": 0.86,
+        "metallicFactor": 0,
+        "vertColor": true
+      }
+    ],
+    "class": "Material"
+  },
+  "bne_ge_addresses": {
+    "name": "bne_ge_addresses",
+    "mapTo": "bne_ge_addresses",
+    "version": 1.5,
+    "persistentId": "248160a6-cddc-564b-bd29-fa37be66e561",
+    "Stages": [
+      {
+        "baseColorMap": "/levels/beamng_earth/art/shapes/beamngEarth/bne_ge_addresses.color.png",
+        "baseColorFactor": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "roughnessFactor": 0.86,
+        "metallicFactor": 0,
+        "vertColor": true
+      }
+    ],
+    "class": "Material"
+  },
+  "bne_ge_lettering": {
+    "name": "bne_ge_lettering",
+    "mapTo": "bne_ge_lettering",
+    "version": 1.5,
+    "persistentId": "f97efc98-6765-50c7-a4ed-310c99725e8f",
+    "Stages": [
+      {
+        "baseColorMap": "/levels/beamng_earth/art/shapes/beamngEarth/bne_ge_lettering.color.png",
+        "roughnessFactor": 0.8,
+        "metallicFactor": 0
+      }
+    ],
+    "class": "Material"
+  },
+  "bne_ge_estate": {
+    "name": "bne_ge_estate",
+    "mapTo": "bne_ge_estate",
+    "version": 1.5,
+    "persistentId": "413d5adc-c5e6-5fe7-a07f-58bb9c04661d",
+    "Stages": [
+      {
+        "baseColorMap": "/levels/beamng_earth/art/shapes/beamngEarth/bne_ge_estate.color.png",
+        "baseColorFactor": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "roughnessFactor": 0.56,
+        "metallicFactor": 0.08
+      }
+    ],
+    "class": "Material",
+    "doubleSided": true,
+    "alphaTest": true,
+    "alphaRef": 100
+  },
+  "bne_ge_homes": {
+    "name": "bne_ge_homes",
+    "mapTo": "bne_ge_homes",
+    "version": 1.5,
+    "persistentId": "5043a164-53e9-552b-b18f-d7ca822758ed",
+    "Stages": [
+      {
+        "baseColorMap": "/levels/beamng_earth/art/shapes/beamngEarth/bne_ge_homes.color.png",
+        "baseColorFactor": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "roughnessFactor": 0.62,
+        "metallicFactor": 0,
+        "vertColor": true
+      }
+    ],
+    "class": "Material"
   }
 }

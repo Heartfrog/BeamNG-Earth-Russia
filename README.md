@@ -1,10 +1,32 @@
 # BeamNG.Earth Regional Scenery
 
-**The add-on currently supports Russia, Belarus and Ukraine.**
+**The add-on currently supports Russia, Belarus, Ukraine and Georgia.**
 
 The goal is to bring local scenery to **every country in BeamNG.Earth**, one country at a time. Each region gets buildings, road signs, street furniture and highway details that reflect its architecture, language and roads.
 
-This unofficial add-on works with **BeamNG.Earth 1.11.5 beta** on Windows. Use **Start Russia.cmd** for all three countries. The original client stays installed.
+This unofficial add-on works with **BeamNG.Earth 1.11.5 beta** on Windows. Use **Start Russia.cmd** for all four countries. The original client stays installed.
+
+## Georgia • საქართველო
+
+Enable **detailed buildings**, **sidewalks**, **direction signs**, **highway signs** and **town signs**. The launcher detects the country as you travel.
+
+![Six procedural Georgian residential examples with bilingual sign textures and a shop](docs/georgia.png)
+
+The preview shows generated models and sample boards. The destinations are illustrative. The add-on uses approximate regional profiles, mapped footprints and a stable seed per building.
+
+| Area to explore | What to look for |
+| --- | --- |
+| Tbilisi, 41.715, 44.800 | Painted galleries, timber railings and irregular enclosed additions to Soviet apartment blocks |
+| Western Georgia around Kutaisi, 42.26, 42.70 | Oda houses with broad covered verandas and a timber upper floor over masonry |
+| Eastern Georgia around Telavi, 41.92, 45.47 | Brick and stone garden houses, tiled roofs and masonry yards |
+| Adjara around Batumi, 41.64, 41.64 | Coastal houses with deep balconies alongside shared modern flats |
+| Highlands around Stepantsminda, 42.66, 44.64 | Steep roofs, timber and stone |
+
+The location hints identify areas to explore. Individual buildings depend on the available footprints. [Georgian traditional houses](https://georgia.travel/georgian-traditions-and-rituals/georgian-traditional-houses) informed the western and Tbilisi models. Veranda width, shutters, railings, infill, roof shape, colours, supports and glazing vary with the model and building dimensions.
+
+Direction signs, including gantries and roundabouts, pair Georgian names with Latin lettering. [Georgian road numbers](https://en.wikipedia.org/wiki/List_of_roads_in_Georgia_%28country%29) use ს and შ. E-route numbers are retained on mapped routes. See [an S1 and E60 sign example](https://commons.wikimedia.org/wiki/File:E60_Sakartvelo.jpg). Airport boards also have a plane pictogram. Symbol-only signs reuse the shared kit.
+
+Town entry and exit signs can add a second line when a Georgian name is available. Street plaques use mapped street names and show a house number only when matched. Georgian names use familiar Latin spellings for selected towns and transliteration elsewhere. A Latin-only source with no known Georgian equivalent may leave a stock town sign unchanged or a destination missing. Shops, adverts, schools, fuel stations and kiosks use Georgian lettering. Historic monuments, a dedicated Batumi skyline and Georgian border stations are outside this first release.
 
 ## Village houses and grass verges
 
@@ -18,7 +40,7 @@ Grass verges can now use darker grass or worn turf with bare spots. Worn turf ap
 
 ## Roundabout and airport signs
 
-Enable **direction signs** for major roundabouts in Russia, Belarus and Ukraine. Signs can show towns, landmarks, route shields or a combination. Three-arm circles with two onward choices and circles with three onward choices are supported. A single named exit can qualify the junction. The remaining arrows still show the road layout.
+Enable **direction signs** for major roundabouts in Russia, Belarus, Ukraine and Georgia. Signs can show towns, landmarks, route shields or a combination. Three-arm circles with two onward choices and circles with three onward choices are supported. A single named exit can qualify the junction. The remaining arrows still show the road layout.
 
 The generator prefers a posted destination matched to the exit. It can also label an airport, station, hospital, stadium or ferry terminal close to the outgoing road. As a fallback it looks for a town or city in the same country aligned with a long, straight departure. These bearings are approximate and do not guarantee a road connection. Ambiguous layouts and approaches without enough space are skipped.
 
@@ -52,7 +74,7 @@ Look around mapped warehouses and factories in Russia, Belarus and Ukraine for s
 
 The launcher includes a small **Welcome to** banner at the top of the screen. It appears for five seconds on arrival in a country or on crossing into another region of the same country. Country arrivals take priority. The banner uses the regional flag when available and falls back to the country's flag. You don't need to add an app to your UI layout.
 
-The banner works beyond the three scenery countries. [Offline boundaries and flags](docs/welcome.md) are approximate and coverage varies. Close the game and stop the server normally to remove the temporary welcome mod along with the scenery materials.
+The banner works beyond the four scenery countries. [Offline boundaries and flags](docs/welcome.md) are approximate and coverage varies. Close the game and stop the server normally to remove the temporary welcome mod along with the scenery materials.
 
 ## Apartment courtyards and Belarusian borders
 
@@ -156,7 +178,7 @@ Narrow, detached, explicitly mapped and median paths keep their original layout.
 
 Russia, Belarus and Ukraine share apartment blocks, historic streets, village homes, yards, industrial and commercial buildings, churches, signs, address plates, shelters, trees, utility lines and courtyards. Some features depend on available map tags. Sign distances are estimates.
 
-Start Russia.cmd selects Russia, Belarus or Ukraine automatically by location. The country lookup samples the centre, corners and edge midpoints of scenery tiles. Unknown and mixed samples keep the original scenery. Building footprints and utility poles have additional location checks. Border checkpoints can appear on mixed tiles when their station area passes separate country checks. The boundary data is approximate, so some locations near shorelines or borders may keep the base appearance.
+Start Russia.cmd selects Russia, Belarus, Ukraine or Georgia automatically by location. The country lookup samples the centre, corners and edge midpoints of scenery tiles. Unknown and mixed samples keep the original scenery. Building footprints and utility poles have additional location checks. Border checkpoints can appear on mixed tiles when their station area passes separate country checks. The boundary data is approximate, so some locations near shorelines or borders may keep the base appearance.
 
 ## Residential and civic buildings
 

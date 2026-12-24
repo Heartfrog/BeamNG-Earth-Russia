@@ -24,7 +24,7 @@ def prepare(items,frame,box):
     if not russian.older_area(float(lat),float(lon)) or not russian.interior(frame,box):return
     eligible=[]
     for s,lo,hi in items:
-        if not s.ru_site or s.cls not in ('house','detached','residential','dacha','cabin','bungalow'):continue
+        if not s.ru_site or (s.ru_zone or '').startswith('GE_') or s.cls not in ('house','detached','residential','dacha','cabin','bungalow'):continue
         if s.floors!=1 or not 2.3<=s.height<=4.2 or hi-lo>1.1 or len(s.ring)!=4:continue
         if s.shop or s.holes or s.min_h or s.portal or s.deck or s.fr_house or s.steeple or s.historic:continue
         if s.roof not in ('flat','gabled','hipped','skillion') or s.windows is False:continue

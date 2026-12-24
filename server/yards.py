@@ -260,7 +260,7 @@ def draw_fence(m,s,g,lite,materials):
         if wooden(s):return
     import ps_flats,streetkit
     if ps_flats.MODE=='russia' and getattr(s,'street_ads',False):streetkit.ad_on_yard(m,s,g,materials)
-    south=getattr(s,'ru_zone',None) in ('South','Coast') or (getattr(s,'ru_zone',None)=='Podillia' and seed%3!=0)
+    south=getattr(s,'ru_zone',None) in ('South','Coast','GE_East','GE_Tbilisi','GE_Adjara') or (getattr(s,'ru_zone',None)=='Podillia' and seed%3!=0)
     faces=fence(w,seed,lite,offset,angle,masonry=south)
     p,uv,_=zip(*faces)
     p=transform(np.array(p,float),s.ps_yard,g)

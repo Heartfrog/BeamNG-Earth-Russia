@@ -15,18 +15,19 @@ class Country:
 
 PROFILES={
     'RU':Country(('stone','slabs','stone','pavers_mixed'),92,30,67,35,0),
+    'GE':Country(('stone','pavers','slabs','pavers_mixed'),74,23,45,42,0),
     'UA':Country(('pavers','stone','slabs','pavers_mixed'),94,26,72,34,0),
     'BY':Country(('slabs','pavers','slabs','stone'),95,23,74,31,1),
 }
 
 def region(frame,box):
-    import russian,heritage,belarus,ukraine
+    import russian,heritage,belarus,ukraine,georgia
     x,y,X,Y=box
     lat,lon,_=frame.enu_to_geodetic((x+X)/2,(y+Y)/2,0.)
     cc=russian.country(float(lat),float(lon))
     if cc not in PROFILES or not russian.interior(frame,box):return None
     # Only a hint. Close frontage and setback both take precedence over distance.
-    centres={'RU':heritage.CENTRES,'BY':belarus.CENTRES,'UA':ukraine.CENTRES}.get(cc,())
+    centres={'GE':georgia.CENTRES,'RU':heritage.CENTRES,'BY':belarus.CENTRES,'UA':ukraine.CENTRES}.get(cc,())
     return PROFILES[cc],centres+tuple((a,b,r*.09) for a,b,r in russian.HUBS)
 
 def segments(rings):

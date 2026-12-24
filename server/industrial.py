@@ -6,7 +6,7 @@ CLASSES=OUTSKIRTS+('industrial','factory','manufacture','warehouse','hangar','de
 SIZES={'freight':(6.4,2.6,5.6,2,44),'pipes':(3.6,1.8,2.2,2,32),
        'tanks':(4.3,2.3,6.6,1,95),'watch':(3.6,1.9,3.6,1,78),
        'panels':(5.1,.65,2.5,3,27),'powerbox':(2.25,1.55,3.3,2,52)}
-RATES={'UA':(63,48,31,41,62,44),'RU':(68,48,33,38,64,43),'BY':(62,52,30,43,58,46)}
+RATES={'GE':(56,43,24,41,58,41),'UA':(63,48,31,41,62,44),'RU':(68,48,33,38,64,43),'BY':(62,52,30,43,58,46)}
 
 def draw(a,kind,g,k,col,box):
     detail=not (col or a.lite)

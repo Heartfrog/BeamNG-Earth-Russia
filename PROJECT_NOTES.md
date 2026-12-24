@@ -4,10 +4,10 @@ Start with [the player guide](README.md), then check `git status --short` and `g
 
 ## Current scope
 
-* Russia, Belarus and Ukraine have scenery profiles. The welcome banner has wider coverage. Country boundaries gate additions. Keep the normal BeamNG.Earth fallback for other countries and for unsuitable footprints.
+* Russia, Belarus, Ukraine and Georgia have scenery profiles. The welcome banner has wider coverage. Country boundaries gate additions. Keep the normal BeamNG.Earth fallback for other countries and for unsuitable footprints.
 * The shared library covers older panel blocks, modern towers, historic centres, shops, schools, houses, fenced gardens, garages, churches, industry and border stations. Preserve variation, low polygon counts, simplified collision and drivable gate openings.
 * Streets include grass verges, paths, trees, shelters, courtyards, utility lines, advertising and regional details for villages, industrial districts and highways. Prefer stable seeds and mapped features. Avoid placing clutter on fast roads.
-* The original repository name, launcher name and mode value `russia` are retained for compatibility. All three countries use the same launcher.
+* The original repository name, launcher name and mode value `russia` are retained for compatibility. All four countries use the same launcher.
 
 ## Where to edit
 
@@ -27,6 +27,8 @@ Use Python 3.12 from the prepared environment at the repository root. Run `check
 Close BeamNG.drive and stop the server with Ctrl+C. Wait for restoration before replacing or deleting an installation. If interrupted, use Restore.cmd from the same folder. Preserve trial-state until recovery completes. Start Russia.cmd prepares the next session.
 
 ## Latest changes and open checks
+
+Georgia uses `server/georgia.py` for bilingual signs, route parsing, street names, regional zones and assets. `server/gehomes.py` provides four low-rise styles and modular apartment extensions. `make_ge_textures.py` rebuilds eight materials on Windows with Segoe UI Bold. The launcher overlays Georgian name selection and town entry rendering on the supported base version in `prepare.py`. Check both upgrades and fresh builds when changing those patches. Run `check_georgia.py`, `check_guides.py`, `check_scope.py` and the remaining scripts. In game, check gallery clearance on tight streets and paired names on the E60. Later work includes historic buildings, churches, the coast, mountain infrastructure and checkpoints. Moldova is on hold.
 
 `server/derelict.py` selects rare single-storey rural houses by tile density, hub distance, footprint and seed. `server/ruverge.py` assigns grass slots 0, 1, 2, 5 and 6. Slots 3 and 4 are pavement. Regenerate the three new materials with `make_decay.py`. Run `check_decay.py`, `check_districts.py` and `check_verges.py` after changes. Check visibility and material blending from road level in game.
 

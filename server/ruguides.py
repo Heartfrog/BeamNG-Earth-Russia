@@ -1,5 +1,5 @@
 """Regional direction and roadside service panels in the optional sign stream."""
-import logging, os, re, russian, belarus, ukraine
+import logging, os, re, russian, belarus, ukraine, georgia
 from pathlib import Path
 from functools import lru_cache
 from typing import NamedTuple, Callable
@@ -46,7 +46,10 @@ def cyrillic(label):
     text=str(label).strip().upper()
     return text if re.search('[А-ЯЁІЎ]',text) and '|' not in text else ''
 
+GE_STYLE=dict(STYLE,ge=True,plates={'ge':[0,BLUE,WHITE,WHITE],'sh':[0,BLUE,WHITE,WHITE],
+    'e':[0,GREEN,WHITE,WHITE]})
 PROFILES={
+    'GE':GuideProfile('GE','აეროპორტი',GE_STYLE,georgia.route,georgia.shield,georgia.town),
     'RU':GuideProfile('RU','АЭРОПОРТ',STYLE,mapped_route,plate,cyrillic),
     'BY':GuideProfile('BY','АЭРАПОРТ',BY_STYLE,mapped_route,lambda r:plate(r,True),
                       lambda n:belarus.town(cyrillic(n))),
@@ -58,6 +61,7 @@ def destination(name,profile):
     # Recognize cross-language map labels, never infer a turning from proximity.
     words=('AIRPORT','АЭРОПОРТ','АЭРАПОРТ','АЕРОПОРТ',profile.airport,*profile.airport_words)
     tokens=set(re.findall(r'\w+',text))
+    if profile.code=='GE' and 'აეროპორტი' in text.lower():return profile.airport
     if any(word in tokens for word in words):return profile.airport
     return profile.town(text)
 
@@ -85,9 +89,12 @@ def towns(md,lat,lon):
                 name=local if local and local not in ('None','nan') else belarus.town(name)
             pop=float(t['population'][i])
             cls=str(t['class'][i])
-            if not re.search('[А-Яа-яЁё]',name):continue
+            if cc=='GE':
+                name=georgia.town(name)
+                if not name:continue
+            elif not re.search('[А-Яа-яЁё]',name):continue
             if cls not in ('city','town','megacity') and not (cls=='village' and pop>=3000):continue
-            found[t['id'][i]]={'cc':cc,'name':name.upper(),'pop':int(pop) if np.isfinite(pop) else 0,
+            found[t['id'][i]]={'cc':cc,'name':name if cc=='GE' else name.upper(),'pop':int(pop) if np.isfinite(pop) else 0,
                 'class':'city' if cls=='megacity' else cls,'lon':t['lon'][i],'lat':t['lat'][i]}
     return ds.Places(dict(places=list(found.values())))
 
@@ -158,7 +165,7 @@ def service(pin,main):
 def icon(kind,metres,out,vfs):
     import imagery
     from PIL import Image,ImageDraw,ImageFont
-    key='bne_dir_ru24_'+kind+metres.split(' ')[0]
+    key='bne_dir_ru24_'+kind+metres.split(' ')[0]+('_ge' if metres.endswith(' m') else '')
     file=Path(out)/(key+'.dds')
     if not file.exists():
         im=Image.new('RGB',(384,576),tuple(BLUE));g=ImageDraw.Draw(im)
@@ -210,14 +217,22 @@ def airport_panel(turn,metres,out,vfs,profile):
         g.polygon([(127,31),(139,64),(140,108),(209,149),(209,167),(140,142),
                    (137,190),(163,208),(163,219),(127,210),(91,219),(91,208),
                    (117,190),(114,142),(45,167),(45,149),(114,108),(115,64)],'white')
-        font=ImageFont.truetype(ds.FONTS[1],107)
-        if font.getlength(profile.airport)>550:
-            font=ImageFont.truetype(ds.FONTS[1],int(107*550/font.getlength(profile.airport)))
-        g.text((512,96 if metres else 128),profile.airport,'white',font=font,anchor='mm')
-        if metres:g.text((512,188),metres,'white',font=ImageFont.truetype(ds.FONTS[1],65),anchor='mm')
+        if profile.code=='GE':
+            georgia.pair(g,512,92 if metres else 125,profile.airport,554,157)
+            if metres:georgia.text(g,(512,207),metres.replace(' м',' m'),320,48)
+        else:
+            airport_text(g,metres,profile)
         g.text((896,122),{0:'↑',1:'→',-1:'←'}[turn],'white',font=ImageFont.truetype('arialbd.ttf',162),anchor='mm')
         imagery.write_dds(str(file),np.asarray(im))
     return key,vfs+'/'+file.name,4.,1.
+
+def airport_text(g,metres,profile):
+    from PIL import ImageFont
+    font=ImageFont.truetype(ds.FONTS[1],107)
+    if font.getlength(profile.airport)>550:
+        font=ImageFont.truetype(ds.FONTS[1],int(107*550/font.getlength(profile.airport)))
+    g.text((512,96 if metres else 128),profile.airport,'white',font=font,anchor='mm')
+    if metres:g.text((512,188),metres,'white',font=ImageFont.truetype(ds.FONTS[1],65),anchor='mm')
 
 def panel(turn,names,refs,metres,kind,out,vfs,profile):
     if names==[profile.airport] and not refs:
@@ -298,6 +313,7 @@ def build(md,frame,tx,ty,elev,ctx,decks,out,vfs,dirs,aid):
                 other=ex._nearest(pin,nearby)
                 if other and other[0]+8 < ex._nearest(pin,main)[0]:continue
                 if any(np.linalg.norm(q-b)<175 for b in used):continue
+                if profile.code=='GE':metres=metres.replace(' м',' m')
                 put(q,d,sp,icon(kind,metres,out,vfs),kind)
         except Exception:log.warning('RU service data unavailable',exc_info=True)
     if frames:

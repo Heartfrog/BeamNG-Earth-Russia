@@ -26,6 +26,7 @@ def clearance(r,p):
     return np.linalg.norm(rel-edges*d[:,None],axis=1).min()
 
 def choose(s,box):
+    if (getattr(s,'ru_zone',None) or '').startswith('GE_'):return 0
     if s.cls not in ('church','chapel','cathedral') or s.holes or s.min_h or s.deck or s.portal:return 0
     if s.roof not in ('flat','gabled','hipped') or not 3<=s.height<=32 or s.steeple not in ('spire','campanile',False,None):return 0
     c,u,a,b=box

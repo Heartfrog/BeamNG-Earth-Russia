@@ -37,10 +37,10 @@ with tempfile.TemporaryDirectory() as td:
     airports=set();rings=set()
     for cc,lat,lon,label,shield in [
             ('RU',55.75,37.62,'АЭРОПОРТ','ru'),('BY',53.90,27.56,'АЭРАПОРТ','by'),
-            ('UA',50.45,30.52,'АЕРОПОРТ','ua_red')]:
+            ('GE',41.71,44.8,'აეროპორტი','ge'),('UA',50.45,30.52,'АЕРОПОРТ','ua_red')]:
         frame=geodesy.EnuFrame(lat,lon)
         profile=guides.PROFILES[cc]
-        routes=Layer(ids=list('0123'),attrs={'routes_txt':[cc+':national|M06|0|1']*4})
+        routes=Layer(ids=list('0123'),attrs={'routes_txt':[cc+(':national|ს1|0|1' if cc=='GE' else ':national|M06|0|1')]*4})
         layers={'road_routes':routes}
         pics=run(frame,pav,layers)
         assert len(pics)==1 and rings.isdisjoint(pics),pics
@@ -61,7 +61,7 @@ with tempfile.TemporaryDirectory() as td:
         assert all(len(arms)==2 for arms in signs(three,layers))
         assert any((0,'',label) in arms for arms in signs(three,{'places':point}))
         y,x,_=frame.enu_to_geodetic(4500.,128.,0.)
-        name=dict(RU='ТУЛА',BY='МІНСК',UA='КИЇВ')[cc]
+        name=dict(GE='თბილისი',RU='ТУЛА',BY='МІНСК',UA='КИЇВ')[cc]
         towns=guides.ds.Places(dict(places=[dict(lon=x,lat=y,name=name,cc=cc,**{'class':'town'})]))
         named=signs(three,{},towns)
         assert len(named)==2 and any((0,'',name) in arms for arms in named),named

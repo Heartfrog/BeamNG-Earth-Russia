@@ -7,6 +7,7 @@ log=logging.getLogger('earthd.roundabout')
 LANDMARKS={
     'RU':('ВОКЗАЛ','АВТОВОКЗАЛ','СТАДИОН','БОЛЬНИЦА','ПОРТ'),
     'BY':('ВАКЗАЛ','АЎТАВАКЗАЛ','СТАДЫЁН','БАЛЬНІЦА','ПОРТ'),
+    'GE':('სადგური','ავტოსადგური','სტადიონი','საავადმყოფო','პორტი'),
     'UA':('ВОКЗАЛ','АВТОВОКЗАЛ','СТАДІОН','ЛІКАРНЯ','ПОРТ')}
 CATEGORIES={'train_station':0,'railway_station':0,'bus_station':1,'stadium':2,
             'hospital':3,'ferry_terminal':4,'airport':5,'airport_terminal':5,'international_airport':5}

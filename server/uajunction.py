@@ -70,6 +70,7 @@ def boards(md,frame,tx,ty,pav,profile,places=None):
             if -v@ahead>.88:yield q[:2],-v,sp,exits
 
 def face(arms,out,vfs,profile):
+    import georgia
     style=profile.style
     from PIL import Image,ImageFont,ImageDraw
     import imagery
@@ -93,8 +94,11 @@ def face(arms,out,vfs,profile):
             else:
                 g.line((512,415,512,290),'white',34)
                 g.polygon([(512,245),(462,315),(562,315)],'white')
-                cx,cy=512,161 if label else 111
-            if label:
+                cx,cy=512,(177 if profile.code=="GE" else 161) if label else 111
+            if label and profile.code=='GE':
+                georgia.pair(g,cx,(253 if ref else 313) if side else (71 if ref else 122),
+                             label,415 if side else 885,85 if ref and not side else 134)
+            elif label:
                 width=426 if side else 906
                 y=(286 if ref else 354) if side else (62 if ref else 132)
                 font=ImageFont.truetype(ds.FONTS[1],68)
@@ -110,7 +114,11 @@ def face(arms,out,vfs,profile):
                     g.text((cx,y+60*i),part,'white',font=font,anchor='mm')
             if ref:
                 color=colors[ref]
-                g.rounded_rectangle((cx-159,cy-59,cx+159,cy+59),14,fill=tuple(color),outline='white',width=7)
+                half=48 if profile.code=="GE" and not side and label else 59
+                g.rounded_rectangle((cx-159,cy-half,cx+159,cy+half),14,fill=tuple(color),outline='white',width=7)
+                if profile.code=='GE':
+                    georgia.text(g,(cx,cy-4),ref,282,68 if half==48 else 80)
+                    continue
                 font=ImageFont.truetype(ds.FONTS[1],86)
                 if font.getlength(ref)>290:
                     font=ImageFont.truetype(ds.FONTS[1],int(86*290/font.getlength(ref)))

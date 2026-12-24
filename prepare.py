@@ -41,7 +41,23 @@ def build():
         localized=(localized.replace("names.common['be'] AS name_be,", "names.common['be'] AS name_be, names.common['uk'] AS name_uk,")
                    .replace('"name_be", "src_dataset"', '"name_be", "name_uk", "src_dataset"')
                    .replace("CASE WHEN country='BY'",r"""CASE WHEN country='UA' THEN coalesce(nullif(names.common['uk'],''),names.\"primary\") WHEN country='BY'"""))
+    if "AS name_ka" not in localized:
+        localized=(localized.replace("names.common['uk'] AS name_uk,", "names.common['uk'] AS name_uk, names.common['ka'] AS name_ka,")
+                   .replace('"name_uk", "src_dataset"', '"name_uk", "name_ka", "src_dataset"')
+                   .replace("CASE WHEN country='UA'",r"""CASE WHEN country='GE' THEN coalesce(nullif(names.common['ka'],''),names.\"primary\") WHEN country='UA'"""))
     if localized!=source:data.write_text(localized,'utf8')
+    # Town entry and exit plates share the base game's pole, shape and exit slash.
+    entry=RUN/'server/townentry.py'
+    original=entry.read_text('utf8')
+    if "georgia.entry_lines" not in original:
+        patched=original.replace("        lines = split_scripts(name)", """        lines = split_scripts(name)
+        if country=='GE' and os.environ.get('BNE_PS_FLATS')=='russia':
+            import georgia
+            paired=georgia.entry_lines(name,local)
+            if paired:lines,local=paired,''""")
+        patched=patched.replace("    key = name if not local else name +", """    if country=='GE' and os.environ.get('BNE_PS_FLATS')=='russia':name='ge-pair1/'+name
+    key = name if not local else name +""")
+        if patched!=original:entry.write_text(patched,'utf8')
     for src in (ROOT/'server').rglob('*'):
         if src.is_file() and src.suffix in ('.py','.bin','.json'):
             dst=RUN/src.relative_to(ROOT)

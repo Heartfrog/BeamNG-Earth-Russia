@@ -82,7 +82,7 @@ for cc,local,want in [('BY','Гродна','Гродна'),('BY','','Гродн�
 no_mix=geodesy.EnuFrame(54.66,30.98)
 assert not ru.interior(no_mix,(-65000,-65000,65000,65000))
 assert set(rusigns.BY_FACES)==set(rusigns.FACES)
-for lat,lon,expected in [(53.91,27.55,'bne_by_lettering'),(55.75,37.62,'bne_ru_lettering')]:
+for lat,lon,expected in [(41.71,44.8,'bne_ge_lettering'),(53.91,27.55,'bne_by_lettering'),(55.75,37.62,'bne_ru_lettering')]:
     frame=geodesy.EnuFrame(lat,lon)
     fuel=[dict(id='A',props=[dict(shape=gasstations.ITA_AWNING,pos=[20,20,1],scale=[1,1,1],yaw=32)])]
     result=rutransit.apply(tile(lat,lon,[sample(lat,lon,'school',3)]),[],[],frame,box,None,[],[],[],fuel)

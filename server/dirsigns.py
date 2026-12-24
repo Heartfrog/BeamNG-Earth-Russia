@@ -233,7 +233,11 @@ def _row_content(style, row, table, pl, factor, rounding, show_en, plates=True):
     for k in range(2, 5):
         if row[k] >= 0:
             network, ref = table.items[int(row[k])]
-            if style.get("ua"):
+            if style.get("ge"):
+                import georgia
+                ref=georgia.route(ref,network)
+                hit=georgia.shield(ref)
+            elif style.get("ua"):
                 import ukraine
                 ref=ukraine.route(ref,network)
                 hit=ukraine.shield(ref)
@@ -262,6 +266,9 @@ def _row_content(style, row, table, pl, factor, rounding, show_en, plates=True):
 
 def _face(out_dir, vfs_dir, style, plate_keys, kind, content, face):
     """(material name, vfs texture path, width m, height m) of a board's face: drawn once (by its hash)."""
+    if style.get('ge'):
+        import georgia
+        return georgia.board(out_dir,vfs_dir,style,kind,content)
     plates = [style["plates"][k] for k in plate_keys]
     board = style["board"][kind]
     flat = [*board["bg"], *board["ink"], *board["trim"], face["cap_m"], face["en_share"], face["min_w_m"],

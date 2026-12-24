@@ -3,7 +3,7 @@ from functools import lru_cache
 from pathlib import Path
 import math
 import numpy as np
-import countrybounds,works,arcade,belarus,ukraine
+import countrybounds,works,arcade,belarus,ukraine,georgia,gehomes
 MAT='bne_region'
 @lru_cache(1)
 def borders():
@@ -12,13 +12,13 @@ def borders():
 def country(lat,lon):
     if lat is None or lon is None or not 41<=lat<=82:return ''
     cc=borders().at(float(lat),float(lon))
-    return cc if cc in ('RU','BY','UA') else ''
+    return cc if cc in ('RU','BY','UA','GE') else ''
 
 def is_by(frame,box):
     return tile_country(frame,box)=='BY'
 
 def atlas(frame,box):
-    return {'UA':ukraine.ATLAS,'BY':belarus.ATLAS}.get(tile_country(frame,box))
+    return {'GE':georgia.ATLAS,'UA':ukraine.ATLAS,'BY':belarus.ATLAS}.get(tile_country(frame,box))
 
 def tile_country(frame,box):
     a,b,c,d=box
@@ -43,6 +43,7 @@ def interior(frame,box):
 @lru_cache(16384)
 def zone(y,x):
     if y is None or x is None or not 41<=y<=82:return ''
+    if 41<=y<=44 and 39<=x<=47 and country(y,x)=='GE':return georgia.zone(y,x)
     if 44<=y<=53 and 22<=x<=41 and country(y,x)=="UA":return ukraine.zone(y,x)
     if 51<=y<=56.4 and 23<=x<=33 and country(y,x)=="BY":return "Belarus"
     if x<0:x+=360
@@ -73,6 +74,7 @@ def choose(s,lo,hi):
     unknown=s.cls in ('',None,'building','yes')
     if s.cls in ('industrial','factory','manufacture','warehouse','hangar') and f<=4 and k%100<68:return 'works'
     if s.cls in ('shop','retail','supermarket','commercial','marketplace') and f<=(4 if z in ('Pacific','Sakhalin') else 2) and area<1050 and k%100<70:return 'shop'
+    if z in gehomes.STYLES:return gehomes.select(s,k,area,min(L),hi-lo)
     if s.shop or s.plain or s.windows is False or not 2.35<=s.height/f<=4.35:return ''
     if f<=2 and area<=280 and (s.cls in ('house','residential','detached','dacha','cabin','bungalow') or (unknown and area>=50)) and k%100<75 and hi-lo<2.8:return 'home'
     if not (unknown or s.cls in ('apartments','residential')) or f<2 or area<105:return ''
@@ -94,7 +96,7 @@ class Kit(works.Kit):
         ids=np.array([(3 if i>=100 else min(i//16,2))*len(colors)+j for i,j in zip(t,c)],np.int64)
         m.quads(np.asarray(p,float),uv,ids,[(materials.index(mat),tuple(bytes.fromhex(x))+(255,)) for mat in ((MAT,works.MAT,arcade.MAT,ukraine.FOLK) if max(t)>=100 else (MAT,works.MAT,arcade.MAT)) for x in colors])
 
-def pitched(a,r,top,hip,t,wall,col,steep):
+def pitched(a,r,top,hip,t,wall,col,steep,roof_col=0):
     L=np.linalg.norm(np.roll(r,-1,axis=0)-r,axis=1)
     A,B,C,D=np.roll(r,-int(L.argmax()),axis=0)
     u=(A+D)/2;v=(B+C)/2
@@ -105,7 +107,7 @@ def pitched(a,r,top,hip,t,wall,col,steep):
         tri=X is Y
         if tri:
             X=X+(x-y)*.001;Y=Y+(y-x)*.001
-        a.q([(*x,top),(*y,top),(*Y,high),(*X,high)],wall if tri and not hip else t,col if tri and not hip else 0)
+        a.q([(*x,top),(*y,top),(*Y,high),(*X,high)],wall if tri and not hip else t,col if tri and not hip else roof_col)
 
 def pipe(a,x,X,y,z,r):
     for i in range(8):
@@ -114,6 +116,8 @@ def pipe(a,x,X,y,z,r):
 
 def draw(m,s,r,z0,top,lite,materials,kind,tok=None):
     z=s.ru_zone;k=seed(s);a=Kit(lite)
+    if z in gehomes.STYLES and kind in ('home','gallery','extensions'):
+        return gehomes.draw(m,s,r,z0,top,lite,materials,kind,k,tok)
     podillia=z=='Podillia'
     painted=(z=='Petrykivka' and k//100%100<48) or (podillia and k//100%100<22)
     if z in ('Petrykivka','Podillia','Polissia'):z='Dnipro'
@@ -295,7 +299,7 @@ def gantry(m,r,z0,top,H,lite,materials,tok):
     return True
 
 # Approximate urban cores in degrees and km. Preserve the original mix here.
-HUBS=belarus.HUBS+ukraine.HUBS+(
+HUBS=georgia.HUBS+belarus.HUBS+ukraine.HUBS+(
     (55.75,37.62,46), (59.94,30.32,35), (43.59,39.73,33), # Moscow, St Petersburg, Sochi
     (55.03,82.92,23), (56.84,60.61,22), (55.79,49.12,21), # Novosibirsk, Ekaterinburg, Kazan
     (56.33,44.00,20), (55.16,61.40,19), (53.20,50.15,20),

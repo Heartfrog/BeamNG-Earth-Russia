@@ -6,7 +6,7 @@ import russian,yards
 
 MAT='bne_village_verge'
 # Picket share, drainage share, street palette share.
-PROFILES={'UA':(62,53,48),'RU':(59,56,28),'BY':(69,49,68)}
+PROFILES={'GE':(20,55,51),'UA':(62,53,48),'RU':(59,56,28),'BY':(69,49,68)}
 
 def prepare(items,frame,box,walks,drives,props,lines,ground,bands=None):
     candidates=[s for s,_,_ in items if s.ps_yard and isinstance(getattr(s,'rural',None),tuple)]

@@ -1,5 +1,5 @@
 """Address plaques in building-local coordinates. No invented house numbers."""
-import re,logging,belarus,russian,ukraine
+import re,logging,georgia,belarus,russian,ukraine
 import numpy as np
 import ruaddressdata as data, rusigns
 MAT='bne_ru_addresses'
@@ -22,10 +22,13 @@ def valid(s):
 
 def plaque(center,normal,label,num,style=0,scale=1.,back=False):
     # UV cells are padded, with separate strips for the enamel and border.
+    ge=bool(re.search('[ა-ჰ]',label))
+    if ge:style%=2
     pos=[];uv=[];n=np.r_[normal,0.];u=np.array([-n[1],n[0],0.]);v=np.array([0.,0.,1.])
     def quad(x,y,w,h,z,ch,paint=None):
         color=style if paint is None else paint
-        i=CHARS.index(ch)
+        if ge and 'A'<=ch<='Z':color+=2
+        i=(georgia.GLYPHS[color//2] if ge else CHARS).index(ch)
         R=.35 if ch in ' _' else .465
         a,b=i%8+.5,i//8+.5
         for j,k in [(-1,-1),(1,-1),(1,1),(-1,1)]:
@@ -54,7 +57,10 @@ def plaque(center,normal,label,num,style=0,scale=1.,back=False):
     split=min(1.08,.18+.17*len(num)) if num else 0
     field=W-.084-split
     side=-1 if style==2 else 1
-    if len(label)>16 and ' ' in label:
+    if ge:
+        text(label,-side*split/2,.119,.214,field,.238)
+        text(georgia.latin(label).upper(),-side*split/2,-.119,.206,field,.238)
+    elif len(label)>16 and ' ' in label:
         cut=min((j for j,c in enumerate(label) if c==' '),key=lambda j:abs(j-len(label)/2))
         for line,y in [(label[:cut],.119),(label[cut+1:],-.119)]:
             text(line,-side*split/2,y,.214,field,.238)
@@ -138,7 +144,8 @@ class Batch:
     def __init__(self,md,frame,box):
         by=russian.is_by(frame,box)
         ua=russian.tile_country(frame,box)=='UA'
-        normalize=ukraine.street if ua else belarus.street if by else street
+        self.ge=russian.tile_country(frame,box)=='GE'
+        normalize=georgia.street if self.ge else ukraine.street if ua else belarus.street if by else street
         aliases={}
         self.signs=[];self.labels=[]
         origin=np.asarray(box[:2])
@@ -157,13 +164,13 @@ class Batch:
                 hi=road.coord_off[road.ring_off[road.part_off[j+1]]]
                 if not mask[lo:hi].any():continue
                 label=normalize(name)
-                attr='name_uk' if ua else 'name_be'
-                if (by or ua) and attr in road.attrs:
+                attr='name_ka' if self.ge else 'name_uk' if ua else 'name_be'
+                if (by or ua or self.ge) and attr in road.attrs:
                     local=normalize(road.attrs[attr][j])
-                    if valid(local):
+                    if self.valid(local):
                         aliases.setdefault(label,set()).add(local)
                         label=local
-                if not valid(label) or (not by and not ua and any(c in label for c in CHARS[CHARS.index('_')+1:])):continue
+                if not self.valid(label) or (not self.ge and not by and not ua and any(c in label for c in CHARS[CHARS.index('_')+1:])):continue
                 for part in road.parts(j,xy):
                     for line in part:
                         if len(line)<2:continue
@@ -178,7 +185,13 @@ class Batch:
             for j in ids:
                 name=normalize(rows[j][2])
                 if len(aliases.get(name,()))==1:name=next(iter(aliases[name]))
-                self.addresses.append((name,number(rows[j][3])))
+                num=number(rows[j][3])
+                if self.ge and not re.fullmatch('[0-9/-]+',num):num=''
+                self.addresses.append((name,num))
+
+    def valid(self,label):
+        if self.ge:return 2<=len(label)<=32 and all(c in georgia.GLYPHS[0] for c in label)
+        return valid(label)
 
     def visit(self,item,mesh):
         s,lo,hi=item
@@ -196,7 +209,7 @@ class Batch:
         pts,dist=nearest(mid,self.a,self.b)
         if addr:
             label,num=next(iter(addr))
-            if not valid(label) or not num:return
+            if not self.valid(label) or not num:return
             choices=np.flatnonzero(self.names==label)
             if not len(choices):return
             j=choices[dist[choices].argmin()]
