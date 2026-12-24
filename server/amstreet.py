@@ -21,7 +21,7 @@ def mesh(jobs,Mesh,mats,lite=False,collision=False):
     if not a.faces:return
     m=Mesh()
     if collision:a.flush(m,mats,(mats.index(works.MAT),(255,255,255,255)))
-    else:flush(a,m,mats,st.COL)
+    else:flush(a,m,mats,st.COL+'bda368 d9bf79 a99e53 809544 567933 92ac53'.split())
     p,u,t,mi,col=m.arrays()
     return p,u,t,mi,mats,col
 
@@ -31,6 +31,11 @@ def draw(a,kind,w,g,k,solid):
     accent=(6,4,3,8)[(k//5)%4]
     def box(x,X,y,Y,z,Z,col=1,t=0):a.solid(x,X,y,Y,g+z,g+Z,t,col)
     def face(x,X,y,z,Z,t):a.panel(x,X,y,g+z,g+Z,t+16)
+    if kind=='am_grass':
+        if not solid:
+            from amland import grass
+            grass(a,g,k,int(w))
+        return
     if kind=='am_ad':
         for x in ((0,) if k%2 else (-1.48,1.48)):
             box(x-.15,x+.15,-.15,.15,-.6,3.45)
@@ -115,7 +120,7 @@ def draw(a,kind,w,g,k,solid):
                 box(x,x+.17,-.77,-.58,1.36,1.63,5 if i%3 else 8)
                 box(x,x+.17,-.77,-.58,1.63,1.67,0)
     face(-.75,.75,.965,.17,.74,24+k%4)
-def plan(box,lines,props,park,obstacles,rings,boxes,fuel,ground,bands,walks=()):
+def plan(box,lines,props,park,obstacles,rings,boxes,fuel,ground,bands,walks=(),region=0):
     import fast,furniture,islands
     if not lines:return []
     origin=np.array(box[:2])
@@ -169,5 +174,9 @@ def plan(box,lines,props,park,obstacles,rings,boxes,fuel,ground,bands,walks=()):
             if not np.isfinite(z).all() or np.ptp(z[:-1])>(.65 if board else .32) or abs(z[-1]-z[0])>1:continue
             kind='am_ad' if board else 'am_kiosk' if sp.urban else 'am_fruit'
             jobs.append((kind,q-origin,u,6. if board else 4.,z[0],k>>8))
-            if len(jobs)>=4:return jobs
+            if len(jobs)>=4:break
+        if len(jobs)>=4:break
+    if region:
+        from amland import verges
+        jobs+=verges(region,box,lines,roads,drives,objects,spans,stations,ground,bands,widths,circles,jobs)
     return jobs

@@ -2,6 +2,12 @@
 
 Start with [the player guide](README.md), then check `git status --short` and `git log -5 --oneline`. Keep updates in this repository. The long-term goal is worldwide coverage, with shared generators and country-specific language, designs and placement.
 
+## Armenia • landscapes
+
+Road cache v30, vegetation identity amland 1. prepare.py patches only the isolated 1.11.5 vegetation runtime. server/amland.py applies point-level country checks to canopy, shrub, rock and orchard changes. Preserve the native masks, provenance and mapped vines. Additional native deciduous trees simulate orchard crops, with poplars at some field edges. Generic farmland needs a road nearby, clear pixels, an eligible region and a deterministic parcel selection. The road-tile hook in rutransit and amstreet adds non-colliding grass after drawn ground resolves. Region thresholds are separate from the building profile to avoid changing residential models.
+
+check_amland.py covers a synthetic native vegetation build, missing neighbour fallback, country and terrain bands, field holes, road and building exclusions, repeatability and street meshes. docs/armenia-landscape.png plots the test coordinates. Check long-distance blending and seasonal appearance in BeamNG.
+
 ## Armenia • street furniture and roadside trade
 
 Cache v29. server/blockworker.py passes am_roads into rutransit.apply after mountain geometry. Require amguides.interior and keep the generic estate and courtyard passes off for Armenia. server/amstreet.py uses ENU for clearance and tile-local positions for mesh generation. ruhomes.station_mesh decorates three existing canopy types. Do not mutate fuel props or remove shelter rows before successful mesh attachment.

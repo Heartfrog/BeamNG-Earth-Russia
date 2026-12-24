@@ -168,7 +168,11 @@ def apply(bld,props,lines,frame,box,elev,items,rings,drives,fuel=(),context=None
     jobs,taken=stops(props,lines,frame,origin,am)
     if am:
         try:
-            jobs+=amstreet.plan(box,am_roads,props,context[2],drives,rings,boxes,fuel,context[1],context[3],context[0])
+            import amland
+            lat,lon,_=frame.enu_to_geodetic((box[0]+box[2])/2,(box[1]+box[3])/2,0.)
+            amland.street(props,lat,lon)
+            jobs+=amstreet.plan(box,am_roads,props,context[2],drives,rings,boxes,fuel,context[1],context[3],
+                               context[0],int(amland.profiles(lat,lon)))
         except Exception:
             st.logging.getLogger('earthd.transit').exception('Armenian roadside trade skipped')
     else:
@@ -226,6 +230,7 @@ def apply(bld,props,lines,frame,box,elev,items,rings,drives,fuel=(),context=None
         import belarus
         near,far=belarus.local_mesh(near,atlas),belarus.local_mesh(far,atlas)
     for kind,c,u,w,g,k in jobs:
+        if kind=='am_grass':continue
         if am:
             r=abs(u)*w/2+abs(u[::-1])*1.3
             guards.append([*(origin+c-r),g-.6,*(origin+c+r),g+(6.2 if kind=='am_ad' else 3)])

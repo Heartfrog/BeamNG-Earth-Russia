@@ -8,6 +8,24 @@ This unofficial add-on works with **BeamNG.Earth 1.11.5 beta** on Windows. Use *
 
 ## Armenia • Հայաստան
 
+### Vegetation and landscape
+
+Enable trees and vegetation for the regional planting pass. Enable **Buildings** for the additional street-tree mix and grass tufts. Restart the add-on after updating so the launcher prepares the vegetation module and refreshes the scenery cache.
+
+| Area | What to look for |
+| --- | --- |
+| Yerevan | Taller poplars among street trees and straw-coloured verge grass |
+| Ararat Valley | Short orchard rows, poplar windbreaks and mapped vineyards |
+| Northern Armenia | More broadleaf canopy, denser undergrowth and green verges |
+| Lake Sevan | Sparse trees on open grass and scrub, with woodland retained |
+| Southern Armenia | Dry shrubs, larger rock props and scattered orchard strips |
+
+The climate bands are approximate. The western uplands keep the base vegetation mix. The add-on uses short deciduous trees to suggest apricot orchards. It keeps BeamNG.Earth’s vineyard rows and adds orchard strips to a selection of mapped farmland near roads. Actual crops are unknown. The planting pass checks map masks for roads, buildings, water and paving. Missing neighbouring data can prevent extra planting.
+
+![Plan view of a synthetic field with 122 orchard trees and 10 windbreak poplars](docs/armenia-landscape.png)
+
+This diagram plots the generated points in a test field. It shows the gaps reserved for the road, a building and a hole in the agricultural polygon.
+
 ### Street furniture and roadside trade
 
 ![Armenian concrete shelters, small kiosks, fruit stands, billboards and a petrol canopy surround](docs/armenia-street.png)

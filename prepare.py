@@ -60,6 +60,34 @@ def build():
         patched=patched.replace("    key = name if not local else name +", """    if country=='GE' and os.environ.get('BNE_PS_FLATS')=='russia':name='ge-pair1/'+name
     key = name if not local else name +""")
         if patched!=original:entry.write_text(patched,'utf8')
+    # Keep the base vegetation masks, map layers, provenance and tile serialization.
+    vegetation=RUN/'server/vegetation.py'
+    original=vegetation.read_text('utf8')
+    if 'amland.landscape(' not in original:
+        key='        return ident\n\n    def _folder'
+        anchor='        if natural.VEG_ON:              # (the sources, natural.S_*'
+        if key not in original or anchor not in original:
+            raise RuntimeError('Unsupported BeamNG.Earth vegetation module')
+        patched=original.replace(key,"        if os.environ.get('BNE_PS_FLATS')=='russia':ident['amland']=1\n"+key)
+        patched=patched.replace(anchor,"""        if (lon1>43.4 and lon0<46.7 and lat1>38.8 and lat0<41.35
+                and os.environ.get('BNE_PS_FLATS')=='russia'):
+            try:
+                import amland
+                tree,scatter,edge,planted,hedges,rows,bales=amland.landscape(
+                    bounds,None if getattr(self._tl,"short",False) else lu,chm,blocked,paved,road,orchard,vines,lc,
+                    tree,scatter,edge,planted,hedges,rows,bales)
+            except Exception:
+                self._short()
+                log.exception('Armenian vegetation skipped')
+"""+anchor)
+        scatter='        sandy = np.flatnonzero(free & (u < pr + pb)'
+        if scatter not in patched:raise RuntimeError('Unsupported vegetation scatter module')
+        patched=patched.replace(scatter,"""        if (lon1>43.4 and lon0<46.7 and lat1>38.8 and lat0<41.35
+                and os.environ.get('BNE_PS_FLATS')=='russia'):
+            import amland
+            amland.scatter_rates(lon,lat,cls,free,u,pb,pr)
+"""+scatter)
+        vegetation.write_text(patched,'utf8')
     for src in (ROOT/'server').rglob('*'):
         if src.is_file() and src.suffix in ('.py','.bin','.json'):
             dst=RUN/src.relative_to(ROOT)
