@@ -1393,5 +1393,26 @@
       }
     ],
     "class": "Material"
+  },
+  "bne_az_culture": {
+    "name": "bne_az_culture",
+    "mapTo": "bne_az_culture",
+    "version": 1.5,
+    "persistentId": "65e85cc9-4689-54e5-8e4c-b3a523c85dd8",
+    "Stages": [
+      {
+        "baseColorMap": "/levels/beamng_earth/art/shapes/beamngEarth/bne_az_culture.color.png",
+        "baseColorFactor": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "roughnessFactor": 0.62,
+        "metallicFactor": 0,
+        "vertColor": true
+      }
+    ],
+    "class": "Material"
   }
 }

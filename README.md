@@ -8,6 +8,26 @@ This unofficial add-on works with **BeamNG.Earth 1.11.5 beta** on Windows. Use *
 
 ## Azerbaijan • Azərbaycan
 
+### Mosques, minarets, mausoleums and caravanserais
+
+Enable **Buildings** and choose a nearby street to explore these locations. The coordinates mark the buildings themselves.
+
+| Area | Coordinates | Suggested sights |
+| --- | --- | --- |
+| Bakı | 40.37210, 49.82868 | Təzəpir Mosque, gold dome and paired minarets |
+| Bakı | 40.42914, 49.82424 | Heydar Mosque and its separately mapped central dome |
+| Şamaxı | 40.62676, 48.64362 | Juma Mosque and two detached minarets |
+| Gəncə | 40.67752, 46.35887 | Şah Abbas Mosque in red brick |
+| Naxçıvan | 39.20602, 45.40671 | Ten-sided Möminə Xatun Mausoleum |
+| Şəki | 41.20105, 47.19361 | Upper caravanserai |
+| Şəki | 41.20073, 47.19137 | Lower caravanserai |
+
+![Azerbaijani architecture, offline mesh previews](docs/azerbaijan-culture.png)
+
+Seven general mosque designs range from pitched village halls to four-minaret complexes. Materials, dome profiles and balconies vary by footprint and seed. The caravanserais have open courts and drive-through gates. Only the exterior architecture is modelled. The designs are stylised, including the [Nakhchivan tilework](https://azerbaijan.travel/mausoleum-momine-khatin-at-nakhchivan) and [Şəki courtyard buildings](https://visitsilkroad.org/destination/sheki-caravanserai/).
+
+Models require compatible map evidence and space. Complex, missing or steep footprints may retain the original scenery. The offline site index in `server/data/az_culture.json` contains modified data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). See `pack_az_culture.py` for source queries and conversion.
+
 ### Bakı • Old City and skyline
 
 With **Buildings** enabled, try these areas. Coordinates identify the scenery, so choose a nearby street for spawning.

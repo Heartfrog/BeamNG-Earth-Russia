@@ -2,6 +2,12 @@
 
 Start with [the player guide](README.md), then check `git status --short` and `git log -5 --oneline`. Keep updates in this repository. The long-term goal is worldwide coverage, with shared generators and country-specific language, designs and placement.
 
+## Azerbaijan • religious architecture and caravanserais
+
+Road cache v35. server/azculture.py checks mapped points inside the ring or way and relation bounds centres, then checks building use, geometry and terrain. The category overrides Baku streets and residential replacement. Generic religious tags alone are insufficient. A point is a placement hint, not a guaranteed building. Include server/data/az_culture.json in releases. Coordinates, type and source ID are from the Overpass exports listed in pack_az_culture.py. The atlas generator is make_az_culture.py.
+
+check_azculture.py verifies the style pools, special sites, near and skyline meshes, country exclusions and gate clearance. Offline OpenStreetMap tests matched both Şəki relations (3724124 and 4819263), Təzəpir, Şah Abbas, the two Heydar footprints, the Şamaxı hall and separate minarets, and Möminə Xatun. The narrow irregular Multani footprint (299450010) intentionally retains the standard model. Inspect near streets in game after restarting. Terrain and local map revisions can differ.
+
 ## Azerbaijan • Baku and İçərişəhər
 
 Road cache v34. server/baku.py matches six sites using the actual footprint bounds centre and area. The tile centre is only a coarse filter. The surrounding podium stays separate. Keep named landmarks out of random pools and preserve their rings through _sky_simplify. The special skyline renderer draws the silhouettes in _sky_mesh as well as build. The Crescent Hotel uses a continuous arch for near, far and collision geometry.
