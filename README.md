@@ -8,6 +8,14 @@ This unofficial add-on works with **BeamNG.Earth 1.11.5 beta** on Windows. Use *
 
 ## Armenia • Հայաստան
 
+### Street furniture and roadside trade
+
+![Armenian concrete shelters, small kiosks, fruit stands, billboards and a petrol canopy surround](docs/armenia-street.png)
+
+Enable **Buildings** for Soviet-style concrete bus shelters with benches, Armenian stop signs and four mountain mosaics. The two shapes use the base mod’s shelter locations. Enable **Gas stations** as well for red ԱՐԵՎ and teal ՎԱՆ canopy surrounds at compatible fuel stations. The preview shows the added trim alone. The original roof, pumps and refuelling areas stay in place.
+
+Look for newspaper, coffee and bread kiosks in towns. Outside built-up areas, striped stalls sell fruit or honey. Double-sided billboards draw from 12 original Armenian advertisements. These decorations use reproducible roadside positions and check for free space, terrain slope, parking and nearby roads. They do not represent verified business locations. Motorways are excluded from this roadside trade pass.
+
 ### Road signs and mountain highways
 
 ![Sample Armenian and Latin sign layouts for junctions, roundabouts, monasteries and mountain passes](docs/armenia-roads.png)

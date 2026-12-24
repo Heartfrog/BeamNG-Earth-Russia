@@ -1309,5 +1309,26 @@
       }
     ],
     "class": "Material"
+  },
+  "bne_am_street": {
+    "name": "bne_am_street",
+    "mapTo": "bne_am_street",
+    "version": 1.5,
+    "persistentId": "506a90e7-8fa0-560e-9a18-e5a7a6b27c23",
+    "Stages": [
+      {
+        "baseColorMap": "/levels/beamng_earth/art/shapes/beamngEarth/bne_am_street.color.png",
+        "baseColorFactor": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "roughnessFactor": 0.62,
+        "metallicFactor": 0,
+        "vertColor": true
+      }
+    ],
+    "class": "Material"
   }
 }

@@ -2,6 +2,12 @@
 
 Start with [the player guide](README.md), then check `git status --short` and `git log -5 --oneline`. Keep updates in this repository. The long-term goal is worldwide coverage, with shared generators and country-specific language, designs and placement.
 
+## Armenia • street furniture and roadside trade
+
+Cache v29. server/blockworker.py passes am_roads into rutransit.apply after mountain geometry. Require amguides.interior and keep the generic estate and courtyard passes off for Armenia. server/amstreet.py uses ENU for clearance and tile-local positions for mesh generation. ruhomes.station_mesh decorates three existing canopy types. Do not mutate fuel props or remove shelter rows before successful mesh attachment.
+
+make_am_street.py regenerates bne_am_street and registers the material. Tiles 0–11 are ads, 12–15 mosaics and 16–31 lettering. The kit adds 16 to artwork indices. check_amstreet.py exercises near and far geometry, collision, parked vehicles, access roads, slopes, country gating, both fuel colours and canopy types. Check real placements in game after restarting the launcher.
+
 ## Armenia • roads and guides
 
 Cache v28. Keep Armenia independent of the broad Russian street furniture switch. server/amguides.py checks nine tile locations, normalizes references and generates heritage and summit boards. pack_am_guides.py builds the offline index from four Overpass exports, including the two faith and monastery exports documented in pack_am_culture.py. The current bundle contains 947 town spellings, 73 monastery sites and 11 passes. prepare.py prefers Armenian locality names in new queries.

@@ -1729,7 +1729,7 @@ def _md_versions(buildings=False):
 def _plate_key(frame,box,cache_dir=None):
     if os.environ.get('BNE_PS_FLATS')!='russia':return None
     import ruaddressdata
-    return 'ru-by-ua-ge-am-v28',ruaddressdata.stamp(cache_dir or getattr(getattr(_s,'md',None),'cache_dir',None),frame,box)
+    return 'ru-by-ua-ge-am-v29',ruaddressdata.stamp(cache_dir or getattr(getattr(_s,'md',None),'cache_dir',None),frame,box)
 
 def _nyc_key(frame, box, cache_dir=None):
     """New York's shard datasets' identities (nycmassing's setbacks, nyctanks' tanks) for the key of a tile that draws
@@ -2630,6 +2630,14 @@ def _tile_parts(mark, frame, tile, zoom, g, buildings, left_hand, mph, gas_stati
                 bld=geroads.attach(bld,road_jobs,box)
             except Exception:
                 log.exception('Armenian mountain roads skipped')
+            try:
+                bld=rutransit.apply(bld,props,lines,frame,box,elev,items,rings,
+                    drives+rail_decks+guardrail_decks+[dict(n=r[0],w=2*r[1]) for r in lines
+                        if len(r)>2 and r[2] in ('service','track','driveway')],fuel,
+                    context=(walks if walks_raw is None else walks_raw,lambda xy:roadmeshmod.drawn_ground(frame,drawn,xy,q),park,bands),
+                    am_roads=near_roads)
+            except Exception:
+                log.exception('Armenian street furniture skipped')
         if rutransit.st.inside(frame,box):
             try:
                 import highwaydetail

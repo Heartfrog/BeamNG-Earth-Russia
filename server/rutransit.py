@@ -70,7 +70,7 @@ def draw(a,kind,w,g,k,collision):
         else:
             for x in (-h+.18,h-.26):block(x,x+.08,.51,.59,.08,2.38,1)
 
-def stops(props,lines,frame,origin):
+def stops(props,lines,frame,origin,am=False):
     import shelters
     dims={d.group:d for d in shelters.SHELTERS.values()}
     jobs=[];taken=set()
@@ -97,6 +97,7 @@ def stops(props,lines,frame,origin):
             kind='ge_glass' if k//7%100<(76 if town else 24) else 'ge_mosaic'
         if not town and cc=='UA':
             if k//4%100 < (65 if lon<27 else 30):kind='mosaic'
+        if am:kind='am_wing' if k%2 else 'am_mosaic'
         jobs.append((kind,p-origin,u,min(4.3 if town else 2.88,2*d.half),z-d.lift,k))
         taken.add(i)
     return jobs,taken
@@ -154,24 +155,36 @@ def courtyard(items,lines,origin,size,frame,elev,props,boxes,rings,drives):
             if len(result)==2:break
     return result
 
-def apply(bld,props,lines,frame,box,elev,items,rings,drives,fuel=(),context=None):
+def apply(bld,props,lines,frame,box,elev,items,rings,drives,fuel=(),context=None,am_roads=None):
     import buildings as b
     origin=np.array(box[:2])
     meshes,boxes,col=bld or ([],[],None)
-    jobs,taken=stops(props,lines,frame,origin)
-    try:
-        jobs+=courtyard(items,lines,origin,np.subtract(box[2:],origin),frame,elev,props,boxes,rings,drives)
-    except Exception:
-        st.logging.getLogger('earthd.transit').exception('Courtyard skipped')
+    am=am_roads is not None
+    render=st.mesh
+    if am:
+        import amguides,amstreet
+        if not amguides.interior(frame,box):return bld
+        render=amstreet.mesh
+    jobs,taken=stops(props,lines,frame,origin,am)
+    if am:
+        try:
+            jobs+=amstreet.plan(box,am_roads,props,context[2],drives,rings,boxes,fuel,context[1],context[3],context[0])
+        except Exception:
+            st.logging.getLogger('earthd.transit').exception('Armenian roadside trade skipped')
+    else:
+        try:
+            jobs+=courtyard(items,lines,origin,np.subtract(box[2:],origin),frame,elev,props,boxes,rings,drives)
+        except Exception:
+            st.logging.getLogger('earthd.transit').exception('Courtyard skipped')
     import ruhomes
     ge=frame is not None and st.russian.tile_country(frame,box)=='GE' and st.russian.interior(frame,box)
     occupied=set()
     if ge and context and context[2]:
         import gestreet
         occupied=gestreet.vans(context[2],origin,frame,box,jobs,context[1])
-    fascia=ruhomes.station_mesh(fuel,origin,b,False,ge)
+    fascia=ruhomes.station_mesh(fuel,origin,b,False,ge,am)
     additions=None
-    if context is not None:
+    if not am and context is not None:
         try:
             import estate
             features,paths,reserved=estate.plan(frame,box,items,lines,rings,drives,props,boxes,jobs,context)
@@ -184,9 +197,9 @@ def apply(bld,props,lines,frame,box,elev,items,rings,drives,fuel=(),context=None
     candidates={id(p) for w in (context[0] or ()) for p in w.get('ge_palms',())} if context else set()
     palms=[i for i,p in enumerate(props) if id(p) in candidates][:32] if candidates else []
     if not jobs and fascia is None and additions is None and not palms:return bld
-    near=st.mesh(jobs,b.Mesh,b.MATERIALS)
-    far=st.mesh(jobs,b.Mesh,b.MATERIALS,lite=True)
-    extra=st.mesh(jobs,b.Mesh,b.MATERIALS,collision=True)
+    near=render(jobs,b.Mesh,b.MATERIALS)
+    far=render(jobs,b.Mesh,b.MATERIALS,lite=True)
+    extra=render(jobs,b.Mesh,b.MATERIALS,collision=True)
     guards=[]
     if additions is not None:
         def join(a,bmesh):
@@ -197,7 +210,7 @@ def apply(bld,props,lines,frame,box,elev,items,rings,drives,fuel=(),context=None
         extra=join(extra,additions[2])
         guards.extend(additions[3])
     if fascia is not None:
-        distant=ruhomes.station_mesh(fuel,origin,b,True,ge)
+        distant=ruhomes.station_mesh(fuel,origin,b,True,ge,am)
         near=b._concat([near,fascia]) if near is not None else fascia
         far=b._concat([far,distant]) if far is not None else distant
     if palms:
@@ -213,6 +226,10 @@ def apply(bld,props,lines,frame,box,elev,items,rings,drives,fuel=(),context=None
         import belarus
         near,far=belarus.local_mesh(near,atlas),belarus.local_mesh(far,atlas)
     for kind,c,u,w,g,k in jobs:
+        if am:
+            r=abs(u)*w/2+abs(u[::-1])*1.3
+            guards.append([*(origin+c-r),g-.6,*(origin+c+r),g+(6.2 if kind=='am_ad' else 3)])
+            continue
         radius=abs(u)*w/2+abs(u[::-1])*(3 if kind=='court' else 1.2 if kind=='ge_van' else .72)
         guards.append([*(origin+c-radius),g-.4,*(origin+c+radius),g+2.7])
     import roads
