@@ -8,7 +8,7 @@ from pathlib import Path
 from check_amborder import plan
 
 def checks():
-    sites=rb.SITES[rb.AZ_START:]
+    sites=rb.SITES[rb.AZ_START:rb.KZ_START]
     assert len(sites)==len({s[3] for s in sites})==13
     assert tuple(BOARDS)==rb.AZ_ROWS and {s[2] for s in sites}==set(BOARDS)
     assert 'Ə' in BOARDS['AM'][0]

@@ -2,6 +2,12 @@
 
 Start with [the player guide](README.md), then check `git status --short` and `git log -5 --oneline`. Keep updates in this repository. The long-term goal is worldwide coverage, with shared generators and country-specific language, designs and placement.
 
+## Kazakhstan • border crossings
+
+Road cache v50. server/data/kz_crossings.json holds 58 Kazakhstan-side anchors, one per selected road facility, with source node IDs from [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright). Each row holds latitude, longitude, neighbour code, local label and node ID. The [Kazakhstan State Revenue Committee update](https://www.gov.kz/org/kgd/press/news/details/1336627?lang=en) informed the choice to retain Жібек жолы despite a closure note in the map snapshot. Нұр Жолы uses the western registration point where opposing approaches are within the paired-road search radius.
+
+Keep KZ (Russian host) separate from KZ-RU (Kazakhstan host) in server/ruborder.py. Russia's existing approach sites retain their atlas. Run `python make_kz_border.py` on Windows with Segoe UI Bold and Microsoft YaHei Bold to regenerate the baked textures. Maintain BOARDS in KZ_ROWS order. Run check_kzborder.py and check_azborder.py for anchors, languages, near and distant meshes, split roads, tile ownership, collision and mixed-host regression checks.
+
 ## Kazakhstan • vegetation and landscapes
 
 server/kzland.py samples the base climate grid and WorldCover. blockworker.paint runs the ground treatment before natural overrides, fields, lots and roads. The border check uses the bundled country index with a padded sample grid for dense local batches and per-point classification on mixed patches. Vegetation cache identity includes kzland=1. prepare.py patches both older prepared runtimes and the base 1.11.5 vegetation module. Test with check_kzland.py, check_azland.py and check_amland.py.

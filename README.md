@@ -8,6 +8,22 @@ This unofficial add-on works with **BeamNG.Earth 1.11.5 beta** on Windows. Use *
 
 ## Kazakhstan • Қазақстан
 
+### Border crossings
+
+Kazakhstan has **58 mapped checkpoint sites** across five borders. The canopy names both countries, with Kazakh on top and the neighbouring language below. Matching border-control signs appear above the booths. Turquoise roofs, gold trim and patterned panels mark the Kazakhstan side.
+
+| Border | Sites | Sign languages | Test location |
+| --- | ---: | --- | --- |
+| Russia | 35 | Kazakh and Russian | [Қайрақ · 54.000441, 61.638507](https://www.openstreetmap.org/node/1227763692) |
+| China | 6 | Kazakh and Simplified Chinese | [Нұр Жолы · 44.157718, 80.392033](https://www.openstreetmap.org/node/7333778305) |
+| Kyrgyzstan | 8 | Kazakh and Kyrgyz | [Қордай · 43.025583, 74.706280](https://www.openstreetmap.org/node/978220254) |
+| Uzbekistan | 8 | Kazakh and Uzbek | [Қапланбек · 41.456261, 69.206589](https://www.openstreetmap.org/node/332389741) |
+| Turkmenistan | 1 | Kazakh and Turkmen | [Темір баба · 41.924280, 52.661737](https://www.openstreetmap.org/node/2711630190) |
+
+![Kazakhstan border models and all five sign pairs](docs/kazakhstan-borders.png)
+
+Start with detailed buildings enabled and drive along the main approach. The planner can shift the station up to 155 m from its [mapped location](server/data/kz_crossings.json) to find a straight, clear section. It skips unsuitable roads or slopes. The raised gates and green arrows are game scenery and do not indicate real-world access. Location data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL 1.0.
+
 ### Vegetation and landscapes
 
 Restart **Start Russia.cmd** and enable vegetation and terrain surfaces. Try these drives with the same settings to see how the landscape changes.

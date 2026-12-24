@@ -45,12 +45,14 @@ def board(first,second,control,closed,rtl):
     return im
 
 def build(NAME=NAME,BOARDS=BOARDS,home='ՀԱՅԱՍՏԱՆ',control='ՍԱՀՄԱՆԱՅԻՆ ՀՍԿՈՂՈՒԹՅՈՒՆ',
-          stop='ՍԱՀՄԱՆԸ ՓԱԿ Է',restricted=('TR','AZ')):
+          stop='ՍԱՀՄԱՆԸ ՓԱԿ Է',restricted=('TR','AZ'),renderer=board,extras=None):
     atlas=Image.new('RGB',(2048,4096),'white')
     for i,(cc,(neighbour,other,label)) in enumerate(BOARDS.items(),1):
         closed=cc in restricted
-        atlas.paste(board(home+'   •   '+neighbour,other,False,closed,cc=='IR'),(0,i*256))
-        atlas.paste(board(stop if closed else control,label,True,closed,cc=='IR'),(1024,i*256))
+        atlas.paste(renderer(home+'   •   '+neighbour,other,False,closed,cc=='IR'),(0,i*256))
+        atlas.paste(renderer(stop if closed else control,label,True,closed,cc=='IR'),(1024,i*256))
+    for tile,im in (extras or {}).items():
+        atlas.paste(im,((tile%2)*1024,tile//2*256))
     for tile in (26,27):
         icon=Image.new('RGB',(1024,256),'#10212a')
         d=ImageDraw.Draw(icon)
