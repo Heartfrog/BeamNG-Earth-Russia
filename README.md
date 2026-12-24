@@ -8,6 +8,23 @@ This unofficial add-on works with **BeamNG.Earth 1.11.5 beta** on Windows. Use *
 
 ## Kazakhstan • Қазақстан
 
+### Cultural sites and places of worship
+
+Restart **Start Russia.cmd** and enable detailed buildings. The four landmark models use the parent footprint to avoid drawing their domes and halls twice. These coordinates mark the buildings. Start on a nearby street.
+
+| Place | Map centre |
+|---|---|
+| [Khoja Ahmed Yasawi Mausoleum, Turkistan](https://www.openstreetmap.org/way/117854803) | 43.297708, 68.270953 |
+| [Hazrat Sultan Mosque, Astana](https://www.openstreetmap.org/way/240860325) | 51.125426, 71.472193 |
+| [Grand Mosque, Astana](https://www.openstreetmap.org/relation/18901938) | 51.072903, 71.410437 |
+| [Ascension Cathedral, Almaty](https://www.openstreetmap.org/way/50648292) | 43.258786, 76.953115 |
+
+![Offline renders of Kazakhstan's cultural buildings, cemetery plots and monuments](docs/kazakhstan-culture.png)
+
+Elsewhere, mosque size and footprint guide the number of minarets and dome arrangement. Orthodox models require denomination evidence. Turkistan adds glazed portals, a brick arcade and turquoise domes. Look for **МӘДЕНИЕТ ҮЙІ** on Soviet-era cultural halls. Memorials use mapped points with local clearance checks. Masonry burial enclosures are procedural scenery inside mapped Muslim cemeteries. Their positions do not identify individual graves.
+
+These are simplified artistic models. The Turkistan designs draw on [UNESCO’s description of the Yasawi Mausoleum](https://whc.unesco.org/en/list/1103/). Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL.
+
 ### Almaty and southern Kazakhstan
 
 Restart **Start Russia.cmd** with detailed buildings, sidewalks and vegetation enabled. Almaty gets denser deciduous avenues, open irrigation channels called aryks and south-facing balconies in the foothills. Southern cities share the new covered markets, Kazakh shopfronts, ornamental concrete screens and Soviet modernist civic buildings.

@@ -1582,5 +1582,26 @@
       }
     ],
     "class": "Material"
+  },
+  "bne_kz_culture": {
+    "name": "bne_kz_culture",
+    "mapTo": "bne_kz_culture",
+    "version": 1.5,
+    "persistentId": "696982bb-6d7e-5cf6-872d-bb8b22b3cfcc",
+    "Stages": [
+      {
+        "baseColorMap": "/levels/beamng_earth/art/shapes/beamngEarth/bne_kz_culture.color.png",
+        "baseColorFactor": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "roughnessFactor": 0.62,
+        "metallicFactor": 0,
+        "vertColor": true
+      }
+    ],
+    "class": "Material"
   }
 }

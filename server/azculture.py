@@ -17,10 +17,10 @@ def sites():
     rows=json.loads((Path(__file__).parent/'data/az_culture.json').read_bytes())['sites']
     return rows,np.array([p[0] for p in rows])
 
-def match(lat,lon):
+def match(lat,lon,records=None):
     # An OSM node must be inside the polygon. A building way or relation
     # must share its bounds centre, even when that centre is in a courtyard.
-    rows,ys=sites()
+    rows,ys=records if records is not None else sites()
     y0,y1=lat.min(),lat.max()
     x0,x1=lon.min(),lon.max()
     a,b=np.searchsorted(ys,[y0-.000025,y1+.000025])
@@ -97,11 +97,12 @@ def palette(k,form):
             ('813b2b','566760','694a39')[k//31%3],'60abac','715444']
 
 class Kit(gehomes.Kit):
+    material=MAT
     def export(self,m,mats,colors,tok):
         if tok is not None:return self.flush(m,mats,colors,tok)
         p,t,c=zip(*self.faces)
         m.quads(np.asarray(p,float),gehomes.UV[list(t)],np.array(c,np.int64),
-                [(mats.index(MAT),tuple(bytes.fromhex(x))+(255,)) for x in colors])
+                [(mats.index(self.material),tuple(bytes.fromhex(x))+(255,)) for x in colors])
 
 def lathe(a,c,u,n,profile):
     # Each row gives the next height and radius, then the finish of that band.

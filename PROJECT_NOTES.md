@@ -2,6 +2,12 @@
 
 Start with [the player guide](README.md), then check `git status --short` and `git log -5 --oneline`. Keep updates in this repository. The long-term goal is worldwide coverage, with shared generators and country-specific language, designs and placement.
 
+## Kazakhstan • cultural sites
+
+Road cache v45. server/kzculture.py uses the country mask, matched sites and eligible building classes. The four LANDMARKS share the early parent-footprint pass with Astana. Keep the forecourt open in the Grand Mosque model. The mosque and tomb modules reuse the lathe, dome and hall geometry from azculture.py with their own atlas. Church models require Orthodox evidence. Preserve non-Orthodox buildings and generic housing.
+
+pack_kz_culture.py reads four offline Overpass extracts to generate server/data/kz_culture.bin. The site index holds 1,641 candidate records. Geographic cells contain monument positions and procedural cemetery candidates. The latter use a four-metre inward buffer, ground sampling and local clearance checks. make_kz_culture.py builds the texture atlas. Run check_kzculture.py, check_azculture.py and check_astana.py after edits.
+
 ## Kazakhstan • Almaty and the south
 
 Road cache v44. server/almaty.py handles the South and Almaty profiles. Walk geometry is sampled beyond the pavement, with explicit cuts for gates, inferred doors, ramps and drives. Use the rendered road terrain for tree bases and grades. Mature trees use the native deciduous group. The geroadart path exports visual channels and covers. Retaining walls reuse the existing solid mesh. Mountain-facing balconies use the south-facing edge of eligible foothill apartments. Preserve the base residential selection rates.
