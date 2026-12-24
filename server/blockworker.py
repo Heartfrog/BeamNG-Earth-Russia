@@ -1729,7 +1729,7 @@ def _md_versions(buildings=False):
 def _plate_key(frame,box,cache_dir=None):
     if os.environ.get('BNE_PS_FLATS')!='russia':return None
     import ruaddressdata
-    return 'ru-by-ua-ge-v20',ruaddressdata.stamp(cache_dir or getattr(getattr(_s,'md',None),'cache_dir',None),frame,box)
+    return 'ru-by-ua-ge-v21',ruaddressdata.stamp(cache_dir or getattr(getattr(_s,'md',None),'cache_dir',None),frame,box)
 
 def _nyc_key(frame, box, cache_dir=None):
     """New York's shard datasets' identities (nycmassing's setbacks, nyctanks' tanks) for the key of a tile that draws
@@ -2651,6 +2651,16 @@ def _tile_parts(mark, frame, tile, zoom, g, buildings, left_hand, mph, gas_stati
                              lambda xy:roadmeshmod.drawn_ground(frame,drawn,xy,q),park,bands))
             except Exception:
                 log.exception('Russian transit scenery skipped')
+            if rutransit.st.russian.tile_country(frame,box)=='GE':
+                try:
+                    import geroads
+                    road_jobs=geroads.plan(frame,box,near_roads,cells,chunks,props,guardrail_rows,
+                        drives+rail_decks+guardrail_decks+[dict(n=r[0],w=2*r[1]) for r in lines
+                            if len(r)>2 and r[2] in ('service','track','driveway')],rings,rwalls,
+                        lambda xy:roadmeshmod.drawn_ground(frame,drawn,xy,q),bands)
+                    bld=geroads.attach(bld,road_jobs,box)
+                except Exception:
+                    log.exception('Georgian road scenery skipped')
     P.bld, P.props, P.wires, P.park, P.fuel, P.fuel_pads = bld, props, wires, park, fuel, fuel_pads
     P.fuel_tried = fuel_tried
     P.guardrail_rows, P.garage_sound, P.wells = guardrail_rows, garage_sound, oil_wells

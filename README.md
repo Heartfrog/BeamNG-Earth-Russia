@@ -24,6 +24,17 @@ The preview shows generated models and sample boards. The destinations are illus
 
 The location hints identify areas to explore. Individual buildings depend on the available footprints. [Georgian traditional houses](https://georgia.travel/georgian-traditions-and-rituals/georgian-traditional-houses) informed the western and Tbilisi models. Veranda width, shutters, railings, infill, roof shape, colours, supports and glazing vary with the model and building dimensions.
 
+### Georgian mountain roads
+
+![Generated Georgian road assets including the portal surround, gallery, rockfall netting, stalls and lookout](docs/georgia-roads.png)
+
+Keep **Buildings** on for the roadside meshes. Try the Georgian Military Highway near Gudauri (42.47, 44.49) or the Gombori approach (41.86, 45.28). These are suggested drives. The preview shows isolated generated models, and roadside placements depend on the local map and terrain.
+
+* Outside built-up areas, the generator samples the road grade and both shoulders. Steeper banks can get stone retaining walls and open rockfall fencing. Drops and bends can get weathered concrete blocks, alternating black-and-white barriers and red chevrons. Steep stretches can get shallow concrete drains.
+* On suitable clear shoulders, look for a viewing deck with benches, a small cross or stone shrine, or a stall selling honey (თაფლი), fruit (ხილი) or mineral water (მინერალური წყალი). These are procedural details. The lookout needs a level shoulder with falling terrain beyond it.
+* The stone portal surround follows the base mod's full-height tunnel openings. Existing tunnel collision stays in place. Covered mountain segments can get an open-sided avalanche gallery. The generator checks the mapped cover range and skips ambiguous split roads, bridges and tunnels. A cover tag indicates a roof but may not identify its purpose.
+* Concrete barriers, retaining walls, gallery structures, stall counters, shrine bases and lookout platforms have simplified collision. Mesh fencing, drainage and small accessories are visual details. Road alignment and terrain remain unchanged.
+
 ### Georgian road signs
 
 ![Examples of the Georgian sign faces, route shields, roundabout and pass boards](docs/georgia-signs.png)

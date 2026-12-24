@@ -1204,5 +1204,26 @@
       }
     ],
     "class": "Material"
+  },
+  "bne_ge_roads": {
+    "name": "bne_ge_roads",
+    "mapTo": "bne_ge_roads",
+    "version": 1.5,
+    "persistentId": "84026b5b-ecf2-5a60-9d56-cc27e0c3925c",
+    "Stages": [
+      {
+        "baseColorMap": "/levels/beamng_earth/art/shapes/beamngEarth/bne_ge_roads.color.png",
+        "baseColorFactor": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "roughnessFactor": 0.62,
+        "metallicFactor": 0,
+        "vertColor": true
+      }
+    ],
+    "class": "Material"
   }
 }
