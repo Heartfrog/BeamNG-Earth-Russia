@@ -2,6 +2,12 @@
 
 Start with [the player guide](README.md), then check `git status --short` and `git log -5 --oneline`. Keep updates in this repository. The long-term goal is worldwide coverage, with shared generators and country-specific language, designs and placement.
 
+## Azerbaijan • border stations
+
+Road cache v41. server/data/az_crossings.json holds 13 approach anchors checked against [OpenStreetMap](https://www.openstreetmap.org/copyright) road geometry. The station planner in server/ruborder.py samples the Azerbaijani country mask even on mixed tiles. Keep bare AZ (Russian host) distinct from AZ-RU (Azerbaijani host). The southern latitude guard includes Astara. AZ-AM mirrors AM-AZ with closed signals and an unobstructed road.
+
+Regenerate the atlas with make_az_border.py on Windows. It shares the Persian renderer and atlas layout with make_am_border.py. Keep BOARDS in AZ_ROWS order. Run check_azborder.py and check_amborder.py to verify signs, clearances and mixed tiles.
+
 ## Azerbaijan • vegetation and landscape
 
 Road cache v40. prepare.py patches both fresh and previously prepared vegetation modules and updates the vegetation cache identity. server/azland.py handles the country mask, ground materials before mapped overlays, scatter, canopy mix and field planting. Keep plant rows out of the road, paved, water and building masks. server/azflora.py adds the close models through the existing road atlas and level-of-detail exporter. The terrain uses native ground layers, so aerial imagery can affect the result. Roadside details run with detailed buildings.

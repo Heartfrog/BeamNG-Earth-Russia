@@ -1498,5 +1498,26 @@
       }
     ],
     "class": "Material"
+  },
+  "bne_az_border": {
+    "name": "bne_az_border",
+    "mapTo": "bne_az_border",
+    "version": 1.5,
+    "persistentId": "b9d3bb3b-4e3a-5b36-9f1e-b0289c78bd63",
+    "Stages": [
+      {
+        "baseColorMap": "/levels/beamng_earth/art/shapes/beamngEarth/bne_az_border.color.png",
+        "baseColorFactor": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "roughnessFactor": 0.86,
+        "metallicFactor": 0,
+        "vertColor": true
+      }
+    ],
+    "class": "Material"
   }
 }

@@ -8,6 +8,14 @@ This unofficial add-on works with **BeamNG.Earth 1.11.5 beta** on Windows. Use *
 
 ## Azerbaijan • Azərbaycan
 
+### Border stations
+
+The 13 Azerbaijani approaches pair Azerbaijani with Russian, Georgian, Armenian, Persian or Turkish on both faces of each canopy. The Sədərək approach towards Armenia shows red closed signs to match the existing Armenian scenery. Signals are decorative and do not report live border conditions.
+
+Restart **Start Russia.cmd** with detailed buildings enabled. Try **41.328088, 45.075639** for the Georgian approach at Qırmızı Körpü or **39.658687, 44.805067** for the Turkish approach in Nakhchivan. Stations can move up to 155 m to fit the road or be skipped where the terrain, buildings or lanes leave too little space.
+
+![Bilingual country and checkpoint boards for the five Azerbaijani borders](docs/azerbaijan-borders.png)
+
 ### Vegetation and farmland
 
 Restart with **Start Russia.cmd**. Enable vegetation, detailed buildings and sidewalks to see both the broad land-cover changes and the small roadside models.

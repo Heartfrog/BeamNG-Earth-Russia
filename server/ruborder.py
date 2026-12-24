@@ -31,8 +31,11 @@ SITES.extend(json.loads((Path(__file__).parent/'data/ge_crossings.json').read_by
 AM_START=len(SITES)
 AM_ROWS=('GE','IR','TR','AZ')
 SITES.extend(json.loads((Path(__file__).parent/'data/am_crossings.json').read_bytes()))
+AZ_START=len(SITES)
+AZ_ROWS=('RU','GE','AM','IR','TR')
+SITES.extend(json.loads((Path(__file__).parent/'data/az_crossings.json').read_bytes()))
 LL=np.array([r[:2] for r in SITES])
-COL=['ffffff','203348','e7e8e1','386487','142938','7095a3','e3ac30','b72329','244778','5ee999','566574','989f9d','f7faf8','287048','f2a800','0033a0','d90012']
+COL=['ffffff','203348','e7e8e1','386487','142938','7095a3','e3ac30','b72329','244778','5ee999','566574','989f9d','f7faf8','287048','f2a800','0033a0','d90012','009bc9','ed2939','00a361']
 class Kit(streetkit.Kit):
     def q(self,pts,t,c=0):self.faces.append((pts,0 if t==51 else t,c))
     def mesh(self,Mesh,mats,collision=False):
@@ -57,8 +60,10 @@ def draw(m,code,w,base,roof,paired,collision=False,lite=False):
     ua=code.startswith('UA-')
     ge=code.startswith('GE-')
     am=code.startswith('AM-')
-    closed=code in ('AM-TR','AM-AZ')
-    if am:k=2+2*AM_ROWS.index(code[3:])
+    az=code.startswith('AZ-')
+    closed=code in ('AM-TR','AM-AZ','AZ-AM')
+    if az:k=2+2*AZ_ROWS.index(code[3:])
+    elif am:k=2+2*AM_ROWS.index(code[3:])
     elif ge:k=2+2*GE_ROWS.index(code[3:])
     elif ua:k=2+2*list(ukraine.NEIGHBOURS).index(code[3:])
     elif code=='BY-RU':k=28
@@ -70,10 +75,10 @@ def draw(m,code,w,base,roof,paired,collision=False,lite=False):
     right=edge+1.24
     if not collision:
         block(left,right,-4.3,4.3,roof+.18,roof+1.04,2)
-        block(left-.08,right+.08,-4.4,4.4,roof+1.04,roof+1.19,16 if am else 7 if ge else 8)
+        block(left-.08,right+.08,-4.4,4.4,roof+1.04,roof+1.19,17 if az else 16 if am else 7 if ge else 8)
         block(left,right,-4.31,4.31,roof+.18,roof+.31,1)
-        if am:
-            for j,col in enumerate((14,15,16)):
+        if am or az:
+            for j,col in enumerate((19,18,17) if az else (14,15,16)):
                 block(left-.09,right+.09,-4.32,4.32,roof+.59+.15*j,roof+.74+.15*j,col)
         for yy in (-3.05,3.05):
             block(left+.1,right-.1,yy-.15,yy+.15,roof,roof+.18,10)
@@ -98,7 +103,7 @@ def draw(m,code,w,base,roof,paired,collision=False,lite=False):
         for yy in (-3.05,3.05):
             b(-.24,.24,yy-.24,yy+.24,.17,roof-base+.04,10)
         if collision:continue
-        b(-1.09,1.09,-2.03,2.03,3.06,3.26,16 if am else 7 if ge else 8)
+        b(-1.09,1.09,-2.03,2.03,3.06,3.26,17 if az else 16 if am else 7 if ge else 8)
         b(-1.01,1.01,-1.95,1.95,.19,.49,1)
         b(-1.012,1.012,-1.953,1.953,1.12,2.43,4)
         for face in (-1,1):
@@ -112,7 +117,7 @@ def draw(m,code,w,base,roof,paired,collision=False,lite=False):
         for yy in (-3.05,3.05):
             # Diagonal struts from the post to the transverse beams.
             m.tube((x,yy,roof-1.55),(x-side*1.72,yy,roof+.06),.113,10)
-            for j,col in enumerate((14,15,16) if am else (0,7,0) if ge else (6,6,3) if ua else (13,7,7) if by else (7,8,0)):
+            for j,col in enumerate((19,18,17) if az else (14,15,16) if am else (0,7,0) if ge else (6,6,3) if ua else (13,7,7) if by else (7,8,0)):
                 b(-.255,.255,yy-.255,yy+.255,3.55+j*.26,3.808+j*.26,col)
         # Raised boom, signal and striped protective bollards remain on the island.
         xx=-side*.74
@@ -178,13 +183,13 @@ def plan(md,frame,box,ground,sign_inputs,scenery):
     if not md or not sign_inputs:return []
     x,y,X,Y=box
     la,lo,_=frame.enu_to_geodetic((x+X)/2,(y+Y)/2,0.)
-    if not 38.8<la<72 or not 17<lo<136:return []
+    if not 38.3<la<72 or not 17<lo<136:return []
     ids=np.flatnonzero((abs(LL[:,0]-la)<.009)&(abs(LL[:,1]-lo)<.025))
     if not len(ids):return []
     result=[]
     for idx in ids:
         lat,lon,code,name=SITES[idx]
-        host='AM' if idx>=AM_START else 'GE' if idx>=GE_START else 'UA' if idx>=UA_START else 'BY' if idx>=RU_COUNT else 'RU'
+        host='AZ' if idx>=AZ_START else 'AM' if idx>=AM_START else 'GE' if idx>=GE_START else 'UA' if idx>=UA_START else 'BY' if idx>=RU_COUNT else 'RU'
         point=np.array(frame.geodetic_to_enu(lat,lon,0.)[:2])
         if np.any(point<np.array([x,y])-160) or np.any(point>np.array([X,Y])+160):continue
         cells={}
@@ -206,6 +211,9 @@ def plan(md,frame,box,ground,sign_inputs,scenery):
         def allowed(c,w):
             radius=w/2+6
             extent=(*(c-radius),*(c+radius))
+            if host=='AZ':
+                import azguides
+                return azguides.interior(frame,extent)
             if host=='AM':
                 import amguides
                 return amguides.interior(frame,extent)
@@ -233,7 +241,7 @@ def plan(md,frame,box,ground,sign_inputs,scenery):
 
 def mesh(jobs,Mesh,mats,collision=False,lite=False):
     # Adjacent customs posts can occupy one tile. Keep each host's atlas.
-    if not collision and len({j[2].split('-')[0] for j in jobs})>1:
+    if not collision and len({j[2].split('-')[0] if '-' in j[2] else 'RU' for j in jobs})>1:
         from buildings import _concat
         parts=[mesh([j],Mesh,mats,lite=lite) for j in jobs]
         names=list(dict.fromkeys(p[4][0] for p in parts))
@@ -243,6 +251,9 @@ def mesh(jobs,Mesh,mats,collision=False,lite=False):
         kit.wall(c,u)
         draw(kit,*args,collision=collision,lite=lite)
     result=kit.mesh(Mesh,mats,collision)
+    if not collision and result and jobs[0][2].startswith('AZ-'):
+        import belarus
+        return belarus.local_mesh(result,{MAT:'bne_az_border'})
     if not collision and result and jobs[0][2].startswith('AM-'):
         import belarus
         return belarus.local_mesh(result,{MAT:'bne_am_border'})

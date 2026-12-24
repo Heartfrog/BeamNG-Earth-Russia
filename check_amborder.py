@@ -13,7 +13,7 @@ def plan(y,x,cls='trunk',width=8.,slope=False):
                        (None,None),([],[],[],[],[]))
 
 def checks():
-    sites=rb.SITES[rb.AM_START:]
+    sites=rb.SITES[rb.AM_START:rb.AZ_START]
     assert len(sites)==len({s[3] for s in sites})==7
     assert tuple(BOARDS)==rb.AM_ROWS and {s[2] for s in sites}==set(BOARDS)
     assert persian('کنترل مرزی')=='ﯼﺯﺮﻣ ﻝﺮﺘﻨﮐ'
