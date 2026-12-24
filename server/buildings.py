@@ -36,7 +36,7 @@ import ps_flats as ps5
 import metro
 import pale
 import business
-import arcade,works,heritage,russian,streetkit,ruhomes,belarus,ukraine
+import derelict,arcade,works,heritage,russian,streetkit,ruhomes,belarus,ukraine
 import village
 import parish
 
@@ -160,7 +160,7 @@ MATERIALS = (FACADE, SHOP, OFFICE, ROOF_FLAT, ROOF_SLATE, ROOF_SHINGLE, SIDING, 
              STONE, MARBLE, BRICK_WALL, CONCRETE, SKY_WALL, LANDMARK_IRON, LANDMARK_STONE, LANDMARK_LAMP,
              LANDMARK_FLOODLIT, LANDMARK_DIAL) + francehouses.MATERIALS + (GLASSHOUSE, ROOF_TILES, LOBBY, ROOF_SLATE_ROUND,
                                                                   ROOF_SLATE_DARK, ROOF_WOOD, STONE_RUBBLE, CINDER,
-                                                                  SKY_WALL_DAY, ROOF_CORRUGATED) + ps5.MATS + (village.MAT,yards.MAT,metro.MAT,pale.MAT,business.MAT,arcade.MAT,works.MAT,heritage.MAT,russian.MAT,streetkit.MAT,ruhomes.MAT,"bne_village_verge","bne_estate",ukraine.FOLK)
+                                                                  SKY_WALL_DAY, ROOF_CORRUGATED) + ps5.MATS + (village.MAT,yards.MAT,metro.MAT,pale.MAT,business.MAT,arcade.MAT,works.MAT,heritage.MAT,russian.MAT,streetkit.MAT,ruhomes.MAT,"bne_village_verge","bne_estate",ukraine.FOLK,derelict.MAT)
 LOOKS = {
     "bne_bridge_steel": (METALWALL, (0.50, 0.52, 0.54)),
     "bne_marble": (MARBLE, (1.0, 1.0, 1.0)),
@@ -887,7 +887,7 @@ class Spec:
     """What is built for one footprint (decided by plan())."""
     __slots__ = ("ring", "floors", "floor_h", "height", "roof", "roof_mat", "facade", "band", "shop", "plain", "min_h", "wall", "door", "windows", "front", "steeple", "stoop",
                  "sign", "porch", "cls", "seed", "deck", "pitch", "portal", "gring", "ship", "fr_house", "across", "hi",
-                 "roof_h", "hf", "holes", "skel", "skel_cap", "tank", "street", "slope_dir", "ml", "eave", "pp", "ps_yard", "historic", "ru_zone", "ru_site", "street_ads", "ru_older", "rural", "estate_entry")
+                 "roof_h", "hf", "holes", "skel", "skel_cap", "tank", "street", "slope_dir", "ml", "eave", "pp", "ps_yard", "historic", "ru_zone", "ru_site", "street_ads", "ru_older", "rural", "estate_entry", "decay")
 
     def __init__(self, **kw):
         for k in self.__slots__:
@@ -3435,6 +3435,10 @@ def build(specs_and_ground, lite=False):
         z0 = gmin - (SKIRT_LITE_M if lite else SKIRT_M) if mh <= 0.5 else base_z(spec, gmin, gmax) + mh
         z_eave = base_z(spec, gmin, gmax) + mh + spec.height
         if (ps5.ACTIVE.get() and spec.ru_site):
+            if spec.decay is not None:
+                if spec.ps_yard is not None:yards.draw_fence(m,spec,gmin,lite,MATERIALS)
+                derelict.draw(m,spec,ring,z0,z_eave,lite,MATERIALS)
+                continue
             if ruhomes.school(spec,gmin,gmax):
                 ruhomes.draw(m,spec,ring,z0,z_eave,lite,MATERIALS,6)
                 _roof(m,spec,ring,z_eave,mat_idx,lite)
@@ -7630,6 +7634,8 @@ def road_tile(
                 plates=ruplates.Batch(md,frame,(x0,y0,x1,y1))
             except Exception:
                 ps5.logging.getLogger('earthd.ruaddress').exception('Address data skipped')
+        if active and ps5.MODE=='russia':
+            derelict.prepare(items,frame,(x0,y0,x1,y1))
         meshes = build_parts(items, with_lod=True, plates=plates)
         if plates is not None and plates.signs:
             meshes.append(plates.result())

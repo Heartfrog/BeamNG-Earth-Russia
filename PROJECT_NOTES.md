@@ -28,6 +28,8 @@ Close BeamNG.drive and stop the server with Ctrl+C. Wait for restoration before 
 
 ## Latest changes and open checks
 
+`server/derelict.py` selects rare single-storey rural houses by tile density, hub distance, footprint and seed. `server/ruverge.py` assigns grass slots 0, 1, 2, 5 and 6. Slots 3 and 4 are pavement. Regenerate the three new materials with `make_decay.py`. Run `check_decay.py`, `check_districts.py` and `check_verges.py` after changes. Check visibility and material blending from road level in game.
+
 Roundabouts accept names alone or alongside route shields. Use posted OSM exits first, then nearby mapped facilities, then aligned Overture towns. Bearings cannot verify a full route. Future profiles need localized landmark labels and a country-specific sign test. Ukrainian regional scenery adds painted house trim, Podillia stonework, mosaic shelters and tree mixes. Regional zones are approximate.
 
 Offline fixtures cover the sign layouts and rural meshes. For a driving check, enable direction signs and detailed scenery, inspect a three-arm junction from several approaches, and compare rural stops in western Ukraine with those in Belarus. Capture coordinates and approach direction for misplaced labels.

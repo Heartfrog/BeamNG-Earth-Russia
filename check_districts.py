@@ -6,6 +6,9 @@ import prepare
 prepare.build()
 sys.path.insert(0,'.runtime/server')
 import numpy as np,geodesy,roads,sidewalks as sw,districts as ds,ruverge as rv,districtmesh as dm,cdae
+def grass_ids(builder):
+    grass={sw.MATERIALS[rv.LAWN],*rv.SURFACES[:2],*rv.SURFACES[4:]}
+    return [i for i,name in enumerate(builder.materials) if name in grass]
 box=(-10,-50,142,50)
 ru=geodesy.EnuFrame(55.753,37.621)
 by=geodesy.EnuFrame(53.904,27.557)
@@ -46,7 +49,7 @@ for frame,cc in ((ru,'RU'),(by,'BY')):
         used={centre.materials[i] for i in np.unique(m)}
         print(used)
         assert dm.MATERIAL in used and 'bne_eu_walk_'+a['district_paving'] in used
-        assert rv.METAL not in used and rv.LAWN not in m
+        assert rv.METAL not in used and not np.isin(m,grass_ids(centre)).any()
         assert np.isclose(centre.col.arrays()[0][:,1].max(),p[:,1].max())
         assert all(abs(q-40)>=6 and abs(q-85)>6 for q,k in a['district_seats'])
         assert any(k==ds.PROFILES[cc].lamp for q,k in a['district_seats'])
@@ -59,7 +62,7 @@ for frame,cc in ((ru,'RU'),(by,'BY')):
         residential=render(b)
         rp,rt,_,rm=residential.arrays()
         assert dm.MATERIAL in residential.materials
-        turf=rp[rt[rm==rv.LAWN],0]+box[0]
+        turf=rp[rt[np.isin(rm,grass_ids(residential))],0]+box[0]
         assert len(turf) and not ((turf.min(1)<61)&(turf.max(1)>59)).any()
         avenue=walk(1)
         fixture(frame,[avenue],near=15)

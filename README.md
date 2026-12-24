@@ -6,6 +6,16 @@ The goal is to bring local scenery to **every country in BeamNG.Earth**, one cou
 
 This unofficial add-on works with **BeamNG.Earth 1.11.5 beta** on Windows. Use **Start Russia.cmd** for all three countries. The original client stays installed.
 
+## Village houses and grass verges
+
+A small share of single-storey houses in sparse, low-rise areas have broken windows, boarded doors and partially collapsed roofs. The timber version has weathered planks and the masonry version has flaking plaster and a chimney. Their original collision footprints remain in place. The locations are fictional scenery and do not describe the condition of real buildings.
+
+The generator chooses at most one per tile outside major hubs. Among suitable footprints the starting chances are 2.1% in the Carpathians, 1.8% in the southern Russian inland profile, 1% in Belarus and 0.7% in areas without a regional adjustment. The building mix and density affect how often you see them.
+
+Grass verges can now use darker grass or worn turf with bare spots. Worn turf appears more often outside central districts. The existing pedestrian paths, kerbs and driveway gaps stay in place.
+
+![Procedural village house models and grass texture samples](docs/village-houses.png)
+
 ## Roundabout and airport signs
 
 Enable **direction signs** for major roundabouts in Russia, Belarus and Ukraine. Signs can show towns, landmarks, route shields or a combination. Three-arm circles with two onward choices and circles with three onward choices are supported. A single named exit can qualify the junction. The remaining arrows still show the road layout.

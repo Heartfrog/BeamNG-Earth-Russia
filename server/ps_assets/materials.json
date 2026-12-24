@@ -919,5 +919,65 @@
       }
     ],
     "class": "Material"
+  },
+  "bne_decay": {
+    "name": "bne_decay",
+    "mapTo": "bne_decay",
+    "version": 1.5,
+    "persistentId": "92336bf1-b417-5d2d-85c8-fb6888353319",
+    "Stages": [
+      {
+        "baseColorMap": "/levels/beamng_earth/art/shapes/beamngEarth/bne_decay.color.png",
+        "baseColorFactor": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "roughnessFactor": 0.94,
+        "metallicFactor": 0
+      }
+    ],
+    "class": "Material"
+  },
+  "bne_shadegrass": {
+    "name": "bne_shadegrass",
+    "mapTo": "bne_shadegrass",
+    "version": 1.5,
+    "persistentId": "60c709ed-fbd2-5002-bc6f-13883c350c91",
+    "Stages": [
+      {
+        "baseColorMap": "/levels/beamng_earth/art/shapes/beamngEarth/bne_shadegrass.color.png",
+        "baseColorFactor": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "roughnessFactor": 0.94,
+        "metallicFactor": 0
+      }
+    ],
+    "class": "Material"
+  },
+  "bne_thingrass": {
+    "name": "bne_thingrass",
+    "mapTo": "bne_thingrass",
+    "version": 1.5,
+    "persistentId": "07c0bf3a-c257-5f31-9660-083252a6e019",
+    "Stages": [
+      {
+        "baseColorMap": "/levels/beamng_earth/art/shapes/beamngEarth/bne_thingrass.color.png",
+        "baseColorFactor": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "roughnessFactor": 0.94,
+        "metallicFactor": 0
+      }
+    ],
+    "class": "Material"
   }
 }

@@ -5,7 +5,7 @@ from rudetail import roll
 
 LAWN=8
 METAL="bne_ru_steel"
-SURFACES=("bne_ru_meadow","bne_ru_parched","bne_ru_grit","bne_ru_fractured")
+SURFACES=("bne_ru_meadow","bne_ru_parched","bne_ru_grit","bne_ru_fractured","bne_shadegrass","bne_thingrass")
 
 def style(w,frame):
     if frame is None:return (0,0,0)
@@ -18,7 +18,10 @@ def style(w,frame):
     grass=roll(key,"turf")
     surface=roll(key,"paving")
     fence=roll(key,"steel")
-    return (0 if grass<(76 if central else 38) else 1 if grass<(96 if central else 76) else 2,
+    # Slots 3 and 4 remain reserved for gravel and damaged pavement.
+    limits=(56,72,76,97,100) if central else (28,53,69,83,100)
+    turf=next(mat for mat,limit in zip((0,1,2,5,6),limits) if grass<limit)
+    return (turf,
             3 if surface<(1 if central else 15) else 4 if surface<(6 if central else 42) else 0,
             0 if fence<44 else 1 if fence<72 else 2)
 
