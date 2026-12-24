@@ -1,4 +1,5 @@
 """Armenian residential façades. Keep this profile independent of other countries' street assets."""
+from functools import lru_cache
 import numpy as np
 import arcade,gehomes,russian
 
@@ -11,6 +12,7 @@ PALETTES={
  'Valley':(4,5,2,3,6,11,13),'South':(5,6,7,10,13,11,2)}
 HOUSES=('cottage','veranda','manor','farm','basalt','lodge')
 FLATS=('rose','gallery','slab','patchwork','pilaster','bay','terrace','tower')
+@lru_cache(8192)
 def zone(y,x):
     if y is None or x is None or not (38.8<y<41.35 and 43.4<x<46.7):return ''
     if russian.borders().at(float(y),float(x))!='AM':return ''

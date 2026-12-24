@@ -8,6 +8,23 @@ This unofficial add-on works with **BeamNG.Earth 1.11.5 beta** on Windows. Use *
 
 ## Armenia • Հայաստան
 
+### Churches, monasteries and monuments
+
+![Armenian chapels, churches, monastery and carved memorial stones](docs/armenia-culture.png)
+
+With Buildings enabled, look for small gabled chapels, three-aisled basilicas, polygonal domes, cruciform churches, twin-belfry cathedrals and walled monastic courtyards. The generator adapts these designs to mapped footprints. The 14 masonry shades, contrasting carved trim, faceted and pleated spires, slate roofs and six khachkar panels vary by site. Monasteries need a broad, relatively flat footprint for the full courtyard with a five-meter opening. Compact sites can receive a church alone.
+
+The add-on checks building tags and worship points inside the footprint. It skips known ruins and conflicting denominations. Standalone stones use 351 mapped locations, including 81 khachkar candidates. Buildings, roads, steep ground, local props and parking can prevent placement. The models represent architectural styles and do not reproduce each landmark exactly.
+
+| Suggested test area | Coordinates |
+| --- | --- |
+| [Etchmiadzin Cathedral](https://www.openstreetmap.org/way/133909119) | 40.161842, 44.291098 |
+| [Hovhannavank](https://www.openstreetmap.org/way/121823299) | 40.339552, 44.388710 |
+| [Khachkar](https://www.openstreetmap.org/node/11212027855) | 39.711448, 45.191211 |
+| [Yerevan obelisk](https://www.openstreetmap.org/node/11664654455) | 40.176533, 44.507332 |
+
+The modified dataset in `server/data/am_culture.json` includes © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) under the [ODbL](https://opendatacommons.org/licenses/odbl/1-0/). Source IDs use n, w and r for nodes, ways and relations.
+
 ### Historic Yerevan and Gyumri
 
 ![Eight modular Armenian city façades](docs/armenia-historic.png)

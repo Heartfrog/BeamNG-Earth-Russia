@@ -1288,5 +1288,26 @@
       }
     ],
     "class": "Material"
+  },
+  "bne_am_culture": {
+    "name": "bne_am_culture",
+    "mapTo": "bne_am_culture",
+    "version": 1.5,
+    "persistentId": "0cd06857-5fe6-5c79-8217-6e857fa58187",
+    "Stages": [
+      {
+        "baseColorMap": "/levels/beamng_earth/art/shapes/beamngEarth/bne_am_culture.color.png",
+        "baseColorFactor": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "roughnessFactor": 0.62,
+        "metallicFactor": 0,
+        "vertColor": true
+      }
+    ],
+    "class": "Material"
   }
 }

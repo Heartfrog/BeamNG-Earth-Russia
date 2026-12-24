@@ -1729,7 +1729,7 @@ def _md_versions(buildings=False):
 def _plate_key(frame,box,cache_dir=None):
     if os.environ.get('BNE_PS_FLATS')!='russia':return None
     import ruaddressdata
-    return 'ru-by-ua-ge-am-v26',ruaddressdata.stamp(cache_dir or getattr(getattr(_s,'md',None),'cache_dir',None),frame,box)
+    return 'ru-by-ua-ge-am-v27',ruaddressdata.stamp(cache_dir or getattr(getattr(_s,'md',None),'cache_dir',None),frame,box)
 
 def _nyc_key(frame, box, cache_dir=None):
     """New York's shard datasets' identities (nycmassing's setbacks, nyctanks' tanks) for the key of a tile that draws
@@ -2610,6 +2610,17 @@ def _tile_parts(mark, frame, tile, zoom, g, buildings, left_hand, mph, gas_stati
             turbine_rows = [r for r, hit in zip(turbine_rows, bands.points([(r["x"], r["y"]) for r in turbine_rows])) if not hit]
     if buildings and os.environ.get('BNE_PS_FLATS')=='russia':
         import rutransit
+        import armenia
+        cy,cx,_=frame.enu_to_geodetic((box[0]+box[2])/2,(box[1]+box[3])/2,0.)
+        if items is not None and armenia.zone(float(cy),float(cx)):
+            try:
+                import ammonuments
+                stone_jobs=ammonuments.plan(frame,box,near_roads,drives+rail_decks+guardrail_decks+
+                    [dict(n=r[0],w=2*r[1]) for r in lines if len(r)>2 and r[2] in ('service','track','driveway')],
+                    rings,props,park,lambda xy:roadmeshmod.drawn_ground(frame,drawn,xy,q),bands)
+                bld=ammonuments.attach(bld,stone_jobs,box)
+            except Exception:
+                log.exception('Armenian monuments skipped')
         if rutransit.st.inside(frame,box):
             try:
                 import highwaydetail

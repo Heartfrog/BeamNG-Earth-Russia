@@ -2,6 +2,10 @@
 
 Start with [the player guide](README.md), then check `git status --short` and `git log -5 --oneline`. Keep updates in this repository. The long-term goal is worldwide coverage, with shared generators and country-specific language, designs and placement.
 
+## Armenia • churches and memorials
+
+Cache v27. server/amculture.py handles building classification, faith exclusions, geometry and the shared carving palette. server/ammonuments.py places individual mapped stones after terrain and parking resolve. Keep the AM footprint and denomination checks when extending. make_am_culture.py rebuilds the atlas from bne_am_homes. pack_am_culture.py takes the three Overpass exports in its docstring in order as .runtime/amstones.json, amfaith.json and amvank.json. check_amculture.py exercises all six forms, gate clearance, near and far meshes, collision, non-target faith and country exclusions and monument spacing. OSM smoke checks covered Etchmiadzin and Hovhannavank outlines plus two monument points with flat ground. Check live terrain and placement in BeamNG.
+
 ## Armenia • historic centers
 
 Cache v26. server/amheritage.py selects eight district styles before the regular Armenian housing pass. Keep am_zone as the footprint boundary gate. The dates and radii in CENTRES are scenery heuristics. Commercial subtypes outside the historic districts fall back to stock. Run make_am_heritage.py to rebuild the extra signs, doors, medallions and glazing. check_amheritage.py covers both cities, year and slope exclusions, frontage, signage, LOD, collision and mode. Verify real-world density, façade setbacks and performance in game.
