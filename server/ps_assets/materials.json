@@ -1561,5 +1561,26 @@
       }
     ],
     "class": "Material"
+  },
+  "bne_kz_south": {
+    "name": "bne_kz_south",
+    "mapTo": "bne_kz_south",
+    "version": 1.5,
+    "persistentId": "ed3cc808-09a5-5184-baf8-c1a072fa6122",
+    "Stages": [
+      {
+        "baseColorMap": "/levels/beamng_earth/art/shapes/beamngEarth/bne_kz_south.color.png",
+        "baseColorFactor": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "roughnessFactor": 0.62,
+        "metallicFactor": 0,
+        "vertColor": true
+      }
+    ],
+    "class": "Material"
   }
 }

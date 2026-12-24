@@ -207,6 +207,7 @@ def attach(bld,jobs,box):
     if solid is not None:
         collision=b._concat([collision,solid]) if collision is not None else solid
         for j in jobs:
+            if j.kind.startswith('kz_'):continue
             if j.kind.startswith('az_') and j.kind not in ('az_wall','az_block'):continue
             if j.kind in ('drain','portal','am_portal','channel'):continue
             depth=j.height+.7 if j.kind=='gallery' else 1.7 if j.kind=='lookout' else 1.

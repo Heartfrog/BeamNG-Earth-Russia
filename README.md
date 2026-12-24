@@ -8,6 +8,22 @@ This unofficial add-on works with **BeamNG.Earth 1.11.5 beta** on Windows. Use *
 
 ## Kazakhstan • Қазақстан
 
+### Almaty and southern Kazakhstan
+
+Restart **Start Russia.cmd** with detailed buildings, sidewalks and vegetation enabled. Almaty gets denser deciduous avenues, open irrigation channels called aryks and south-facing balconies in the foothills. Southern cities share the new covered markets, Kazakh shopfronts, ornamental concrete screens and Soviet modernist civic buildings.
+
+![Offline renders of Almaty buildings, irrigation channels, driveway covers, pedestrian grates and apple orchards](docs/almaty.png)
+
+Aryks run along the outer edge of eligible sidewalks. Concrete slabs span driveways and gates. Metal grates connect entrances and ramps. The water and covers are visual details over the existing terrain and driveway collision. Underpass entrances mark mapped pedestrian tunnels and do not excavate them. Steep uphill verges can receive retaining walls.
+
+| Location | Coordinates | What to look for |
+|---|---|---|
+| Central Almaty | 43.242449, 76.951412 | Mapped pedestrian tunnel approaches and nearby sidewalks |
+| [Arystan market](https://www.openstreetmap.org/way/41499522) | 43.230829, 76.834059 | Covered market modules on eligible buildings |
+| [Foothill orchard](https://www.openstreetmap.org/way/1236094256) | 43.175167, 76.968165 | Apple rows in a mapped orchard |
+
+Coordinates identify features to inspect, not vehicle spawn positions. Road clearance, slopes, available sidewalks and map versions affect placement. Locations of aryks are inferred from street geometry. Apple trees are also used in local orchards whose crop is unspecified. Reference for wet and dry channels from [Walking Almaty](https://www.walkingalmaty.com/irrigation-ditches). Market, tunnel and orchard data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL.
+
 ### Astana skyline and boulevards
 
 Enable detailed buildings and restart **Start Russia.cmd**. The three landmark models replace matching map footprints. These coordinates mark building centres, so start on a nearby road.

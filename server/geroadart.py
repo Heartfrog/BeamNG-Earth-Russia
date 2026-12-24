@@ -24,6 +24,9 @@ def build(a,j,solid):
             import azflora
             azflora.draw(a,j)
         return
+    if j.kind in ('kz_aryk','kz_grate','kz_slab'):
+        import almaty
+        return almaty.aryk(a,j,solid)
     if j.kind=='kz_median':
         import astana
         return astana.median_art(a,j,solid)

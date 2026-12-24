@@ -2,6 +2,12 @@
 
 Start with [the player guide](README.md), then check `git status --short` and `git log -5 --oneline`. Keep updates in this repository. The long-term goal is worldwide coverage, with shared generators and country-specific language, designs and placement.
 
+## Kazakhstan • Almaty and the south
+
+Road cache v44. server/almaty.py handles the South and Almaty profiles. Walk geometry is sampled beyond the pavement, with explicit cuts for gates, inferred doors, ramps and drives. Use the rendered road terrain for tree bases and grades. Mature trees use the native deciduous group. The geroadart path exports visual channels and covers. Retaining walls reuse the existing solid mesh. Mountain-facing balconies use the south-facing edge of eligible foothill apartments. Preserve the base residential selection rates.
+
+pack_almaty.py consumes two Overpass JSON extracts and writes server/data/kz_south.bin with 176 market outlines, 387 pedestrian tunnel endpoints and 67 orchard polygons. Entries and planting still require local clearance. make_almaty.py generates the Kazakh atlas. Use check_almaty.py for both building and roadside checks.
+
 ## Kazakhstan • Astana
 
 Road cache v43. The tile_buildings parent match runs before building parts. It checks the centre and area, then lets the owning tile emit one model per site. Keep the full parent for Nur Alem (OSM way 454857501), whose sphere is mapped as a part. server/astana.py supplies near, distant and collision shapes, plus civic and retail façades. make_astana.py builds the low-roughness glass atlas. Use check_astana.py to verify matching, neighbouring tiles, distant meshes and road clearances.

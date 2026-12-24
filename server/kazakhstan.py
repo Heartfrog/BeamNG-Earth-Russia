@@ -78,6 +78,11 @@ def draw(m,s,r,z0,top,lite,mats,kind):
     base=top-s.height+.16
     h=(top-base)/n
     modern=kind in ('cream','colour','court')
+    south=s.kz_zone in ('Almaty','South') and not home and kind!='frame'
+    hillside=south and s.kz_foothill
+    if south:
+        import almaty
+        relief=almaty.Kit(lite)
     for ring in [r]+list(s.holes or ()):
         for j,vec in enumerate(np.roll(ring,-1,axis=0)-ring):
             L=np.linalg.norm(vec)
@@ -89,6 +94,10 @@ def draw(m,s,r,z0,top,lite,mats,kind):
             w=L/bays
             a.panel(0,L,0,z0,base,3,7)
             a.box(0,L,0,.14,top-.15,top+.04,7,2 if home else 1)
+            if south:relief.wall(ring[j],vec/L)
+            mountain=hillside and ring is r and vec[0]/L>.52 and L>=7
+            if mountain:
+                a.box(0,L,.01,.19,z0,base+.42,3,7,True)
             if kind in ('panel','glazed','ornament','worn','frame','court'):
                 for f in range(1,n):
                     z=base+h*f
@@ -126,6 +135,16 @@ def draw(m,s,r,z0,top,lite,mats,kind):
                     if kind=='court' and (i//4)%2 and f>n-3:col=7
                     a.panel(x,X,0,lo,hi,tile,col)
                     if w<1.5:continue
+                    if mountain and f and w>2.1:
+                        depth=1.32-.14*((f//3)%3)
+                        a.box(x,X,.01,depth,lo,lo+.17,7,2,True)
+                        a.panel(x+.12,X-.12,.05,lo+.19,hi-.26,8,4)
+                        a.box(x,X,depth-.1,depth,lo+.17,lo+1.05,8,8,True)
+                        a.box(x,X,depth-.12,depth+.02,lo+1.05,lo+1.13,7,2,True)
+                        continue
+                    if south and not modern and not door and not shop and w>2 and ((end and i==bays//2) or (L>15 and (i+k//97)%6==0)):
+                        relief.panel(x+.09,X-.09,.144,lo+.04,hi-.19,5 if k%2 else 11,4)
+                        continue
                     if pattern:
                         a.panel(x+.1,X-.1,.12,lo+.04,hi-.12,14,4)
                         continue
@@ -170,6 +189,7 @@ def draw(m,s,r,z0,top,lite,mats,kind):
         hip=s.roof=='hipped' or (s.roof=='flat' and kind not in ('timber','farm'))
         russian.pitched(a,r,top,hip,11,0 if kind=='timber' else 2,0,kind=='timber',roof_col=5)
     a.flush(m,mats,colors)
+    if south:relief.flush(m,mats,colors)
     return pitched
 
 def outbuildings(s,c,u,n,width,depth,available,seed):

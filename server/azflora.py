@@ -72,7 +72,7 @@ def draw(a,j):
         band(x,y,Z-.098,.045,Z,.115,col,5)
         band(x,y,Z,.115,Z+.106,.031,col,5)
 
-def fields(frame,box,roads,features,free,ground):
+def fields(frame,box,roads,features,free,ground,explicit=None):
     from geroadart import Job
     import vegetation as v
     import fast
@@ -82,7 +82,7 @@ def fields(frame,box,roads,features,free,ground):
     la,lo,_=frame.enu_to_geodetic(np.array([x,x,X,X]),np.array([y,Y,y,Y]),0.)
     lower,upper=np.array([lo.min(),la.min()]),np.array([lo.max(),la.max()])
     from itertools import chain
-    explicit=land.Crops((*lower,*upper))
+    if explicit is None:explicit=land.Crops((*lower,*upper))
     for lu in chain([explicit],features):
         if lu is None or not len(lu) or lu.attrs.get('class') is None:continue
         for i in np.flatnonzero((np.asarray(lu.kind)==3)&(np.asarray(lu.attrs['class'])=='farmland')):

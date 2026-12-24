@@ -12,8 +12,8 @@ def plots():
     return [(fid,kind,np.asarray(r),np.min(r,0),np.max(r,0)) for fid,kind,r in rows]
 
 class Crops:
-    def __init__(self,bounds):
-        self.rows=[p for p in plots() if np.all(p[4]>=bounds[:2]) and np.all(p[3]<=bounds[2:])]
+    def __init__(self,bounds,parcels=None):
+        self.rows=[p for p in (plots() if parcels is None else parcels) if np.all(p[4]>=bounds[:2]) and np.all(p[3]<=bounds[2:])]
         self.ids=[str(p[0]) for p in self.rows]
         self.kind=np.full(len(self.rows),3)
         self.attrs={'class':np.full(len(self.rows),'farmland')}
