@@ -233,6 +233,10 @@ def _row_content(style, row, table, pl, factor, rounding, show_en, plates=True):
     for k in range(2, 5):
         if row[k] >= 0:
             network, ref = table.items[int(row[k])]
+            if style.get('am'):
+                import amguides
+                marks.extend((*amguides.shield(code),code) for code in amguides.routes(ref,network))
+                continue
             if style.get("ge"):
                 import georgia
                 marks.extend((*georgia.shield(code),code) for code in georgia.routes(ref,network))
@@ -249,9 +253,9 @@ def _row_content(style, row, table, pl, factor, rounding, show_en, plates=True):
                 hit = plate_for(style, network, ref)
             if hit is not None:
                 marks.append((hit[0], hit[1], ref))
-    if style.get('ge') and plates:
+    if (style.get('ge') or style.get('am')) and plates:
         marks=sorted(set(marks))
-        marks=[m for m in marks if m[1]!='e'][:1]+[m for m in marks if m[1]=='e'][:1]
+        marks=[m for m in marks if m[1] not in ('e','ah')][:1]+[m for m in marks if m[1] in ('e','ah')][:1]
     else:marks = best_plates(sorted(set(marks))) if plates else []     # (a town board has no road number plates)
     dests = []
     for idx_col, d_col in ((5, 6), (7, 8)):
@@ -269,7 +273,7 @@ def _row_content(style, row, table, pl, factor, rounding, show_en, plates=True):
 
 def _face(out_dir, vfs_dir, style, plate_keys, kind, content, face):
     """(material name, vfs texture path, width m, height m) of a board's face: drawn once (by its hash)."""
-    if style.get('ge'):
+    if style.get('ge') or style.get('am'):
         import georgia
         return georgia.board(out_dir,vfs_dir,style,kind,content)
     plates = [style["plates"][k] for k in plate_keys]

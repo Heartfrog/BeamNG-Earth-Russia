@@ -46,10 +46,10 @@ def face(out,vfs,ka,en,height=0):
     width=3.45 if height else 3.05
     return key,vfs+'/'+path.name,width,width/2
 
-def summits(frame,box,elev,rows):
+def summits(frame,box,elev,rows,passes=PASSES):
     x,y,X,Y=box
     lat,lon,_=frame.enu_to_geodetic((x+X)/2,(y+Y)/2,0.)
-    for la,lo,h,ka,en in PASSES:
+    for la,lo,h,ka,en in passes:
         if abs(la-lat)*110000>Y-y+250 or abs(lo-lon)*81000>X-x+250:continue
         point=np.array(frame.geodetic_to_enu(la,lo,0.)[:2])
         hit=ex._nearest(point,rows)

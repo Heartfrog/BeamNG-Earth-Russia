@@ -7,6 +7,7 @@ log=logging.getLogger('earthd.roundabout')
 LANDMARKS={
     'RU':('ВОКЗАЛ','АВТОВОКЗАЛ','СТАДИОН','БОЛЬНИЦА','ПОРТ'),
     'BY':('ВАКЗАЛ','АЎТАВАКЗАЛ','СТАДЫЁН','БАЛЬНІЦА','ПОРТ'),
+    'AM':('Կայարան','Ավտոկայան','Մարզադաշտ','Հիվանդանոց','Նավահանգիստ'),
     'GE':('სადგური','ავტოსადგური','სტადიონი','საავადმყოფო','პორტი'),
     'UA':('ВОКЗАЛ','АВТОВОКЗАЛ','СТАДІОН','ЛІКАРНЯ','ПОРТ')}
 CATEGORIES={'train_station':0,'railway_station':0,'bus_station':1,'stadium':2,
@@ -28,7 +29,9 @@ def landmarks(md,keys,frame,profile):
                 if xy is None:xy=f.xy_in(frame)
                 p=xy[f.coord_off[f.ring_off[f.part_off[i]]],:2]
                 label=labels[CATEGORIES[f.attrs['basic_category'][i]]]
-                if label and russian.country(*map(float,frame.enu_to_geodetic(*p,0.)[:2]))==profile.code:
+                import armenia
+                ll=tuple(map(float,frame.enu_to_geodetic(*p,0.)[:2]))
+                if label and ('AM' if armenia.zone(*ll) else russian.country(*ll))==profile.code:
                     yield p,label
         except Exception:log.debug('No landmark cell for roundabout',exc_info=True)
 

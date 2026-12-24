@@ -1,5 +1,5 @@
 """Regional direction and roadside service panels in the optional sign stream."""
-import logging, os, re, russian, belarus, ukraine, georgia
+import amguides, logging, os, re, russian, belarus, ukraine, georgia
 from pathlib import Path
 from functools import lru_cache
 from typing import NamedTuple, Callable
@@ -48,7 +48,10 @@ def cyrillic(label):
 
 GE_STYLE=dict(STYLE,ge=True,plates={'ge':[0,BLUE,WHITE,WHITE],'sh':[0,BLUE,WHITE,WHITE],
     'e':[0,GREEN,WHITE,WHITE]})
+AM_STYLE=dict(STYLE,am=True,plates={'am_m':[0,[22,84,158],WHITE,WHITE],
+    'am_h':[0,BLUE,WHITE,WHITE],'e':[0,GREEN,WHITE,WHITE],'ah':[0,BLUE,WHITE,WHITE]})
 PROFILES={
+    'AM':GuideProfile('AM','Օդանավակայան',AM_STYLE,amguides.route,amguides.shield,amguides.town),
     'GE':GuideProfile('GE','აეროპორტი',GE_STYLE,georgia.route,georgia.shield,georgia.town),
     'RU':GuideProfile('RU','АЭРОПОРТ',STYLE,mapped_route,plate,cyrillic),
     'BY':GuideProfile('BY','АЭРАПОРТ',BY_STYLE,mapped_route,lambda r:plate(r,True),
@@ -61,6 +64,7 @@ def destination(name,profile):
     # Recognize cross-language map labels, never infer a turning from proximity.
     words=('AIRPORT','АЭРОПОРТ','АЭРАПОРТ','АЕРОПОРТ',profile.airport,*profile.airport_words)
     tokens=set(re.findall(r'\w+',text))
+    if profile.code=='AM' and 'օդանավակայան' in text.lower():return profile.airport
     if profile.code=='GE' and 'აეროპორტი' in text.lower():return profile.airport
     if any(word in tokens for word in words):return profile.airport
     return profile.town(text)
@@ -70,7 +74,7 @@ def reader(root,fetcher):
     return placenames.PlaceNames(root,fetcher)
 
 def towns(md,lat,lon):
-    cc=russian.country(float(lat),float(lon)) or "RU"
+    cc='AM' if amguides.armenia.zone(float(lat),float(lon)) else russian.country(float(lat),float(lon)) or 'RU'
     src=reader(md.cache_dir,md.fetcher)
     found={}
     nearby=set(placenames.cells_for(lat,lon,24000))
@@ -89,21 +93,21 @@ def towns(md,lat,lon):
                 name=local if local and local not in ('None','nan') else belarus.town(name)
             pop=float(t['population'][i])
             cls=str(t['class'][i])
-            if cc=='GE':
-                name=georgia.town(name)
+            if cc in ('GE','AM'):
+                name=amguides.town(name) if cc=='AM' else georgia.town(name)
                 if not name:continue
             elif not re.search('[А-Яа-яЁё]',name):continue
             if cls not in ('city','town','megacity') and not (cls=='village' and pop>=3000):continue
-            found[t['id'][i]]={'cc':cc,'name':name if cc=='GE' else name.upper(),'pop':int(pop) if np.isfinite(pop) else 0,
+            found[t['id'][i]]={'cc':cc,'name':name if cc in ('AM','GE') else name.upper(),'pop':int(pop) if np.isfinite(pop) else 0,
                 'class':'city' if cls=='megacity' else cls,'lon':t['lon'][i],'lat':t['lat'][i]}
     return ds.Places(dict(places=list(found.values())))
 
 def posted(label,profile):
     names=(destination(n,profile) for n in label.get('names',()))
     refs=map(profile.parse,label.get('routes',()))
-    if profile.code=='GE':
-        values=georgia.routes(label.get('routes',()))
-        refs=[r for r in values if not r.startswith('E')][:1]+[r for r in values if r.startswith('E')][:1]
+    if profile.code in ('GE','AM'):
+        values=(amguides if profile.code=='AM' else georgia).routes(label.get('routes',()))
+        refs=[r for r in values if not r.startswith(('E','AH'))][:1]+[r for r in values if r.startswith(('E','AH'))][:1]
     return [*dict.fromkeys(filter(None,names))][:2],[*dict.fromkeys(filter(None,refs))][:2]
 
 def exits(md,frame,box,profile):
@@ -220,8 +224,8 @@ def airport_panel(turn,metres,out,vfs,profile):
         g.polygon([(127,31),(139,64),(140,108),(209,149),(209,167),(140,142),
                    (137,190),(163,208),(163,219),(127,210),(91,219),(91,208),
                    (117,190),(114,142),(45,167),(45,149),(114,108),(115,64)],'white')
-        if profile.code=='GE':
-            georgia.pair(g,512,92 if metres else 125,profile.airport,554,157)
+        if profile.code in ('GE','AM'):
+            (amguides if profile.code=='AM' else georgia).pair(g,512,92 if metres else 125,profile.airport,554,157)
             if metres:georgia.text(g,(512,207),metres.replace(' м',' m'),320,48)
         else:
             airport_text(g,metres,profile)
@@ -249,7 +253,7 @@ def panel(turn,names,refs,metres,kind,out,vfs,profile):
 
 def build(md,frame,tx,ty,elev,ctx,decks,out,vfs,dirs,aid):
     box=roads.tile_bbox(tx,ty)
-    profile=PROFILES.get(russian.tile_country(frame,box))
+    profile=PROFILES.get('AM' if amguides.interior(frame,box) else russian.tile_country(frame,box))
     if profile is None:return None,{}
     x,y,X,Y=box
     lat,lon,_=frame.enu_to_geodetic((x+X)/2,(y+Y)/2,0.)
@@ -301,6 +305,9 @@ def build(md,frame,tx,ty,elev,ctx,decks,out,vfs,dirs,aid):
                 base,faces=ds.build_tile(md,frame,tx,ty,elev,ctx,decks,False,False,out,vfs,
                                         show_en=False,aid=aid,russian=(pl,profile.style,used,overhead))
         except Exception:log.warning('RU junction data unavailable',exc_info=True)
+    if dirs and profile.code=='AM':
+        try:amguides.add(frame,box,elev,[pav[i] for i in idx],put,out,vfs)
+        except Exception:log.warning('Armenian tourist sign data unavailable',exc_info=True)
     if dirs and profile.code=='GE':
         import gesigns
         gesigns.add(md,frame,tx,ty,box,elev,[pav[i] for i in idx],put,out,vfs)
@@ -319,7 +326,7 @@ def build(md,frame,tx,ty,elev,ctx,decks,out,vfs,dirs,aid):
                 other=ex._nearest(pin,nearby)
                 if other and other[0]+8 < ex._nearest(pin,main)[0]:continue
                 if any(np.linalg.norm(q-b)<175 for b in used):continue
-                if profile.code=='GE':metres=metres.replace(' м',' m')
+                if profile.code in ('GE','AM'):metres=metres.replace(' м',' m')
                 put(q,d,sp,icon(kind,metres,out,vfs),kind)
         except Exception:log.warning('RU service data unavailable',exc_info=True)
     if frames:

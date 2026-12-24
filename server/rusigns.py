@@ -78,12 +78,12 @@ def in_ring(p,r):
     m=(y>p[1])!=(v>p[1])
     return np.count_nonzero(x[m]+(p[1]-y[m])*(u[m]-x[m])/(v[m]-y[m])>p[0])%2
 
-def tile(md,frame,box,ground,urban,widths,decks,props,rings):
+def tile(md,frame,box,ground,urban,widths,decks,props,rings,am=False):
     ctx=signroads.Context(lambda key:md.cell(key,layers=('roads',),kind='prefetch').layers.get('roads'),urban,widths)
     import russian
     cc=russian.tile_country(frame,box)
-    faces={'GE':GE_FACES,'UA':UA_FACES,'BY':BY_FACES}.get(cc,FACES)
-    system=GE_SYSTEM if cc=='GE' else SYSTEM
+    faces=GE_FACES if am else {'GE':GE_FACES,'UA':UA_FACES,'BY':BY_FACES}.get(cc,FACES)
+    system=GE_SYSTEM if am or cc=='GE' else SYSTEM
     raw=rs.place(md,frame,box,ctx,False,False,system)
     signs,replace=select(raw,box,decks,props,rings,system)
     if not len(signs):return None
@@ -93,6 +93,7 @@ def tile(md,frame,box,ground,urban,widths,decks,props,rings):
     if not np.isfinite(z).all():return None
     n=len(signs)
     result=mesh(signs,z[:n],z[n:],box,faces)
+    if am:result=(*result[:4],('bne_ge_traffic','bne_works'),result[5])
     if replace:props[:]=[a for j,a in enumerate(props) if j not in replace]
     LOG.info('Regional road signs %s near %.5f,%.5f',','.join(faces[RULES[int(r[4])]] for r in signs),la[0],ln[0])
     return result,signs[:,:2]

@@ -8,6 +8,20 @@ This unofficial add-on works with **BeamNG.Earth 1.11.5 beta** on Windows. Use *
 
 ## Armenia • Հայաստան
 
+### Road signs and mountain highways
+
+![Sample Armenian and Latin sign layouts for junctions, roundabouts, monasteries and mountain passes](docs/armenia-roads.png)
+
+Enable **Direction signs** for bilingual roadside boards, gantries, roundabouts and signed airport approaches. The upper line shows the Armenian name. The lower line uses a mapped Latin spelling when available and a transliteration otherwise. The examples above illustrate layouts. Each road uses its own map data for routes and destinations.
+
+Blue shields identify Մ and Հ routes. Green shields retain European route numbers such as E001. The generator also recognizes AH81 and AH82. It skips ambiguous bare numbers. See the [Armenian Road Department’s interstate road list](https://armroad.am/uploads/Roads/2021-Interstate%20Roads--.pdf) and [Armenian route overview](https://en.wikipedia.org/wiki/Roads_in_Armenia).
+
+Brown monastery boards mark nearby sites without guessing a turn. The index includes 73 monastery locations and 11 pass locations. Pass boards require a nearby road at a compatible elevation. For a first drive, try the approaches to Selim Pass (39.95377, 45.23429) or Geghard (40.14037, 44.81838). These are landmark coordinates. Road geometry, sign spacing and clearance determine what appears.
+
+Enable **Buildings** for warning and regulatory signs, stone retaining walls, rockfall fencing, concrete barriers with occasional reflectors, bend chevrons, drainage channels, lookouts and tunnel entrances. Mountain features use local slope and clearance. Covered galleries require mapped cover.
+
+Place names, monasteries and passes derive from © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) under the Open Database License (ODbL). The bundled index is in [am_guides.json](server/data/am_guides.json).
+
 ### Churches, monasteries and monuments
 
 ![Armenian chapels, churches, monastery and carved memorial stones](docs/armenia-culture.png)

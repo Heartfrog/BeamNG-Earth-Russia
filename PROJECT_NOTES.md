@@ -2,6 +2,12 @@
 
 Start with [the player guide](README.md), then check `git status --short` and `git log -5 --oneline`. Keep updates in this repository. The long-term goal is worldwide coverage, with shared generators and country-specific language, designs and placement.
 
+## Armenia • roads and guides
+
+Cache v28. Keep Armenia independent of the broad Russian street furniture switch. server/amguides.py checks nine tile locations, normalizes references and generates heritage and summit boards. pack_am_guides.py builds the offline index from four Overpass exports, including the two faith and monastery exports documented in pack_am_culture.py. The current bundle contains 947 town spellings, 73 monastery sites and 11 passes. prepare.py prefers Armenian locality names in new queries.
+
+signstream routes eligible tiles through ruguides and dirsigns. uajunction uses the same bilingual renderer. buildings and rusigns share the 16 compatible traffic symbols. blockworker requests the Armenian mode of geroads, which excludes Georgian stalls and crosses and selects Armenian tunnel panels and reflector posts. check_amroads.py covers the prepared runtime, generated DDS files, synthetic roads near Tatev and Selim, negative controls, terrain and collision meshes. Preview boards are illustrative. Verify actual road coverage and sightlines in game.
+
 ## Armenia • churches and memorials
 
 Cache v27. server/amculture.py handles building classification, faith exclusions, geometry and the shared carving palette. server/ammonuments.py places individual mapped stones after terrain and parking resolve. Keep the AM footprint and denomination checks when extending. make_am_culture.py rebuilds the atlas from bne_am_homes. pack_am_culture.py takes the three Overpass exports in its docstring in order as .runtime/amstones.json, amfaith.json and amvank.json. check_amculture.py exercises all six forms, gate clearance, near and far meshes, collision, non-target faith and country exclusions and monument spacing. OSM smoke checks covered Etchmiadzin and Hovhannavank outlines plus two monument points with flat ground. Check live terrain and placement in BeamNG.

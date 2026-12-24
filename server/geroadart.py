@@ -4,7 +4,7 @@ import numpy as np
 import gehomes
 
 MAT='bne_ge_roads'
-COLORS='ffffff 84837b 413d37 694933 b09b78 555f60 f6ede0 f6b531 b94026 83974b 5297ba 936323 817565 353a3e'.split()
+COLORS='ffffff 84837b 413d37 694933 b09b78 555f60 f6ede0 f6b531 b94026 83974b 5297ba 936323 817565 353a3e f2a800 0033a0 d90012'.split()
 class Job(NamedTuple):
     kind:str
     c:np.ndarray
@@ -21,7 +21,7 @@ def build(a,j,solid):
     X=w*.5
     def box(x,y,r,b,z,Z,t=7,col=0):
         a.box(x,y,r,b,z,Z,t,col,True)
-    if kind in ('barrier','block','bend'):
+    if kind in ('barrier','am_barrier','block','bend'):
         b=X-.025 if kind!='block' else X*.83
         top=.84 if kind!='block' else .64
         pattern=1+k%2 if kind!='block' else (3 if k%2 else 0)
@@ -30,6 +30,11 @@ def build(a,j,solid):
             box(-b,b,-.31,.31,-.38,.21,0,1)
             box(-b,b,-.205,.205,.21,top,pattern,1)
             a.panel(-b,b,.209,.21,top,pattern)
+            if kind=='am_barrier':
+                box(-.07,.07,-.06,.06,top,top+.36)
+                box(-.07,.07,-.06,.06,top+.36,top+.56,7,13)
+                box(-.07,.07,-.06,.06,top+.56,top+.62)
+                box(-.075,.075,-.04,.04,top+.4,top+.52,7,8)
             if kind=='bend':
                 # Two faces, one for each legal approach on two-way curves.
                 box(-.046,.046,-.15,-.06,top,1.98,7,5)
@@ -74,7 +79,7 @@ def build(a,j,solid):
         if not solid:
             box(-X-.08,X+.08,H,H+.6,5.79,6.32,0,1)
             box(-X-.04,-X+.5,H-.02,H+.53,-.25,.88,1,1)
-    elif kind=='portal':
+    elif kind in ('portal','am_portal'):
         if solid:return  # native lining provides collision
         for side in (-1,1):
             x=side*(X+.56)
@@ -84,7 +89,9 @@ def build(a,j,solid):
             box(x-.14,x+.14,.48,.58,1.35,H-.73,4,4)
         box(-X-1.24,X+1.24,-.34,.58,H+.08,H+1,5,4)
         box(-X-1.36,X+1.36,-.42,.66,H+1,H+1.21,0,1)
-        a.panel(-.61,.61,.60,H+.13,H+.95,14)
+        if kind=='portal':a.panel(-.61,.61,.60,H+.13,H+.95,14)
+        else:
+            for i in range(3):a.panel(-.78,.78,.60,H+.14+i*.26,H+.14+(i+1)*.26,7,14+i)
         for m in range(-int(X//1.5),int(X//1.5)+1):
             if m:box(1.35*m-.14,1.35*m+.14,.58,.66,H+.29,H+.77,4,1)
     elif kind=='lookout':

@@ -89,7 +89,11 @@ def board(out,vfs,style,kind,rows):
     import numpy as np,imagery
     lines=[(int(turn),refs if i==0 else [],name,en,dist.replace(' м',' m'))
            for turn,refs,dests in rows for i,(name,en,dist) in enumerate(dests)]
-    key='bne_dir_ge_'+hashlib.sha1(json.dumps([kind,lines,2]).encode()).hexdigest()[:15]
+    regional_pair=pair
+    if style.get('am'):
+        import amguides
+        regional_pair=amguides.pair
+    key=('bne_dir_am_' if style.get('am') else 'bne_dir_ge_')+hashlib.sha1(json.dumps([kind,lines,2]).encode()).hexdigest()[:15]
     path=Path(out)/(key+'.dds')
     h=220*len(lines)+32
     if not path.exists():
@@ -107,7 +111,7 @@ def board(out,vfs,style,kind,rows):
                 g.rounded_rectangle((160,cy-43,350,cy+43),10,tuple(col),'white',5)
                 text(g,(255,cy-3),ref,164,60)
             a=370 if refs else 154;b=828 if dist else 991
-            if name:pair(g,(a+b)//2,y,name,b-a,175,ink,en)
+            if name:regional_pair(g,(a+b)//2,y,name,b-a,175,ink,en)
             if dist:text(g,(915,y),dist,152,64,ink)
         im=im.resize((1024,2**round(np.log2(h))),Image.Resampling.LANCZOS)
         imagery.write_dds(str(path),np.asarray(im))

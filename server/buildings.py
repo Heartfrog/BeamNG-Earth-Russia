@@ -7745,7 +7745,11 @@ def road_tile(
         except Exception:
             checkpoints=[]
             ps5.logging.getLogger('earthd.border').exception('Border station skipped')
-    if active and scenery is not None:
+    am_signs=False
+    if ps5.MODE=='russia' and scenery is not None and not active:
+        import amguides
+        am_signs=amguides.interior(frame,(x0,y0,x1,y1))
+    if (active or am_signs) and scenery is not None:
         if ps5.MODE=='russia' and russian.tile_country(frame,(x0,y0,x1,y1))=='GE':
             import gelaundry
             washing=gelaundry.mesh(items,scenery,(x0,y0,x1,y1),Mesh,MATERIALS)
@@ -7753,14 +7757,14 @@ def road_tile(
         if sign_inputs is not None and md is not None and scenery[0]:
             import rusigns
             try:
-                signs=rusigns.tile(md,frame,roads.tile_bbox(tx,ty),ground,*sign_inputs,scenery[4],scenery[3],scenery[2])
+                signs=rusigns.tile(md,frame,roads.tile_bbox(tx,ty),ground,*sign_inputs,scenery[4],scenery[3],scenery[2],am=am_signs)
                 if signs is not None:
                     sign_mesh,positions=signs
                     meshes.append(sign_mesh)
                     scenery=(*scenery[:3],list(scenery[3])+[('ru_sign',float(x),float(y)) for x,y in positions],scenery[4])
             except Exception:
                 ps5.logging.getLogger("earthd.rusigns").exception("Russian road signs skipped on %s",tx)
-        jobs=streetkit.plan(frame,roads.tile_bbox(tx,ty),items,ground,*scenery,radii=radii)
+        if active:jobs=streetkit.plan(frame,roads.tile_bbox(tx,ty),items,ground,*scenery,radii=radii)
     if jobs:
         meshes.append(streetkit.mesh(jobs,Mesh,MATERIALS)+(streetkit.mesh(jobs,Mesh,MATERIALS,lite=True),))
     collision=collision_mesh(items,stepped=active) if meshes else None
