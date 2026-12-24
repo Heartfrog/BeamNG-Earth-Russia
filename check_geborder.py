@@ -3,7 +3,7 @@ from check_estates import b,verify,flat,SimpleNamespace,np,geodesy,patch,roads,s
 from make_ge_border import BOARDS,NAME
 
 assert tuple(BOARDS)==ruborder.GE_ROWS
-sites=ruborder.SITES[ruborder.GE_START:]
+sites=ruborder.SITES[ruborder.GE_START:ruborder.AM_START]
 assert len(set(row[3] for row in sites))==len(sites)==10
 assert {r[2] for r in sites}==set(BOARDS)
 for lat,lon,cc,node in sites:

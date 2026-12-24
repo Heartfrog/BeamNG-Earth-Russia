@@ -2,6 +2,12 @@
 
 Start with [the player guide](README.md), then check `git status --short` and `git log -5 --oneline`. Keep updates in this repository. The long-term goal is worldwide coverage, with shared generators and country-specific language, designs and placement.
 
+## Armenia • border crossings
+
+Road cache v31. server/ruborder.py uses AM_START after the Georgian sites, checks each footprint and selects separate textures when two hosts share one tile. The regional latitude prefilter includes Agarak. Keep AM_ROWS in the order of make_am_border.BOARDS. Rebuild bne_am_border with make_am_border.py. Persian captions are pre-shaped for the basic Pillow layout engine. Red signals and closed panels for AM-TR and AM-AZ are visual, with lane clearance retained.
+
+OSM placement sources in file order are nodes 5004660622, 1174190635, 1184479555, 13674759667, 3450729709, way 1222067276 and node 1883179531. check_amborder.py checks both sign faces, terrain, collision, the real border mask, mixed host materials and exclusions. Separately tested seven OSM road layouts with nominal widths and level ground. Check live terrain, actual widths and existing terminals in BeamNG.
+
 ## Armenia • landscapes
 
 Road cache v30, vegetation identity amland 1. prepare.py patches only the isolated 1.11.5 vegetation runtime. server/amland.py applies point-level country checks to canopy, shrub, rock and orchard changes. Preserve the native masks, provenance and mapped vines. Additional native deciduous trees simulate orchard crops, with poplars at some field edges. Generic farmland needs a road nearby, clear pixels, an eligible region and a deterministic parcel selection. The road-tile hook in rutransit and amstreet adds non-colliding grass after drawn ground resolves. Region thresholds are separate from the building profile to avoid changing residential models.

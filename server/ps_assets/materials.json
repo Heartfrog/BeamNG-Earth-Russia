@@ -1330,5 +1330,26 @@
       }
     ],
     "class": "Material"
+  },
+  "bne_am_border": {
+    "name": "bne_am_border",
+    "mapTo": "bne_am_border",
+    "version": 1.5,
+    "persistentId": "a516fa05-0245-5660-b466-2c863f7eb0e9",
+    "Stages": [
+      {
+        "baseColorMap": "/levels/beamng_earth/art/shapes/beamngEarth/bne_am_border.color.png",
+        "baseColorFactor": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "roughnessFactor": 0.86,
+        "metallicFactor": 0,
+        "vertColor": true
+      }
+    ],
+    "class": "Material"
   }
 }

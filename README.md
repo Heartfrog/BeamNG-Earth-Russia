@@ -8,6 +8,26 @@ This unofficial add-on works with **BeamNG.Earth 1.11.5 beta** on Windows. Use *
 
 ## Armenia • Հայաստան
 
+### Border crossings
+
+![Armenian checkpoint meshes and bilingual signs for Georgia, Iran, Turkey and Azerbaijan](docs/armenia-borders.png)
+
+Enable **Buildings** to see Armenian checkpoint canopies, booths and bilingual signs from both directions. The planner fits booths outside the lanes and checks buildings, bridge decks, terrain, props and country boundaries. These are search coordinates. The final position varies with the road geometry, and unsuitable sites may be skipped.
+
+| Approach | Sign languages | Latitude, longitude |
+| --- | --- | --- |
+| Bagratashen | Armenian and Georgian | 41.231061, 44.836410 |
+| Gogavan | Armenian and Georgian | 41.207464, 44.320389 |
+| Bavra | Armenian and Georgian | 41.137707, 43.795827 |
+| Privolnoye | Armenian and Georgian | 41.189635, 44.541699 |
+| Agarak | Armenian and Persian | 38.854104, 46.206333 |
+| Margara | Armenian and Turkish | 40.030456, 44.178291 |
+| Yeraskh approach | Armenian and Azerbaijani | 39.733671, 44.835626 |
+
+Margara and the Yeraskh approach use red lane signals and bilingual closed-border panels. The booms stay raised for gameplay. The scenery adds no new roads and does not provide live border status. The Georgian-side stations remain in place. See the [Armenian border service list](https://nss.gov.am/en/border-guard/border-crossing-points) and [regional travel guidance](https://www.gov.uk/foreign-travel-advice/armenia/regional-risks) for the references used in this release.
+
+Placement points in [am_crossings.json](server/data/am_crossings.json) derive from © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) under the Open Database License.
+
 ### Vegetation and landscape
 
 Enable trees and vegetation for the regional planting pass. Enable **Buildings** for the additional street-tree mix and grass tufts. Restart the add-on after updating so the launcher prepares the vegetation module and refreshes the scenery cache.
