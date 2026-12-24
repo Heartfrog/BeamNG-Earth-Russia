@@ -92,6 +92,30 @@ def build():
             amland.scatter_rates(lon,lat,cls,free,u,pb,pr)
 """+scatter)
         vegetation.write_text(patched,'utf8')
+    # This also upgrades existing prepared installations with the Armenian hook.
+    original=vegetation.read_text('utf8')
+    if 'azland.landscape(' not in original:
+        anchor='        if natural.VEG_ON:              # (the sources, natural.S_*'
+        scatter='        sandy = np.flatnonzero(free & (u < pr + pb)'
+        if anchor not in original or scatter not in original:raise RuntimeError('Unsupported vegetation module')
+        patched=original.replace("ident['amland']=1","ident.update(amland=1,azland=1)")
+        patched=patched.replace(anchor,"""        if (lon1>44.6 and lon0<51 and lat1>38.3 and lat0<42
+                and os.environ.get('BNE_PS_FLATS')=='russia'):
+            try:
+                import azland
+                tree,scatter,edge,planted,hedges,rows,bales=azland.landscape(
+                    bounds,None if getattr(self._tl,'short',False) else lu,chm,blocked,paved,road,orchard,vines,lc,
+                    tree,scatter,edge,planted,hedges,rows,bales)
+            except Exception:
+                self._short()
+                log.exception('Azerbaijani vegetation skipped')
+"""+anchor)
+        patched=patched.replace(scatter,"""        if (lon1>44.6 and lon0<51 and lat1>38.3 and lat0<42
+                and os.environ.get('BNE_PS_FLATS')=='russia'):
+            import azland
+            azland.scatter_rates(lon,lat,cls,free,u,pb,pr)
+"""+scatter)
+        vegetation.write_text(patched,'utf8')
     for src in (ROOT/'server').rglob('*'):
         if src.is_file() and src.suffix in ('.py','.bin','.json'):
             dst=RUN/src.relative_to(ROOT)

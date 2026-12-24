@@ -15,7 +15,15 @@ class Job(NamedTuple):
     height:float=0.
     seed:int=0
 
+from azflora import COLORS as PLANT_COLORS
+COLORS+=PLANT_COLORS
+
 def build(a,j,solid):
+    if j.kind in ('az_apple','az_citrus','az_irrigation','az_tea_row','az_topiary'):
+        if not solid:
+            import azflora
+            azflora.draw(a,j)
+        return
     if j.kind.startswith('az_'):
         import azroadart
         return azroadart.build(a,j,solid)

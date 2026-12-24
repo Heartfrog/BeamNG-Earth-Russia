@@ -1169,6 +1169,9 @@ def _build(aid, lat, lon, hm_zoom, q, cx, cy, size, out_dir, name, ter_name=None
         return info, stages
 
     def paint(idx, road_feats):
+        if os.environ.get('BNE_PS_FLATS')=='russia':
+            import azland
+            idx=azland.paint(idx,keep["lat"],keep["lon"])
         if (natural.GROUND or natural.CLIFFS) and hasattr(_s.surface, "natural_land"):
             land = _s.surface.natural_land(keep["lat"], keep["lon"])   # (mapped rock, sand, ice ...: natural.py)
             if land:
@@ -1730,7 +1733,7 @@ def _plate_key(frame,box,cache_dir=None):
     if os.environ.get('BNE_PS_FLATS')!='russia':return None
     import ruaddressdata
     speed='static' if os.environ.get('BNE_AZ_PUMP_ANIMATION')=='0' else 'animated'
-    return 'ru-by-ua-ge-am-az-v39-'+speed,ruaddressdata.stamp(cache_dir or getattr(getattr(_s,'md',None),'cache_dir',None),frame,box)
+    return 'ru-by-ua-ge-am-az-v40-'+speed,ruaddressdata.stamp(cache_dir or getattr(getattr(_s,'md',None),'cache_dir',None),frame,box)
 
 def _nyc_key(frame, box, cache_dir=None):
     """New York's shard datasets' identities (nycmassing's setbacks, nyctanks' tanks) for the key of a tile that draws
@@ -2643,6 +2646,19 @@ def _tile_parts(mark, frame, tile, zoom, g, buildings, left_hand, mph, gas_stati
                     walks if walks_raw is None else walks_raw,props,guardrail_rows,
                     drives+rail_decks+guardrail_decks,rings,rwalls,
                     lambda xy:roadmeshmod.drawn_ground(frame,drawn,xy,q),bands)
+                if azguides.interior(frame,box):
+                    try:
+                        import azflora,azland
+                        region=int(azland.profiles(cy,cx))
+                        fields=()
+                        if region in (azland.LOWLAND,azland.NAKHCHIVAN,azland.QUBA,azland.LANKARAN):
+                            fields=(_s.md.cell(key,layers=('land_use',),kind='demand').layers.get('land_use')
+                                    for key in roadsmod.cells_of_tile(frame,tx,ty,margin=0))
+                        az_details.extend(azflora.roadside(frame,box,near_roads,
+                            walks if walks_raw is None else walks_raw,props,park,drives+rail_decks+guardrail_decks,
+                            rings,lambda xy:roadmeshmod.drawn_ground(frame,drawn,xy,q),bands,az_details,fields))
+                    except Exception:
+                        log.exception('Azerbaijani field details skipped')
                 bld=azinfra.attach(bld,az_details,box)
             except Exception:
                 log.exception('Azerbaijani roadside infrastructure skipped')

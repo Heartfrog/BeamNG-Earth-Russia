@@ -173,8 +173,16 @@ def apply(bld,props,lines,frame,box,elev,items,rings,drives,fuel=(),context=None
         render=azstreet.mesh
     jobs,taken=stops(props,lines,frame,origin,am,az)
     if az:
+        import azland
+        lat,lon,_=frame.enu_to_geodetic((box[0]+box[2])/2,(box[1]+box[3])/2,0.)
+        zone=int(azland.profiles(lat,lon))
+        if zone==azland.BAKU:
+            for p in props:
+                if p[0]=='deciduous' and len(p)>=7 and int(p[4]*10)%10<3:
+                    p[0]='palm'
+                    p[6]=max(5.5,min(10.,p[6]))
         jobs+=amstreet.plan(box,az_roads,props,context[2],drives,rings,boxes,fuel,context[1],context[3],
-                            context[0],az=True)
+                            context[0],region=azland.verge(zone),az=True)
         azstreet.pipes(box,az_roads,context[0],props,context[2],drives,rings,boxes,context[1],context[3],jobs)
     elif am:
         try:
@@ -241,7 +249,7 @@ def apply(bld,props,lines,frame,box,elev,items,rings,drives,fuel=(),context=None
         near,far=belarus.local_mesh(near,atlas),belarus.local_mesh(far,atlas)
     for kind,c,u,w,g,k in jobs:
         if az:
-            if kind=='az_pipe':continue
+            if kind in ('az_pipe','am_grass'):continue
             depth=2.1 if kind in ('az_tea','az_grill') else 1.4
             r=abs(u)*w/2+abs(u[::-1])*depth
             guards.append([*(origin+c-r),g-.6,*(origin+c+r),g+(6.2 if kind=='az_ad' else 4.)])

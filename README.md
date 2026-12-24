@@ -8,6 +8,26 @@ This unofficial add-on works with **BeamNG.Earth 1.11.5 beta** on Windows. Use *
 
 ## Azerbaijan • Azərbaycan
 
+### Vegetation and farmland
+
+Restart with **Start Russia.cmd**. Enable vegetation, detailed buildings and sidewalks to see both the broad land-cover changes and the small roadside models.
+
+![Offline mesh previews of apple trees, citrus trees, tea hedges, an irrigation channel, topiary and dry grass](docs/azerbaijan-landscape.png)
+
+| Area | What to look for |
+| --- | --- |
+| Central Bakı | Mown lawns, palms among existing street trees and clipped shrubs behind wide sidewalks |
+| Abşeron | Dry grass, sparse scrub, sand and exposed stone on bare ground |
+| Kür-Araz lowlands | Open crop fields edged by poplar windbreaks and shallow irrigation channels |
+| Northern mountains | Denser broadleaf woodland and greener verges |
+| Quba | Apple orchards on cultivated slopes |
+| Lənkəran and Astara | Low tea rows, citrus trees and subtropical foliage |
+| Naxçıvan | Rocky open hills and greener cultivated valley floors |
+
+For a test drive, start on a road near the [Lənkəran tea plots](https://www.openstreetmap.org/way/1125430923) at **38.802776, 48.754921** or the [Quba apple orchards](https://www.openstreetmap.org/way/482009859) at **41.326629, 48.553171**. The coordinates are inside the farming areas.
+
+The add-on includes 28 tea plots and 10 apple or mixed apple-and-pear plots from [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) under ODbL. Other crop choices, including citrus, are regional approximations on mapped farmland or orchards. Irrigation channels are decorative. Road clearance, available space and detail settings affect what appears.
+
 ### Street furniture and roadside trade
 
 Restart with **Start Russia.cmd** and enable **detailed buildings**. Look for glass-style shelters in cities and mosaic shelters on rural routes. Both replace existing shelter models. Petrol stations keep their pumps and refuelling points, with blue Xəzər, red Alov or green Yaşıl signs on supported canopies.

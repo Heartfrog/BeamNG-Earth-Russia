@@ -2,6 +2,12 @@
 
 Start with [the player guide](README.md), then check `git status --short` and `git log -5 --oneline`. Keep updates in this repository. The long-term goal is worldwide coverage, with shared generators and country-specific language, designs and placement.
 
+## Azerbaijan • vegetation and landscape
+
+Road cache v40. prepare.py patches both fresh and previously prepared vegetation modules and updates the vegetation cache identity. server/azland.py handles the country mask, ground materials before mapped overlays, scatter, canopy mix and field planting. Keep plant rows out of the road, paved, water and building masks. server/azflora.py adds the close models through the existing road atlas and level-of-detail exporter. The terrain uses native ground layers, so aerial imagery can affect the result. Roadside details run with detailed buildings.
+
+pack_az_crops.py contains the Overpass query used for server/data/az_crops.json. The extract has 28 tea polygons and 10 apple or mixed apple-and-pear polygons. There were no explicit citrus plots in this extract. Use check_azland.py to exercise real mapped fields, the native vegetation builder, field holes, roads, country boundaries and mesh export. The preview is an offline model sheet.
+
 ## Azerbaijan • street furniture and trade
 
 Road cache v39. make_az_street.py calls the shared atlas builder for 12 ads, four mosaic designs and 16 local labels. The resulting bne_az_street material is appended to the building palette. server/azstreet.py uses the common roadside placement and shelter replacement passes. The AZ profile selects one of three fuel fascia colours per station ID. Keep the existing pumps and triggers.

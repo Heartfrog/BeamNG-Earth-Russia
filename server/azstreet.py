@@ -27,7 +27,7 @@ def mesh(jobs,Mesh,mats,lite=False,collision=False):
     if not a.faces:return
     m=Mesh()
     if collision:a.flush(m,mats,(mats.index(works.MAT),(255,255,255,255)))
-    else:amstreet.flush(a,m,mats,st.COL+['507333','a4ba56','fdf1ca','dfb478','246255'],MAT)
+    else:amstreet.flush(a,m,mats,st.COL+['507333','a4ba56','fdf1ca','dfb478','246255','c5ad66','bb9857','dec680','58843a','7a9b42','417038'],MAT)
     p,u,t,mi,col=m.arrays()
     return p,u,t,mi,mats,col
 
@@ -36,6 +36,15 @@ def draw(a,kind,w,g,k,solid):
     def box(x,r,y,s,z,t,col=1,tile=0):a.solid(x,r,y,s,g+z,g+t,tile,col)
     def label(x,r,y,z,t,i):a.panel(x,r,y,g+z,g+t,i+16)
     detail=not (solid or a.lite)
+    if kind=='am_grass':
+        if not solid:
+            import amland
+            start=len(a.faces)
+            amland.grass(a,g,k,int(w))
+            for i in range(start,len(a.faces)):
+                pts,t,c=a.faces[i]
+                a.faces[i]=(pts,t,c+5)
+        return
     if kind=='az_pipe':
         if solid:return
         for x in (-X,X):
@@ -182,7 +191,7 @@ def pipes(box,roads,walks,props,park,obstacles,rings,boxes,ground,bands,jobs):
             h=sp.width/2+max(1.85,widths.get(fid,0.)+.94)
             points=np.linspace(c-u*h,c+u*h,11)
             if not all(free(p,.7,fid) for p in points):continue
-            if any(np.linalg.norm(c-origin-j[1])<h+6 for j in jobs):continue
+            if any(np.linalg.norm(c-origin-j[1])<h+6 for j in jobs if j[0]!='am_grass'):continue
             if any(np.linalg.norm(p[:2]-c)<h+1 for p in park or ()):continue
             if any(np.all(c>=np.array(r[:2])-h) and np.all(c<=np.array(r[3:5])+h) for r in boxes):continue
             z=np.asarray(ground(points))
