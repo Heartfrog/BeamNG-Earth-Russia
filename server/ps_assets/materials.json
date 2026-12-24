@@ -1477,5 +1477,26 @@
       }
     ],
     "class": "Material"
+  },
+  "bne_az_street": {
+    "name": "bne_az_street",
+    "mapTo": "bne_az_street",
+    "version": 1.5,
+    "persistentId": "2e12c74d-f358-5eab-8590-f9cc9c695087",
+    "Stages": [
+      {
+        "baseColorMap": "/levels/beamng_earth/art/shapes/beamngEarth/bne_az_street.color.png",
+        "baseColorFactor": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "roughnessFactor": 0.62,
+        "metallicFactor": 0,
+        "vertColor": true
+      }
+    ],
+    "class": "Material"
   }
 }

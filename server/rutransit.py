@@ -70,7 +70,7 @@ def draw(a,kind,w,g,k,collision):
         else:
             for x in (-h+.18,h-.26):block(x,x+.08,.51,.59,.08,2.38,1)
 
-def stops(props,lines,frame,origin,am=False):
+def stops(props,lines,frame,origin,am=False,az=False):
     import shelters
     dims={d.group:d for d in shelters.SHELTERS.values()}
     jobs=[];taken=set()
@@ -97,7 +97,8 @@ def stops(props,lines,frame,origin,am=False):
             kind='ge_glass' if k//7%100<(76 if town else 24) else 'ge_mosaic'
         if not town and cc=='UA':
             if k//4%100 < (65 if lon<27 else 30):kind='mosaic'
-        if am:kind='am_wing' if k%2 else 'am_mosaic'
+        if az:kind='az_glass' if k%100<(78 if town else 22) else 'az_mosaic'
+        elif am:kind='am_wing' if k%2 else 'am_mosaic'
         jobs.append((kind,p-origin,u,min(4.3 if town else 2.88,2*d.half),z-d.lift,k))
         taken.add(i)
     return jobs,taken
@@ -155,18 +156,27 @@ def courtyard(items,lines,origin,size,frame,elev,props,boxes,rings,drives):
             if len(result)==2:break
     return result
 
-def apply(bld,props,lines,frame,box,elev,items,rings,drives,fuel=(),context=None,am_roads=None):
+def apply(bld,props,lines,frame,box,elev,items,rings,drives,fuel=(),context=None,am_roads=None,az_roads=None):
     import buildings as b
     origin=np.array(box[:2])
     meshes,boxes,col=bld or ([],[],None)
+    az=az_roads is not None
     am=am_roads is not None
     render=st.mesh
     if am:
         import amguides,amstreet
         if not amguides.interior(frame,box):return bld
         render=amstreet.mesh
-    jobs,taken=stops(props,lines,frame,origin,am)
-    if am:
+    if az:
+        import azguides,azstreet,amstreet
+        if not azguides.interior(frame,box):return bld
+        render=azstreet.mesh
+    jobs,taken=stops(props,lines,frame,origin,am,az)
+    if az:
+        jobs+=amstreet.plan(box,az_roads,props,context[2],drives,rings,boxes,fuel,context[1],context[3],
+                            context[0],az=True)
+        azstreet.pipes(box,az_roads,context[0],props,context[2],drives,rings,boxes,context[1],context[3],jobs)
+    elif am:
         try:
             import amland
             lat,lon,_=frame.enu_to_geodetic((box[0]+box[2])/2,(box[1]+box[3])/2,0.)
@@ -186,9 +196,9 @@ def apply(bld,props,lines,frame,box,elev,items,rings,drives,fuel=(),context=None
     if ge and context and context[2]:
         import gestreet
         occupied=gestreet.vans(context[2],origin,frame,box,jobs,context[1])
-    fascia=ruhomes.station_mesh(fuel,origin,b,False,ge,am)
+    fascia=ruhomes.station_mesh(fuel,origin,b,False,ge,am,az)
     additions=None
-    if not am and context is not None:
+    if not (az or am) and context is not None:
         try:
             import estate
             features,paths,reserved=estate.plan(frame,box,items,lines,rings,drives,props,boxes,jobs,context)
@@ -214,7 +224,7 @@ def apply(bld,props,lines,frame,box,elev,items,rings,drives,fuel=(),context=None
         extra=join(extra,additions[2])
         guards.extend(additions[3])
     if fascia is not None:
-        distant=ruhomes.station_mesh(fuel,origin,b,True,ge,am)
+        distant=ruhomes.station_mesh(fuel,origin,b,True,ge,am,az)
         near=b._concat([near,fascia]) if near is not None else fascia
         far=b._concat([far,distant]) if far is not None else distant
     if palms:
@@ -230,6 +240,12 @@ def apply(bld,props,lines,frame,box,elev,items,rings,drives,fuel=(),context=None
         import belarus
         near,far=belarus.local_mesh(near,atlas),belarus.local_mesh(far,atlas)
     for kind,c,u,w,g,k in jobs:
+        if az:
+            if kind=='az_pipe':continue
+            depth=2.1 if kind in ('az_tea','az_grill') else 1.4
+            r=abs(u)*w/2+abs(u[::-1])*depth
+            guards.append([*(origin+c-r),g-.6,*(origin+c+r),g+(6.2 if kind=='az_ad' else 4.)])
+            continue
         if kind=='am_grass':continue
         if am:
             r=abs(u)*w/2+abs(u[::-1])*1.3

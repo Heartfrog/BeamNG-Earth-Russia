@@ -6,10 +6,10 @@ MAT='bne_am_street'
 UV=np.array([[((i%4*512+9+494*x)/2048,1-(i//4*256+247-238*z)/2048)
               for x,z in ((0,0),(1,0),(1,1),(0,1))] for i in range(32)])
 
-def flush(a,m,mats,colors):
+def flush(a,m,mats,colors,material=MAT):
     pts,tiles,cols=zip(*a.faces)
     tokens=[(mats.index(works.MAT),tuple(bytes.fromhex(x))+(255,)) for x in colors]
-    tokens.append((mats.index(MAT),(255,255,255,255)))
+    tokens.append((mats.index(material),(255,255,255,255)))
     m.quads(np.asarray(pts,float),np.array([UV[t-16] if t>=16 else works.UV[t] for t in tiles]),
             np.array([len(colors) if t>=16 else c for t,c in zip(tiles,cols)]),tokens)
 
@@ -120,7 +120,7 @@ def draw(a,kind,w,g,k,solid):
                 box(x,x+.17,-.77,-.58,1.36,1.63,5 if i%3 else 8)
                 box(x,x+.17,-.77,-.58,1.63,1.67,0)
     face(-.75,.75,.965,.17,.74,24+k%4)
-def plan(box,lines,props,park,obstacles,rings,boxes,fuel,ground,bands,walks=(),region=0):
+def plan(box,lines,props,park,obstacles,rings,boxes,fuel,ground,bands,walks=(),region=0,az=False):
     import fast,furniture,islands
     if not lines:return []
     origin=np.array(box[:2])
@@ -149,19 +149,20 @@ def plan(box,lines,props,park,obstacles,rings,boxes,fuel,ground,bands,walks=(),r
         if not len(hit):continue
         start=max(0,int((arc[hit[0]]-72)//90)*90)
         for i in range(start,int(min(length-24,arc[hit[-1]+1])),90):
-            k=zlib.crc32(f'am-shop/{fid}/{i}'.encode())
+            k=zlib.crc32((('az' if az else 'am')+f'-shop/{fid}/{i}').encode())
             s=i+24+(k>>12)%48
             if s>length-22 or k%100>=(46 if sp.urban else 34):continue
             board=(k//100)%100<(29 if sp.urban else 46)
             if board and sp.cls in ('residential','unclassified'):continue
             if not board and sp.cls=='trunk':continue
+            large=az and not board and sp.cls!='residential' and k//10000%100<(28 if sp.urban else 43)
             a,c,b=furniture._at(p,np.array([s-13,s,s+13],float))[0][:,:2]
             if np.linalg.norm(b-a)<25.6 or not roads.clear(c,fid,sp.width/2+5):continue
             u=(b-a)/np.linalg.norm(b-a)*(1 if (k>>22)%2 else -1)
             n=np.array([-u[1],u[0]])
-            q=c+n*(sp.width/2+max(6.4 if board else 5.3,widths.get(fid,0.)+(3.5 if board else 1.8)))
+            q=c+n*(sp.width/2+max(7.5 if large else 6.4 if board else 5.3,widths.get(fid,0.)+(4.1 if large else 3.5 if board else 1.8)))
             if not furniture._owns(box,*q):continue
-            r=3.5 if board else 2.65
+            r=4.35 if large else 3.5 if board else 2.65
             if not roads.clear(q,None,r+.6) or not drives.clear(q,None,r+1):continue
             if np.any(((q>spans[:,0]-r-.6)&(q<spans[:,1]+r+.6)).all(1)):continue
             if np.any(((objects-q)**2).sum(1)<(r+3)**2) or np.any(((stations-q)**2).sum(1)<18**2):continue
@@ -169,11 +170,16 @@ def plan(box,lines,props,park,obstacles,rings,boxes,fuel,ground,bands,walks=(),r
             if bands is not None and bands.points(q[None,:],r)[0]:continue
             if board:u=.6*u+.8*n
             v=np.array([-u[1],u[0]])
-            sample=np.array([q]+[q+u*x+v*y for x in (-2,2) for y in (-1,1)]+[c])
+            sample=np.array([q]+[q+u*x+v*y for x in ((-3,3) if large else (-2,2)) for y in ((-2,2) if large else (-1,1))]+[c])
             z=np.asarray(ground(sample),float)
             if not np.isfinite(z).all() or np.ptp(z[:-1])>(.65 if board else .32) or abs(z[-1]-z[0])>1:continue
             kind='am_ad' if board else 'am_kiosk' if sp.urban else 'am_fruit'
-            jobs.append((kind,q-origin,u,6. if board else 4.,z[0],k>>8))
+            if az:
+                if board:kind='az_ad'
+                elif large:kind='az_tea' if k//41%2 else 'az_grill'
+                elif sp.urban:kind='az_bakery' if k//29%3==0 else 'az_store'
+                else:kind='az_melon' if k//31%2 else 'az_fruit'
+            jobs.append((kind,q-origin,u,6. if board or large else 4.,z[0],k>>8))
             if len(jobs)>=4:break
         if len(jobs)>=4:break
     if region:

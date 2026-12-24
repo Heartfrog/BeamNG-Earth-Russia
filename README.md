@@ -8,6 +8,16 @@ This unofficial add-on works with **BeamNG.Earth 1.11.5 beta** on Windows. Use *
 
 ## Azerbaijan • Azərbaycan
 
+### Street furniture and roadside trade
+
+Restart with **Start Russia.cmd** and enable **detailed buildings**. Look for glass-style shelters in cities and mosaic shelters on rural routes. Both replace existing shelter models. Petrol stations keep their pumps and refuelling points, with blue Xəzər, red Alov or green Yaşıl signs on supported canopies.
+
+![Azerbaijani advertising, shelters, tea houses, shops, fuel signs and household utilities](docs/azerbaijan-street.png)
+
+The 12 billboard designs include local produce, Caspian holidays and a Baku jazz festival. Look for çayxanas and kebab grills where the shoulder is wide enough, markets and bakeries in built-up areas, and fruit or watermelon stands outside town. These are generated businesses with fictional advertising.
+
+Some courtyards have patterned metal gates and yellow gas lines. Suitable flat roofs can carry a satellite dish or outdoor water tank. Extra wires follow connected poles. Occasional yellow pipes span quieter streets with at least 6 metres of visual clearance. The pipes are scenery and have no vehicle collision.
+
 ### City streets and mountain roads
 
 Enable **detailed buildings** and **sidewalks**, then restart with **Start Russia.cmd**. Look for painted kerbs, iron railings and twin lanterns on urban streets. On wide divided avenues, opposing lanes can frame low hedges, cypresses and flower beds. The generator keeps the existing traffic lanes. Stone walls follow rising ground and concrete trim follows the simulator’s elevated road decks.

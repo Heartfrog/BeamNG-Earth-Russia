@@ -2,6 +2,12 @@
 
 Start with [the player guide](README.md), then check `git status --short` and `git log -5 --oneline`. Keep updates in this repository. The long-term goal is worldwide coverage, with shared generators and country-specific language, designs and placement.
 
+## Azerbaijan • street furniture and trade
+
+Road cache v39. make_az_street.py calls the shared atlas builder for 12 ads, four mosaic designs and 16 local labels. The resulting bne_az_street material is appended to the building palette. server/azstreet.py uses the common roadside placement and shelter replacement passes. The AZ profile selects one of three fuel fascia colours per station ID. Keep the existing pumps and triggers.
+
+The road tile worker selects the Azerbaijan-only branch using azguides.interior. Pole pairs reuse runetwork.repair and gestreet.cables with a terrain clearance check. Short spans can receive four extra wires, longer spans two. Pipes use the residential road width and sidewalk setback. Yard pipes follow the front wall, with the gate hinge and collision geometry unchanged. Household fittings are near-detail meshes on suitable flat roofs. Run check_azstreet.py and check_azerbaijan.py after changing the kit. The preview is an offline mesh sheet.
+
 ## Azerbaijan • streets and mountain infrastructure
 
 Road cache v38. server/azinfra.py places the city kit on generated sidewalks, fixed deck ribbons and opposing one-way pairs. server/azroadart.py shares the bne_ge_roads atlas and geroads geometry exporter. Native bridge geometry and physical kerbs stay in place. Added flyover trim, lanterns, footbridges, underpass mouths and landscaping are visual. Barriers, retaining walls and lookout platforms use simplified collision. The AZ terrain branch disables Georgian cultural extras. Highway posts avoid the new obstacles.

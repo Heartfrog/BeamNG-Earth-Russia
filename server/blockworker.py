@@ -1730,7 +1730,7 @@ def _plate_key(frame,box,cache_dir=None):
     if os.environ.get('BNE_PS_FLATS')!='russia':return None
     import ruaddressdata
     speed='static' if os.environ.get('BNE_AZ_PUMP_ANIMATION')=='0' else 'animated'
-    return 'ru-by-ua-ge-am-az-v38-'+speed,ruaddressdata.stamp(cache_dir or getattr(getattr(_s,'md',None),'cache_dir',None),frame,box)
+    return 'ru-by-ua-ge-am-az-v39-'+speed,ruaddressdata.stamp(cache_dir or getattr(getattr(_s,'md',None),'cache_dir',None),frame,box)
 
 def _nyc_key(frame, box, cache_dir=None):
     """New York's shard datasets' identities (nycmassing's setbacks, nyctanks' tanks) for the key of a tile that draws
@@ -2119,7 +2119,8 @@ def _tile_parts(mark, frame, tile, zoom, g, buildings, left_hand, mph, gas_stati
     box = roadsmod.tile_bbox(tx, ty)
     if buildings and os.environ.get('BNE_PS_FLATS')=='russia':
         import runetwork,streetkit
-        if streetkit.inside(frame,box):wires=runetwork.Network()
+        import azguides
+        if streetkit.inside(frame,box) or azguides.interior(frame,box):wires=runetwork.Network()
     frontage_country = streetfront.country_at_tile(frame, box) if buildings else None
     if frontage_country == "FR" and signs is None:
         signs = []
@@ -2645,6 +2646,22 @@ def _tile_parts(mark, frame, tile, zoom, g, buildings, left_hand, mph, gas_stati
                 bld=azinfra.attach(bld,az_details,box)
             except Exception:
                 log.exception('Azerbaijani roadside infrastructure skipped')
+            if azguides.interior(frame,box):
+                try:
+                    import gestreet
+                    runetwork.repair(wires,props,box,rings,rail_decks+guardrail_decks,frame,elev,bands)
+                    gestreet.cables(wires,frame,elev,az=True)
+                except Exception:
+                    log.exception('Azerbaijani utility bundles skipped')
+                wires=list(wires)
+                try:
+                    bld=rutransit.apply(bld,props,lines,frame,box,elev,items,rings,
+                        drives+rail_decks+guardrail_decks+[dict(n=r[0],w=2*r[1]) for r in lines
+                            if len(r)>2 and r[2] in ('service','track','driveway')],fuel,
+                        context=(walks if walks_raw is None else walks_raw,lambda xy:roadmeshmod.drawn_ground(frame,drawn,xy,q),park,bands),
+                        az_roads=near_roads)
+                except Exception:
+                    log.exception('Azerbaijani street furniture skipped')
         if items is not None and armenia.zone(float(cy),float(cx)):
             try:
                 import ammonuments

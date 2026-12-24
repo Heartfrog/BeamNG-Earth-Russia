@@ -82,11 +82,11 @@ def draw(m,s,r,z0,top,lite,materials,k):
         a.box(0,L,0,.2,top-.16,top,0,3)
     flush(a,m,materials,colors)
 
-def station_mesh(fuel,origin,b,lite,ge=False,am=False):
+def station_mesh(fuel,origin,b,lite,ge=False,am=False,az=False):
     import gasstations as gs
     a=works.Kit(lite)
     for site in fuel:
-        k=zlib.crc32(str(site['id']).encode())%2
+        k=zlib.crc32(str(site['id']).encode())%(3 if az else 2)
         for p in site['props']:
             shape=p['shape']
             if shape not in (gs.ITA_AWNING,gs._ROOF,gs.ECA_UNIT):continue
@@ -106,6 +106,10 @@ def station_mesh(fuel,origin,b,lite,ge=False,am=False):
                 a.wall(c,u*side)
                 if shape==gs.ITA_AWNING and side<0:continue
                 edge=d/2+.12
+                if az:
+                    import azstreet
+                    azstreet.canopy(a,w,edge,z,k,lite)
+                    continue
                 a.box(-w,w,edge-.24,edge,z-.08,z+.72,0,1+k,True)
                 a.box(-w,w,edge,edge+.04,z+.02,z+.13,0,3 if k else 0)
                 if ge or am:
@@ -134,7 +138,10 @@ def station_mesh(fuel,origin,b,lite,ge=False,am=False):
                 a.box(-d/2,d/2,w-.1,w+.08,z-.07,z+.71,0,1+k,True)
     if not a.faces:return None
     m=b.Mesh()
-    if am:
+    if az:
+        import azstreet,amstreet
+        amstreet.flush(a,m,b.MATERIALS,['ffffff','1461af','c92b36','00825d','f6b541','243855'],azstreet.MAT)
+    elif am:
         import amstreet
         amstreet.flush(a,m,b.MATERIALS,['ffffff','b52930','096369','f8b733'])
     else:flush(a,m,b.MATERIALS,['ffffff','b1202d','13645b','f8b733'] if ge else ['ffffff','ba2822','15558c','ffc547'])

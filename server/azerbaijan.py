@@ -63,7 +63,7 @@ class Kit(arcade.Kit):
 
 def draw(m,s,r,z0,top,lite,mats,kind):
     a=Kit(lite);k=shared.seed(s);n=s.floors;home=kind in HOUSES
-    colors=palette(s.az_zone,kind,k)
+    colors=palette(s.az_zone,kind,k)+['f5bc16','1d6991']
     edges=np.roll(r,-1,axis=0)-r;lengths=np.linalg.norm(edges,axis=1)
     front=s.front if s.front in range(len(r)) and lengths[s.front]>4.8 else int(lengths.argmax())
     base=top-s.height+.16;h=(top-base)/n
@@ -172,6 +172,13 @@ def draw(m,s,r,z0,top,lite,mats,kind):
     if pitched:
         russian.pitched(a,r,top,s.roof=='hipped' or (s.roof=='flat' and kind not in ('farm','gable')),
                          11,2 if brick else 0,0,kind=='gable',roof_col=5)
+    elif len(r)==4 and min(lengths)>5.5 and not lite and s.roof=='flat':
+        center=r.mean(0)
+        normals=np.column_stack((-edges[:,1],edges[:,0]))/lengths[:,None]
+        if np.min(np.sum((center-r)*normals,axis=1))>2.:
+            a.wall(center,edges[front]/lengths[front])
+            if home and k//13%100<42:water(a,-.85,top,k)
+            if k//137%100<(36 if home else 64):dish(a,.92,top,k)
     a.flush(m,mats,colors)
     return pitched
 
@@ -187,7 +194,8 @@ def courtyard(m,s,g,lite,mats):
     colors=palette(s.az_zone,'brick' if s.az_zone=='Ganja' and seed%2 else 'garden',seed)
     colors[3]=('28363b','2d443e','422f2b','4d2c31','273545','3a3733')[seed//23%6]
     style=seed//11%4
-    gate=seed//47%4
+    gate=seed//47%6
+    colors.extend(['f5bc16','1d6991'])
     for idx,run in enumerate([yard[:7],*yard[7]]):
         _,_,w,offset,angle,_,_=run
         a=Kit(lite)
@@ -214,6 +222,17 @@ def courtyard(m,s,g,lite,mats):
         else:
             gap=yards.HALF_SPAN
             panel(-w/2,offset-gap);panel(offset+gap,w/2)
+            if seed//29%100<39 and min(w/2-offset,w/2+offset)>gap+.55:
+                # Raise the utility line above the full swing of both gate leaves.
+                z=max(4.45,height+2.1)
+                for side in (-1,1):
+                    x=offset+side*(gap+.38)
+                    box(x-.059,x+.059,.14,.26,-.27,z+.055,12)
+                    box(x-.10,x+.10,.11,.29,.28,.39,3)
+                    box(x-.10,x+.10,.11,.29,z-.29,z-.18,3)
+                    l,r=sorted((x,side*w/2))
+                    box(l,r,.14,.26,1.35,1.47,12)
+                box(offset-gap-.45,offset+gap+.45,.14,.26,z-.06,z+.06,12)
             for side in (-1,1):
                 post=offset+side*gap
                 pier(post,height+.21,yards.PILLAR)
@@ -230,6 +249,19 @@ def courtyard(m,s,g,lite,mats):
                         box(.03,length-.03,-.075,.075,z,z+.06,9 if gate!=1 else 3)
                     for x in np.linspace(.11,length-.11,7 if gate==3 else 2):
                         box(x-.023,x+.023,-.078,.078,.07,H,1 if gate==3 else 9)
+                    if gate>=4:
+                        for sign in (-1,1):
+                            mid=length/2
+                            for radius in (.33,.53):
+                                for i in range(8):
+                                    pts=[]
+                                    for j,rho in ((i,radius),(i+1,radius),(i+1,radius+.038),(i,radius+.038)):
+                                        t=j*np.pi/4+(np.pi/8 if gate==5 else 0)
+                                        pts.append(a.pt(mid+rho*np.cos(t),sign*.098,H*.52+rho*np.sin(t)))
+                                    a.q(pts if sign<0 else pts[::-1],7,9)
+                        box(mid-.09,mid+.09,-.102,.102,H*.52-.09,H*.52+.09,9)
+                        for x in np.linspace(.13,length-.13,6):
+                            box(x-.034,x+.034,-.05,.05,H,H+.13+.11*np.sin(np.pi*x/length),9)
                     if gate in (0,3):
                         for sign in (-1,1):
                             mid=length/2
@@ -238,3 +270,32 @@ def courtyard(m,s,g,lite,mats):
         p=yards.transform(np.array([f[0] for f in a.faces],float),run,g)
         a.faces=[(q,t,c) for q,(_,t,c) in zip(p,a.faces)]
         a.flush(m,mats,colors)
+
+def water(a,x,z,k):
+    """Ribbed polyethylene tank on a roof stand."""
+    a.box(x-.65,x+.65,-.65,.65,z-.04,z+.23,7,7,True)
+    for low,high,r,R,col in [(.23,.36,.49,.61,13),(.36,1.39,.61,.61,13),
+                            (1.39,1.57,.61,.28,13),(1.57,1.59,.28,.02,13),
+                            (.52,.59,.635,.635,11),(1.13,1.2,.635,.635,11)]:
+        for i in range(12):
+            def point(j,w,h):
+                t=j*np.pi/6
+                return a.pt(x+w*np.cos(t),w*np.sin(t),z+h)
+            a.q([point(i+1,r,low),point(i,r,low),point(i,R,high),point(i+1,R,high)],7,
+                11 if k%3==1 and col==13 else col)
+    a.box(x-.22,x+.22,-.22,.22,z+1.56,z+1.66,7,11,True)
+    a.box(x+.57,x+.67,-.05,.05,z,z+.55,7,7,True)
+
+def dish(a,x,z,k):
+    a.box(x-.24,x+.24,-.24,.24,z-.04,z+.12,7,7,True)
+    a.box(x-.038,x+.038,-.045,.045,z+.12,z+.94,7,11,True)
+    sign=1 if k%2 else -1
+    for i in range(12):
+        def point(j,r,d):
+            t=j*np.pi/6
+            return a.pt(x+r*np.cos(t),sign*(d-.43*r*np.sin(t)),z+.92+.9*r*np.sin(t)+.43*d)
+        q=[point(i,.04,0),point(i,.49,.13),point(i+1,.49,.13),point(i+1,.04,0)]
+        a.q(q,7,8)
+        a.q(q[::-1],7,2)
+    a.box(x-.024,x+.024,-.03 if sign>0 else -.58,.58 if sign>0 else .03,z+.88,z+.93,7,11,True)
+    a.box(x-.063,x+.063,sign*.55-.055,sign*.55+.055,z+.88,z+1.03,7,7,True)
