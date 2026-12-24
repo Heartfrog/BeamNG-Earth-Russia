@@ -25,10 +25,10 @@ for name,lat,lon,expected in [
     ('Yakutsk',62.03,129.73,True),('Minsk',53.90,27.56,True),('Brest',52.09,23.69,True),('Vilnius',54.69,25.28,False),('Warsaw',52.23,21.01,False),('Kyiv',50.45,30.52,True),
     ('Helsinki',60.17,24.94,False),('Narva',59.38,28.18,False),('Astana',51.16,71.43,False),
     ('Tbilisi',41.72,44.79,True),('Kutaisi',42.26,42.7,True),('Batumi',41.64,41.64,True),
-    ('Yerevan',40.18,44.51,True),('Gyumri',40.79,43.85,True),('Goris',39.51,46.34,True),('Baku',40.41,49.87,False),('Kars',40.6,43.1,False),
+    ('Yerevan',40.18,44.51,True),('Gyumri',40.79,43.85,True),('Goris',39.51,46.34,True),('Baku',40.41,49.87,True),('Nakhchivan',39.21,45.41,True),('Tabriz',38.08,46.29,False),('Kars',40.6,43.1,False),
     ('Chisinau',47.01,28.86,False),('Copenhagen',55.68,12.57,False),('Harbin',45.75,126.65,False)]:
-    # Armenia currently has its own residential renderer only.
-    streets=expected and name not in ('Yerevan','Gyumri','Goris')
+    # These countries use dedicated renderers outside the shared street kit.
+    streets=expected and name not in ('Yerevan','Gyumri','Goris','Baku','Nakhchivan')
     assert streetkit.inside(geodesy.EnuFrame(lat,lon),box)==streets,name
     assert (render(lat,lon,'russia')!=render(lat,lon,'off'))==expected,name
     print(name,'OK')

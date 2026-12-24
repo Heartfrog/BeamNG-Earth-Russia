@@ -1,10 +1,20 @@
 # BeamNG.Earth Regional Scenery
 
-**The add-on currently supports Russia, Belarus, Ukraine, Georgia and Armenia.**
+**The add-on currently supports Russia, Belarus, Ukraine, Georgia, Armenia and Azerbaijan.**
 
 The goal is to bring local scenery to **every country in BeamNG.Earth**, one country at a time. Each region gets buildings, road signs, street furniture and highway details that reflect its architecture, language and roads.
 
-This unofficial add-on works with **BeamNG.Earth 1.11.5 beta** on Windows. Use **Start Russia.cmd** for all five countries. The original client stays installed.
+This unofficial add-on works with **BeamNG.Earth 1.11.5 beta** on Windows. Use **Start Russia.cmd** for all six countries. The original client stays installed.
+
+## Azerbaijan • Azərbaycan
+
+Enable **Buildings** in the existing launcher. Try Bakı (40.400, 49.850) for apartments and villas, Gəncə (40.680, 46.360) for brick homes or Şəki (41.190, 47.170) for pitched roofs and timber balconies. These are starting points for exploring the region. Individual streets vary with the mapped footprints.
+
+The first Azerbaijani release covers housing and courtyards. Eight apartment families and eight house families vary the stonework, brick, roof, window bays, verandas and balconies. Some apartment shopfronts carry Azerbaijani lettering. The mix also changes around Sumqayıt, the Abşeron peninsula, the southern Caspian coast, the plains and Naxçıvan.
+
+On suitable local streets, houses can get masonry walls with capped pillars and paired gates. Side and back walls need enough space around the house. Closed gates block vehicles. Open gates leave 3.75 m of collision clearance.
+
+![Generated Azerbaijani homes and courtyard gates](docs/azerbaijan-homes.png)
 
 ## Armenia • Հայաստան
 

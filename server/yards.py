@@ -207,7 +207,7 @@ def place(s,a,d,L,seg,A,B,D,L2,half,origin,others,used,bands,fast,drive):
     used.append(pts)
     s.ps_yard=(centre-origin,along,width,offset,angle,seed,None,extra)
 
-def elevations(items,frame,x0,y0,ground):
+def elevations(items,frame,x0,y0,ground,gardens_on=True):
     active=[s for s,_,_ in items if s.ps_yard is not None]
     if not active or ground is None:return
     runs=[r for s in active for r in [s.ps_yard[:7],*s.ps_yard[7]]]
@@ -221,7 +221,7 @@ def elevations(items,frame,x0,y0,ground):
         if any(not np.isfinite(r[6]).all() or np.ptp(r[6])>1.35 for r in sides):sides=[]
         s.ps_yard=(*y[:6],front.tolist(),sides) if np.isfinite(front).all() and np.ptp(front)<.82 else None
 
-    gardens.fit(active,frame,x0,y0,ground)
+    if gardens_on:gardens.fit(active,frame,x0,y0,ground)
 
 def border(run,g,lite=False,collision=False,masonry=False,infill="solid",wood=False):
     w,seed=run[2],run[5]

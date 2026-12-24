@@ -1351,5 +1351,26 @@
       }
     ],
     "class": "Material"
+  },
+  "bne_az_homes": {
+    "name": "bne_az_homes",
+    "mapTo": "bne_az_homes",
+    "version": 1.5,
+    "persistentId": "a8ec43a5-3102-5784-9d56-5ab310e393a6",
+    "Stages": [
+      {
+        "baseColorMap": "/levels/beamng_earth/art/shapes/beamngEarth/bne_az_homes.color.png",
+        "baseColorFactor": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "roughnessFactor": 0.62,
+        "metallicFactor": 0,
+        "vertColor": true
+      }
+    ],
+    "class": "Material"
   }
 }

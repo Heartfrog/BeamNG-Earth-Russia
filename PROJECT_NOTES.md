@@ -2,6 +2,14 @@
 
 Start with [the player guide](README.md), then check `git status --short` and `git log -5 --oneline`. Keep updates in this repository. The long-term goal is worldwide coverage, with shared generators and country-specific language, designs and placement.
 
+## Azerbaijan • residential foundation
+
+Road cache v33. server/azerbaijan.py uses the existing AZ country mask and eight approximate regional style pools. Buildings and yard corners are checked against country data. The default launcher mode stays russia. No separate Azerbaijani road or sign pack yet. Rebuild the texture with make_az_homes.py. The gallery in docs/azerbaijan-homes.png shows offline mesh previews.
+
+Armenia and Azerbaijan share armenia.family. Generic eligible footprints use 85% for one storey, 93% for small two-storey homes, 76% for larger two-storey blocks and 94% for three or more storeys. Compatible tagged homes bypass the random cutoff. check_azerbaijan.py compares each seed bucket against Armenia, checks all 16 designs at both detail levels and exercises gate collision. Reuse yards.place, elevations and solids without other countries’ garden props.
+
+In a small offline OpenStreetMap sample of 276 closed building ways, 131 were selected including 22 of 23 apartment ways, all three detached homes and 106 of 195 generic ways. Flat terrain, building class, available heights, levels and roof shapes only. This includes nonresidential and ineligible shapes and does not measure nationwide coverage.
+
 ## Armenia • replacement coverage
 
 Road cache v32. server/armenia.py expands the fallback for generic footprints. The seed is stable. Explicit residential and mixed-use subtypes take priority, and compatible central buildings use amheritage first. check_amdensity.py exercises the six profiles and guards against inappropriate building uses and foreign placements.
@@ -49,7 +57,7 @@ Cache v25. server/armenia.py checks AM in the existing ru_lookup.bin and uses si
 * Russia, Belarus, Ukraine and Georgia have scenery profiles. Armenia currently has residential coverage. The welcome banner has wider coverage. Country boundaries gate additions. Keep the normal BeamNG.Earth fallback for other countries and for unsuitable footprints.
 * The shared library covers older panel blocks, modern towers, historic centres, shops, schools, houses, fenced gardens, garages, churches, industry and border stations. Preserve variation, low polygon counts, simplified collision and drivable gate openings.
 * Streets include grass verges, paths, trees, shelters, courtyards, utility lines, advertising and regional details for villages, industrial districts and highways. Prefer stable seeds and mapped features. Avoid placing clutter on fast roads.
-* The original repository name, launcher name and mode value `russia` are retained for compatibility. All five countries use the same launcher.
+* The original repository name, launcher name and mode value `russia` are retained for compatibility. All six countries use the same launcher.
 
 ## Where to edit
 
