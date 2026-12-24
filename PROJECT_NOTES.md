@@ -2,6 +2,12 @@
 
 Start with [the player guide](README.md), then check `git status --short` and `git log -5 --oneline`. Keep updates in this repository. The long-term goal is worldwide coverage, with shared generators and country-specific language, designs and placement.
 
+## Kazakhstan • industry, agriculture and transmission
+
+Road cache v46. Run pack_kz_industry.py after preparing the runtime and fetching the four Overpass extracts named in QUERIES. The packer uses Shapely and the runtime country mask. server/data/kz_industry.bin stores sorted candidate rows and equipment footprint matches. Do not ship the raw extracts. Keep the OSM attribution with the index.
+
+server/kzindustry.py extends the shared azoilart kit. Building replacements use the same shape for near, distant and collision meshes. The standalone pass uses azoil.prepare after native props, with the Kazakhstan profile, then filters substations and wind cabinets before attaching. Keep pumpjacks in the existing oil_wells channel when animation is enabled. Twin conductors share both endpoints and culling metadata with their parent wire. Preserve wire vertex limits. Run check_kzindustry.py and check_azoil.py when changing either profile.
+
 ## Kazakhstan • cultural sites
 
 Road cache v45. server/kzculture.py uses the country mask, matched sites and eligible building classes. The four LANDMARKS share the early parent-footprint pass with Astana. Keep the forecourt open in the Grand Mosque model. The mosque and tomb modules reuse the lathe, dome and hall geometry from azculture.py with their own atlas. Church models require Orthodox evidence. Preserve non-Orthodox buildings and generic housing.

@@ -36,7 +36,7 @@ import ps_flats as ps5
 import metro
 import pale
 import business
-import kzculture,almaty,astana,kazakhstan as kz
+import kzindustry,kzculture,almaty,astana,kazakhstan as kz
 import azoil,azculture,baku,azerbaijan,amculture,amheritage,armenia,gecoast,geheritage,derelict,arcade,works,heritage,russian,streetkit,ruhomes,belarus,ukraine
 import village
 import parish
@@ -888,7 +888,7 @@ class Spec:
     """What is built for one footprint (decided by plan())."""
     __slots__ = ("ring", "floors", "floor_h", "height", "roof", "roof_mat", "facade", "band", "shop", "plain", "min_h", "wall", "door", "windows", "front", "steeple", "stoop",
                  "sign", "porch", "cls", "seed", "deck", "pitch", "portal", "gring", "ship", "fr_house", "across", "hi",
-                 "roof_h", "hf", "holes", "skel", "skel_cap", "tank", "street", "slope_dir", "ml", "eave", "pp", "ps_yard", "historic", "ru_zone", "ru_site", "street_ads", "ru_older", "rural", "estate_entry", "decay", "ge_city", "ge_year", "ge_form", "am_zone", "am_residential", "am_pitch", "am_core", "am_commercial", "am_form", "az_zone", "az_residential", "az_pitch", "az_form", "az_culture", "az_industry", "kz_zone", "kz_residential", "kz_pitch", "kz_rural", "kz_form", "kz_local", "kz_foothill", "kz_culture")
+                 "roof_h", "hf", "holes", "skel", "skel_cap", "tank", "street", "slope_dir", "ml", "eave", "pp", "ps_yard", "historic", "ru_zone", "ru_site", "street_ads", "ru_older", "rural", "estate_entry", "decay", "ge_city", "ge_year", "ge_form", "am_zone", "am_residential", "am_pitch", "am_core", "am_commercial", "am_form", "az_zone", "az_residential", "az_pitch", "az_form", "az_culture", "az_industry", "kz_zone", "kz_residential", "kz_pitch", "kz_rural", "kz_form", "kz_local", "kz_foothill", "kz_culture", "kz_industry")
 
     def __init__(self, **kw):
         for k in self.__slots__:
@@ -1835,6 +1835,10 @@ def plan(ring, attrs, neighbours=0, lat=None, lon=None, look=None, town=False, d
                 spec.roof='flat';spec.hf=False;spec.skel=None;spec.eave=None
     if ps5.MODE=='russia' and not part and not attrs.get('_parts_drawn') and kz.zone(lat,lon):
         kzculture.assign(spec,attrs,area,oriented_box,lat,lon)
+        spec.kz_industry=kzindustry.building(spec,attrs,area,oriented_box(ring),lat,lon)
+        if spec.kz_industry:
+            spec.kz_zone=spec.kz_local=''
+            spec.roof='flat';spec.hf=False;spec.skel=None;spec.eave=None
     if ps5.MODE=='russia' and not ru_site and armenia.zone(lat,lon):
         spec.am_form=amculture.classify(spec,attrs,part)
         if spec.am_form:
@@ -3501,6 +3505,9 @@ def build(specs_and_ground, lite=False):
             continue
         z0 = gmin - (SKIRT_LITE_M if lite else SKIRT_M) if mh <= 0.5 else base_z(spec, gmin, gmax) + mh
         z_eave = base_z(spec, gmin, gmax) + mh + spec.height
+        if spec.kz_industry and not (spec.portal or spec.holes or spec.min_h):
+            kzindustry.render(m,spec,gmin,gmax,lite,MATERIALS)
+            continue
         if spec.az_industry and not (spec.portal or spec.holes or spec.min_h):
             azoil.render(m,spec,oriented_box(spec.ring),gmin,gmax,lite,MATERIALS)
             continue
@@ -3745,6 +3752,9 @@ def collision_mesh(specs_and_ground,stepped=False):
         mh = spec.min_h or 0.0
         z0 = gmin - FOUNDATION_M if mh <= 0.5 else base_z(spec, gmin, gmax) + mh
         z1 = base_z(spec, gmin, gmax) + mh + (spec.floor_h if spec.cls == "ship" else spec.height)  # (a ship: its deck)
+        if spec.kz_industry and not (spec.portal or spec.holes or spec.min_h):
+            kzindustry.render(m,spec,gmin,gmax,True,MATERIALS,tok)
+            continue
         if spec.az_industry and not (spec.portal or spec.holes or spec.min_h):
             azoil.render(m,spec,oriented_box(spec.ring),gmin,gmax,True,MATERIALS,tok)
             continue
@@ -6221,14 +6231,16 @@ def tile_buildings(frame, x0, y0, x1, y1, layers, elev, water=None, part_layers=
             faith=amculture.match(la_all[i0:i1],lo_all[i0:i1])
             if faith:at=dict(at,_am_faith=faith)
         if ps5.MODE=='russia' and not at.get('_kz_site') and look is None and kz.zone(clat,clon):
+            at=dict(at,_ki_xy=(float((la_all[i0:i1].min()+la_all[i0:i1].max())/2),
+                              float((lo_all[i0:i1].min()+lo_all[i0:i1].max())/2)))
             site=kzculture.match(la_all[i0:i1],lo_all[i0:i1])
             if site:at=dict(at,_kz_site=site)
         if ps5.MODE=='russia' and 40.5<clat<45.6 and 58.8<=clon<87.5:
             at=dict(at,_south_xy=(float(la_all[i0:i1].mean()),float(lo_all[i0:i1].mean())))
         spec = plan(ring, at, int(sh) if look is None else 0, clat, clon, look, town, dense, west_town, alpine, cover)
-        if (spec.kz_zone or spec.kz_local or spec.kz_culture) and not all(c=='KZ' for c in russian.borders().codes_at(
+        if (spec.kz_zone or spec.kz_local or spec.kz_culture or spec.kz_industry) and not all(c=='KZ' for c in russian.borders().codes_at(
                 np.column_stack((la_all[i0:i1],lo_all[i0:i1])))):
-            spec.kz_zone=spec.kz_local=spec.kz_culture=''
+            spec.kz_zone=spec.kz_local=spec.kz_culture=spec.kz_industry=''
         if (spec.az_zone or spec.az_form or spec.az_culture or spec.az_industry) and not all(c=='AZ' for c in russian.borders().codes_at(
                 np.column_stack((la_all[i0:i1],lo_all[i0:i1])))):
             spec.az_zone=spec.az_form=spec.az_culture=spec.az_industry=''
@@ -6415,7 +6427,7 @@ def collider_boxes(items, x0, y0):
         r = spec.ring
         out.append([round(float(r[:, 0].min() + x0), 2), round(float(r[:, 1].min() + y0), 2),
                     round(gmin - FOUNDATION_M, 2), round(float(r[:, 0].max() + x0), 2),
-                    round(float(r[:, 1].max() + y0), 2), round(gmax + (max(spec.height+6,70 if spec.kz_culture else 0,75 if spec.az_culture else 0,amculture.HEIGHTS.get(spec.am_form,0),{'compound':20.,'cathedral':51.,'monastery':32.,'stone_mosque':24.,'timber_mosque':24.}.get(spec.ge_form,0.))), 2)])
+                    round(float(r[:, 1].max() + y0), 2), round(gmax + (max(spec.height+6,kzindustry.SIZES[spec.kz_industry][2]+3 if spec.kz_industry else 0,70 if spec.kz_culture else 0,75 if spec.az_culture else 0,amculture.HEIGHTS.get(spec.am_form,0),{'compound':20.,'cathedral':51.,'monastery':32.,'stone_mosque':24.,'timber_mosque':24.}.get(spec.ge_form,0.))), 2)])
     return out
 
 
@@ -6596,7 +6608,7 @@ def doors(items, lines, x0, y0, drives=None, infer_fences=True, bands=None, ps_f
         small = village.choose(spec,gmin,gmax) if ps_active else None
         garage_row = ps_active and yards.is_garage(spec,gmin,gmax)
         fitted = garage_row or small is not None or (ps_active and (ps5.eligible(spec,gmin,gmax) or pale.choose(spec,gmin,gmax) is not None or business.choose(spec,gmin,gmax) is not None or arcade.choose(spec,gmin,gmax) is not None or works.choose(spec,gmin,gmax) is not None or heritage.choose(spec,gmin,gmax) or russian.choose(spec,gmin,gmax)))
-        if spec.az_industry or kzculture.eligible(spec,gmin,gmax) or amculture.eligible(spec,gmin,gmax):continue
+        if spec.kz_industry or spec.az_industry or kzculture.eligible(spec,gmin,gmax) or amculture.eligible(spec,gmin,gmax):continue
         if azculture.eligible(spec,gmin,gmax):
             if spec.az_culture in azculture.INNS:
                 c,u,w,h=oriented_box(spec.ring)
@@ -8229,6 +8241,9 @@ def _sky_mesh(items, day=False):
     starts = []                 # each building's first vertex (the cuts between meshes: _cut_buildings)
     for spec, gmin, gmax in items:
         starts.append(m.n)
+        if spec.kz_industry:
+            kzindustry.render(m,spec,gmin,gmax,True,MATERIALS)
+            continue
         if kzculture.eligible(spec,gmin,gmax):
             kzculture.draw(m,spec,oriented_box(spec.ring),gmin-SKIRT_LITE_M,gmax,True,MATERIALS)
             continue
@@ -8355,7 +8370,7 @@ def _sky_simplify(items, copy=False):
         if copy:
             spec = copymod.copy(spec)
         ring = np.asarray(spec.ring, np.float64)
-        if spec.kz_culture or spec.kz_form or spec.az_culture or spec.az_form in baku.SITES:
+        if spec.kz_industry or spec.kz_culture or spec.kz_form or spec.az_culture or spec.az_form in baku.SITES:
             out.append((spec,gmin,gmax))
             continue
         if len(ring) > 4 and abs(_area2(ring)) / 2 < SKY_BOX_AREA_M2:

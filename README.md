@@ -8,6 +8,29 @@ This unofficial add-on works with **BeamNG.Earth 1.11.5 beta** on Windows. Use *
 
 ## Kazakhstan • Қазақстан
 
+### Industry, farms and the power grid
+
+Restart **Start Russia.cmd** with detailed buildings enabled. The add-on uses mapped equipment and building footprints, then looks for clear space inside tagged industrial sites and farmyards. The exact layout within each plot is procedural. Open fields stay open.
+
+* In the west, look for pumpjacks, derricks, supported pipelines, storage tanks, refinery columns, flares, shift housing and Caspian cargo facilities.
+* In the mining and farming regions, look for headframes and coal conveyors, steelworks, cooling towers, Soviet factory halls, derelict workshops, grain elevators, silo groups, machinery sheds and livestock barns.
+* BeamNG.Earth supplies the mapped turbines, towers and overhead lines. The add-on places transformer cabinets beside turbines, fills gaps in substation scenery and pairs conductors on suitable spans of at least 230 m.
+
+These coordinates point inside mapped sites. Start on a nearby road. Terrain and clearance checks can suppress individual objects.
+
+| Site | Latitude, longitude |
+|---|---|
+| [Western oil field](https://www.openstreetmap.org/way/279525522) | 43.362169, 52.822282 |
+| [Atyrau refinery](https://www.openstreetmap.org/way/332522697) | 47.065245, 51.924579 |
+| [Kuryk port](https://www.openstreetmap.org/way/785136427) | 43.163432, 51.447139 |
+| [Temirtau steelworks](https://www.openstreetmap.org/way/311385895) | 50.037063, 73.002000 |
+| [Ekibastuz coal site](https://www.openstreetmap.org/way/753800450) | 51.725288, 75.417207 |
+| [Northern grain elevator](https://www.openstreetmap.org/way/1508068429) | 52.218622, 61.316211 |
+
+![Kazakhstan industry and farming mesh previews](docs/kazakhstan-industry.png)
+
+Site data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL. The compressed site index is included for offline use.
+
 ### Cultural sites and places of worship
 
 Restart **Start Russia.cmd** and enable detailed buildings. The four landmark models use the parent footprint to avoid drawing their domes and halls twice. These coordinates mark the buildings. Start on a nearby street.

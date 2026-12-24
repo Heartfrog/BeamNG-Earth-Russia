@@ -1733,7 +1733,7 @@ def _plate_key(frame,box,cache_dir=None):
     if os.environ.get('BNE_PS_FLATS')!='russia':return None
     import ruaddressdata
     speed='static' if os.environ.get('BNE_AZ_PUMP_ANIMATION')=='0' else 'animated'
-    return 'ru-by-ua-ge-am-az-kz-v45-'+speed,ruaddressdata.stamp(cache_dir or getattr(getattr(_s,'md',None),'cache_dir',None),frame,box)
+    return 'ru-by-ua-ge-am-az-kz-v46-'+speed,ruaddressdata.stamp(cache_dir or getattr(getattr(_s,'md',None),'cache_dir',None),frame,box)
 
 def _nyc_key(frame, box, cache_dir=None):
     """New York's shard datasets' identities (nycmassing's setbacks, nyctanks' tanks) for the key of a tile that draws
@@ -2639,6 +2639,18 @@ def _tile_parts(mark, frame, tile, zoom, g, buildings, left_hand, mph, gas_stati
         import armenia
         cy,cx,_=frame.enu_to_geodetic((box[0]+box[2])/2,(box[1]+box[3])/2,0.)
         if 40.5<cy<55.6 and 46.4<cx<87.5 and items is not None:
+            try:
+                import kzindustry,azoil
+                kzindustry.bundle(frame,wires)
+                obstacles=rail_decks+guardrail_decks
+                kz_jobs,_=azoil.prepare(frame,box,lines,near_roads,rings,props,park,drives,
+                    lambda xy:roadmeshmod.drawn_ground(frame,drawn,xy,q),bands,oil_wells,
+                    getattr(_s,'sea',None),profile=kzindustry)
+                if kz_jobs:
+                    kz_jobs=list(kzindustry.filter_jobs(kz_jobs,props,turbine_rows))
+                    bld=azoil.attach(bld,kz_jobs,box,oil_wells,obstacles,profile=kzindustry)
+            except Exception:
+                log.exception('Kazakhstan industrial scenery skipped')
             try:
                 import kzculture
                 stone_jobs=kzculture.plan(frame,box,near_roads,drives+rail_decks+guardrail_decks+

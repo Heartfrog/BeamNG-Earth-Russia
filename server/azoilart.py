@@ -9,7 +9,7 @@ MAT='bne_az_industry'
 SIZES={'jack':(6,4,10),'rig':(5,5,27),'tank':(10,10,17),'plant':(13,9,24),
        'rack':(12,2,4),'shed':(11,7,10),'flare':(4,4,38),'stack':(4,4,34),
        'grid':(9,7,10),'crane':(14,7,32),'containers':(12,8,9)}
-def draw(m,mats,kind,c,u,g,k,lite=False,tok=None,length=0,dz=0,size=None):
+def draw(m,mats,kind,c,u,g,k,lite=False,tok=None,length=0,dz=0,size=None,custom=None):
     a=gehomes.Kit(lite)
     solid=tok is not None
     A,B,H=size or SIZES.get(kind,(length*.5,.45,2.4))
@@ -55,7 +55,9 @@ def draw(m,mats,kind,c,u,g,k,lite=False,tok=None,length=0,dz=0,size=None):
                 tube(pt(i,l),pt(i+1,b),.079,0)
                 if not lite:tube(pt(i+1,l),pt(i,b),.075,3)
         box(-T-.55,T+.55,-T-.55,T+.55,h,h+.32,3)
-    if kind=='jack':
+    if custom:
+        custom(a,box,tube,silo,kind,A,B,H,k,lite,solid,paint,metal)
+    elif kind=='jack':
         # Static alternative to the client's animated well.
         box(-4.6,4.6,-1.65,1.65,-.45,.3,8,1)
         box(-3.95,-1.4,-1,1,.3,2.2,paint,0)

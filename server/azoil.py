@@ -31,11 +31,15 @@ def render(m,s,box,lo,hi,lite,mats,tok=None):
     if s.az_industry=='tank':h=min(29,max(h,min(B*1.1,17)))/.78
     art.draw(m,mats,s.az_industry,c,u,lo,int(s.seed*1000000007),lite,tok,size=(A,B,h))
 
-def prepare(frame,box,lines,roads_near,rings,props,park,drives,ground,bands,wells,sea=None):
+def prepare(frame,box,lines,roads_near,rings,props,park,drives,ground,bands,wells,sea=None,profile=None):
     x,y,X,Y=box
     lat,lon,_=frame.enu_to_geodetic((x+X)*.5,(y+Y)*.5,0.)
-    if not (38.32<lat<41.94 and 44.65<lon<50.95):return [],[]
-    rows=nearby('jobs',lat,lon,(Y-y+28)/180000,(X-x+28)/146000)
+    if profile is None:
+        if not (38.32<lat<41.94 and 44.65<lon<50.95):return [],[]
+        rows=nearby('jobs',lat,lon,(Y-y+28)/180000,(X-x+28)/146000)
+    else:
+        rows=profile.nearby('jobs',lat,lon,(Y-y+28)/180000,(X-x+28)/115000)
+    model=profile or art
     if not rows:return [],[]
     xy=np.array([r[:2] for r in rows])
     centers=np.column_stack(frame.geodetic_to_enu(xy[:,0],xy[:,1],np.zeros(len(xy)))[:2])
@@ -57,7 +61,7 @@ def prepare(frame,box,lines,roads_near,rings,props,park,drives,ground,bands,well
         return True
     def inside(points):
         a,b,_=frame.enu_to_geodetic(*points.T,0.)
-        return all(v=='AZ' for v in russian.borders().codes_at(np.column_stack((a,b))))
+        return all(v==('AZ' if profile is None else 'KZ') for v in russian.borders().codes_at(np.column_stack((a,b))))
     for row,c,dry in zip(rows,centers,land):
         la,lo,kind,source,yaw,length=row
         if not dry or not furniture._owns(box,*c):continue
@@ -67,7 +71,7 @@ def prepare(frame,box,lines,roads_near,rings,props,park,drives,ground,bands,well
             pts=c+np.linspace(-length/2,length/2,max(3,math.ceil(length/1.6)+1))[:,None]*u
             margin=1.1
         else:
-            A,B,_=art.SIZES[kind]
+            A,B,_=model.SIZES[kind]
             margin=math.hypot(A,B)+1.
             pts=np.vstack([c,c+np.array([[1,1],[1,-1],[-1,1],[-1,-1]])@[u*A,[-u[1]*B,u[0]*B]]])
         if not inside(pts):continue
@@ -85,7 +89,7 @@ def prepare(frame,box,lines,roads_near,rings,props,park,drives,ground,bands,well
         heights=np.where(np.isfinite(level)|(depth>0),np.nan,heights)
     offset=0
     for kind,c,u,seed,length,margin,pts in pending:
-        if len(jobs)>=64:break
+        if len(jobs)>=(64 if profile is None else 26):break
         z=heights[offset:offset+len(pts)]
         offset+=len(pts)
         if any((not length or not span) and np.linalg.norm(c-other)<margin+r+(length+span)/2 for other,r,span in used):continue
@@ -97,6 +101,7 @@ def prepare(frame,box,lines,roads_near,rings,props,park,drives,ground,bands,well
         g=float((z[0]+z[-1])*.5 if length else z[0])
         used.append((c,margin,length))
         jobs.append((kind,c,u,g,seed,length,dz))
+    if profile is not None:return jobs,spurs
     # Short unmarked gravel approaches use the same terrain draping as driveways.
     for kind,c,u,g,k,length,dz in jobs:
         if kind not in ('jack','rig','shed') or len(spurs)>=5:continue
@@ -126,7 +131,8 @@ def prepare(frame,box,lines,roads_near,rings,props,park,drives,ground,bands,well
         spurs.append(dict(m='bne_dirt_gravel',w=3.55,tl=6.5,p=21,n=[[float(a),float(b),0.] for a,b in pts]))
     return jobs,spurs
 
-def attach(bld,jobs,box,wells,obstacles):
+def attach(bld,jobs,box,wells,obstacles,profile=None):
+    model=profile or art
     import buildings as b
     if not jobs:return bld
     blocked=fast.Others([(i,float(r.get('w') or 4)/2,r['n']) for i,r in enumerate(obstacles) if 'n' in r])
@@ -135,7 +141,7 @@ def attach(bld,jobs,box,wells,obstacles):
     visual=[];guards=[]
     for job in jobs:
         kind,c,u,g,k,length,dz=job
-        A,B,H=art.SIZES.get(kind,(length*.5,.5,2.6))
+        A,B,H=model.SIZES.get(kind,(length*.5,.5,2.6))
         if not blocked.clear(c,None,math.hypot(A,B)+.6):continue
         if kind=='jack' and os.environ.get('BNE_AZ_PUMP_ANIMATION','1')!='0':
             wells.append([round(float(c[0]),2),round(float(c[1]),2),round(g,2),round(math.degrees(math.atan2(u[1],u[0]))-90,1)])
@@ -147,7 +153,7 @@ def attach(bld,jobs,box,wells,obstacles):
         m=b.Mesh()
         tok=(b.MATERIALS.index(b.PANEL),(128,128,128,255)) if collision else None
         for kind,c,u,g,k,length,dz in visual:
-            art.draw(m,b.MATERIALS,kind,c-origin,u,g,k,lite,tok,length,dz)
+            model.draw(m,b.MATERIALS,kind,c-origin,u,g,k,lite,tok,length,dz)
         p,uv,t,i,colors=m.arrays()
         return p,uv,t,i,b.MATERIALS,colors
     close=mesh(False,False);far=mesh(True,False)
