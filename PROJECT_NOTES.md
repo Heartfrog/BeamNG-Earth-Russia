@@ -2,6 +2,14 @@
 
 Start with [the player guide](README.md), then check `git status --short` and `git log -5 --oneline`. Keep updates in this repository. The long-term goal is worldwide coverage, with shared generators and country-specific language, designs and placement.
 
+## Azerbaijan • Baku and İçərişəhər
+
+Road cache v34. server/baku.py matches six sites using the actual footprint bounds centre and area. The tile centre is only a coarse filter. The surrounding podium stays separate. Keep named landmarks out of random pools and preserve their rings through _sky_simplify. The special skyline renderer draws the silhouettes in _sky_mesh as well as build. The Crescent Hotel uses a continuous arch for near, far and collision geometry.
+
+The approximate Old City polygon selects shutters, gallery and shopping façades. The central district adds mansions, projecting bays and arcades. Known post-1940 buildings skip the historic styles. Other eligible high-rises use ribbon, crown and setback variants. Existing Azerbaijani homes remain the fallback. Rebuild with make_baku.py and test with check_baku.py.
+
+Verified the actual [OpenStreetMap](https://www.openstreetmap.org/copyright) ways 253081850, 253082095, 253081914, 299418016, 901738189 and 1067699501 through tile_buildings with flat test terrain. Podium 687226634 did not match. No downloaded geometry is bundled. The automated fixtures use synthetic polygons. docs/baku.png is an offline mesh preview, not a game capture.
+
 ## Azerbaijan • residential foundation
 
 Road cache v33. server/azerbaijan.py uses the existing AZ country mask and eight approximate regional style pools. Buildings and yard corners are checked against country data. The default launcher mode stays russia. No separate Azerbaijani road or sign pack yet. Rebuild the texture with make_az_homes.py. The gallery in docs/azerbaijan-homes.png shows offline mesh previews.

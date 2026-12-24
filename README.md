@@ -8,6 +8,25 @@ This unofficial add-on works with **BeamNG.Earth 1.11.5 beta** on Windows. Use *
 
 ## Azerbaijan • Azərbaycan
 
+### Bakı • Old City and skyline
+
+With **Buildings** enabled, try these areas. Coordinates identify the scenery, so choose a nearby street for spawning.
+
+| Area | Latitude, longitude | What to look for |
+| --- | --- | --- |
+| Alov qüllələri | 40.3599, 49.8265 | Three curved Flame Towers with different heights and crown directions |
+| İçərişəhər | 40.3661, 49.8373 | Qız qalası (Maiden Tower), stone houses, timber galleries and shop signs |
+| Central Bakı | 40.3740, 49.8390 | Ornamental façades, iron balconies, projecting bays and arcades |
+| Caspian waterfront | 40.3718, 49.8584 | Crescent Hotel and nearby Crescent City Tower |
+
+![Offline preview of Baku architecture](docs/baku.png)
+
+The six landmark models are stylised and require matching building footprints. A missing, merged or greatly changed footprint can leave a default building. The Old City style boundary is approximate. Other tall buildings use a mix of residential designs and glass towers. The Flame Towers use static glass without the animated night displays.
+
+Landmark locations and dimensions use [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright). Design references include [HOK’s Flame Towers](https://www.hok.com/projects/view/baku-flame-towers/) and [UNESCO’s Walled City of Baku](https://whc.unesco.org/en/list/958/).
+
+### Housing and courtyards
+
 Enable **Buildings** in the existing launcher. Try Bakı (40.400, 49.850) for apartments and villas, Gəncə (40.680, 46.360) for brick homes or Şəki (41.190, 47.170) for pitched roofs and timber balconies. These are starting points for exploring the region. Individual streets vary with the mapped footprints.
 
 The first Azerbaijani release covers housing and courtyards. Eight apartment families and eight house families vary the stonework, brick, roof, window bays, verandas and balconies. Some apartment shopfronts carry Azerbaijani lettering. The mix also changes around Sumqayıt, the Abşeron peninsula, the southern Caspian coast, the plains and Naxçıvan.

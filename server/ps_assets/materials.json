@@ -1372,5 +1372,26 @@
       }
     ],
     "class": "Material"
+  },
+  "bne_az_baku": {
+    "name": "bne_az_baku",
+    "mapTo": "bne_az_baku",
+    "version": 1.5,
+    "persistentId": "384bc017-5124-524c-bbe9-63917181cf98",
+    "Stages": [
+      {
+        "baseColorMap": "/levels/beamng_earth/art/shapes/beamngEarth/bne_az_baku.color.png",
+        "baseColorFactor": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "roughnessFactor": 0.62,
+        "metallicFactor": 0,
+        "vertColor": true
+      }
+    ],
+    "class": "Material"
   }
 }
