@@ -2,6 +2,10 @@
 
 Start with [the player guide](README.md), then check `git status --short` and `git log -5 --oneline`. Keep updates in this repository. The long-term goal is worldwide coverage, with shared generators and country-specific language, designs and placement.
 
+## Armenia • historic centers
+
+Cache v26. server/amheritage.py selects eight district styles before the regular Armenian housing pass. Keep am_zone as the footprint boundary gate. The dates and radii in CENTRES are scenery heuristics. Commercial subtypes outside the historic districts fall back to stock. Run make_am_heritage.py to rebuild the extra signs, doors, medallions and glazing. check_amheritage.py covers both cities, year and slope exclusions, frontage, signage, LOD, collision and mode. Verify real-world density, façade setbacks and performance in game.
+
 ## Armenia • residential foundation
 
 Cache v25. server/armenia.py checks AM in the existing ru_lookup.bin and uses six approximate style regions. buildings.plan sets am_zone independently of ru_site. The tile planner validates all footprint vertices. Keep streetkit and other language-specific systems off in Armenia until localized. make_am_homes.py rebuilds bne_am_homes and its material. check_armenia.py exercises 14 families and 14 primary colors. check_scope.py checks housing independently of street coverage. Test live density, road setbacks and performance in Yerevan before adding city detail.

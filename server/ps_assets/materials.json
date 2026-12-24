@@ -1267,5 +1267,26 @@
       }
     ],
     "class": "Material"
+  },
+  "bne_am_heritage": {
+    "name": "bne_am_heritage",
+    "mapTo": "bne_am_heritage",
+    "version": 1.5,
+    "persistentId": "19099ff1-d1ec-5637-aacb-76c851e1702c",
+    "Stages": [
+      {
+        "baseColorMap": "/levels/beamng_earth/art/shapes/beamngEarth/bne_am_heritage.color.png",
+        "baseColorFactor": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "roughnessFactor": 0.62,
+        "metallicFactor": 0,
+        "vertColor": true
+      }
+    ],
+    "class": "Material"
   }
 }

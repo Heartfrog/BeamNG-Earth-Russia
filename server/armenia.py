@@ -23,7 +23,7 @@ def zone(y,x):
 def seed(s):return int(s.seed*1000000007)
 def choose(s,lo,hi):
     z=s.am_zone
-    if not z or s.min_h or s.holes or s.deck or s.portal or s.fr_house or s.steeple or s.plain or s.windows is False:return ''
+    if not z or s.am_commercial or s.min_h or s.holes or s.deck or s.portal or s.fr_house or s.steeple or s.plain or s.windows is False:return ''
     n=s.floors or 0
     if not 1<=n<=32 or not (2.15 if n<=2 else 2.3)<=s.height/n<=4.6 or hi-lo>(2.4 if n<=2 else 4):return ''
     if s.roof not in ('flat','hipped','gabled','skillion') or len(s.ring)>40:return ''

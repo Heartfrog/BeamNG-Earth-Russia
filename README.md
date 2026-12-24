@@ -1,12 +1,22 @@
 # BeamNG.Earth Regional Scenery
 
-**The add-on currently supports Russia, Belarus, Ukraine, Georgia and Armenian residential scenery.**
+**The add-on currently supports Russia, Belarus, Ukraine, Georgia and Armenia.**
 
 The goal is to bring local scenery to **every country in BeamNG.Earth**, one country at a time. Each region gets buildings, road signs, street furniture and highway details that reflect its architecture, language and roads.
 
 This unofficial add-on works with **BeamNG.Earth 1.11.5 beta** on Windows. Use **Start Russia.cmd** for all five countries. The original client stays installed.
 
 ## Armenia • Հայաստան
+
+### Historic Yerevan and Gyumri
+
+![Eight modular Armenian city façades](docs/armenia-historic.png)
+
+Try central **Yerevan** near `40.1814, 44.5137` for pink tuff arcades, limestone pilasters, arched balconies and boulevard shops. In **Gyumri** near `40.7856, 43.8408`, look for low dark-stone townhouses with apricot trim, iron galleries, stepped parapets and market storefronts. Commercial bays share 16 Armenian shop signs, striped awnings and several door and window designs.
+
+These designs adapt to eligible map footprints. They approximate each city's character. The placement rules use approximate centers and favor older buildings when a construction year is available. The historical styles skip buildings dated after 1975 in Yerevan or 1945 in Gyumri. Only a share of undated buildings receive them, with fewer near the edges.
+
+### Residential buildings
 
 ![Armenian homes and apartment variations](docs/armenia-homes.png)
 
