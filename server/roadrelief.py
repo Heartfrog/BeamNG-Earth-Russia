@@ -15,7 +15,7 @@ def strength():
 
 
 def cache_key():
-    return 'regional-pavement-v60-'+str(strength()) if os.environ.get('BNE_PS_FLATS')=='russia' else None
+    return 'regional-pavement-v62-'+str(strength()) if os.environ.get('BNE_PS_FLATS')=='russia' else None
 
 
 def _marks(line,fid,width,key,x,y):
@@ -56,6 +56,22 @@ def _marks(line,fid,width,key,x,y):
                 yield a+tl*(j+.5)/6,0.,h*.78 if r>.70 else -h,1.22,width*.5
 
 
+def _remaining_damage(frame,spec,points,depths):
+    """Estimate the part of each chip or slab lip already present in the base road profile."""
+    import bumps
+    if bumps.SCALE<=0:
+        return depths
+    lat,lon,_ = frame.enu_to_geodetic(points[:,0],points[:,1],0.)
+    native,_ = bumps.offsets(lat,lon,bumps._gain(spec),bumps._group(spec))
+    # The regional pass applies its strength after combining the stamps.
+    # A bump in the other direction must never deepen a pothole.
+    scale = strength()
+    if not scale:
+        return depths
+    sign = np.sign(depths)
+    return sign*np.maximum(0.,np.abs(depths)-np.maximum(0.,native*sign)/scale)
+
+
 def _damage(grid,x,y,step,network,tile):
     import roads
     import furniture as ft
@@ -87,7 +103,8 @@ def _damage(grid,x,y,step,network,tile):
         cuts = roads._RoadCuts(tr,tr.fids!=fid,tr.half+2.5)
         ok = near & ((before*after).sum(axis=1)>.94) & ~cuts.inside(np.ascontiguousarray(centre))
         if ok.any():
-            stamps.append(np.column_stack((centre,d,h,rx,ry))[ok])
+            depth = _remaining_damage(tile.frame,spec,p[ok],h[ok])
+            stamps.append(np.column_stack((centre[ok],d[ok],depth,rx[ok],ry[ok])))
     if not stamps:
         return
     # Evaluate just the small neighbourhood of each defect. Resolve overlaps by the

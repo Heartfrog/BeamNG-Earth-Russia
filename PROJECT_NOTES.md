@@ -6,6 +6,18 @@ Start with [the player guide](README.md), then check `git status --short` and `g
 
 Include a road surface and marking review in each future country foundation. Follow [the eight-country study and its checklist](docs/road-study.md), add local and corridor locations to [the survey tool](docs/study_roads.py), and compare results with [the first sample](docs/road-samples.csv). Check national line patterns, regional exceptions, explicit unmarked roads, crosswalks, pavement quality and shoulders. Preserve local evidence and treat missing data as unknown.
 
+### v62 experimental settings
+
+After preparation, import `experimental` and `srvrestart` from the verified 1.11.5 runtime. Read the settings once per child launch. Use a fresh copy of the parent environment on every restart so an option can be turned off again. Keep the launcher’s install and restore operations outside the restart loop. Only the base server’s explicit restart exit code can request a new child, subject to its restart budget.
+
+Run `check_launcher.py` for settings, restart handling and road overlap checks. Run `check_scope.py` for an offline server boot and disposable material restoration. The server log and the player's settings belong outside the repository.
+
+### v61 road continuity
+
+Run `continuitypatch.patch` after the road detail hooks for 1.11.5. The second UV channel measures distance from each junction cut. Keep the first UV channel in whole-way metres to preserve the alignment of road relief. Use the source way ID when available to keep split features consistent. Standard asphalt keeps its detail sites without an extra surface layer. Skip synthetic seams at feature joins.
+
+Run `check_roadcontinuity.py` after editing pavement, markings or generated textures. The test covers a four-lane split, local marking rules, junction fades and power-of-two imports. Keep the road detail atlas at 2048 square and the six affected wear textures at 1024 by 4096. The generators scale at export so site and wheel positions keep their original dimensions.
+
 ### v60 road contact
 
 Use `roaddetail.sites` for both visible details and physical locations. The terrain path rebuilds those sites from complete ground ways with padded cell reads. The renderer’s native random cover spots are replaced by deterministic sites. Keep the two paths aligned when changing the selection rules. The base calming and rail switches suppress duplicate add-on relief. The terrain and skin caches use the v60 key. Hump physics uses mapped nodes in all supported countries. Only the verified paint profiles draw markings.

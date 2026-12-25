@@ -170,6 +170,8 @@ def build():
     reliefpatch.patch(RUN/'server')
     import detailpatch
     detailpatch.patch(RUN/'server/roads.py')
+    import continuitypatch
+    continuitypatch.patch(RUN/'server')
     for src in (ROOT/'server').rglob('*'):
         if src.is_file() and src.suffix in ('.py','.bin','.json'):
             dst=RUN/src.relative_to(ROOT)

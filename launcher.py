@@ -119,6 +119,56 @@ def command(user,cache,extra=()):
     return [sys.executable,'-u',str(RUNTIME/'server/earthd.py'),'--user-dir',str(user),'--cache-dir',str(cache),
             '--buildings','on','--near-visual','detail','--deshadow','full','--trees','on','--airports','on',
             '--sea','on','--gas-stations','on','--telemetry','off','--cache-cap','4',*extra]
+
+def server_environment(user,base,times=()):
+    """Use the matching server's migration, dependency and override rules for this launch only."""
+    import experimental, srvrestart
+    settings=experimental.read_settings(user)
+    env=dict(base)
+    experimental.apply(env,user,settings)
+    srvrestart.apply_ground(env,settings)
+    srvrestart.apply_ground_source(env,settings)
+    return srvrestart.supervisor_env(env,settings,base,times)
+
+
+def supervise(user,cache,log,extra=()):
+    import time, srvrestart
+    base=os.environ.copy()
+    limit=srvrestart.Limiter()
+    def report(message):
+        print(message,flush=True)
+        log.write((message+'\n').encode('utf8'))
+        log.flush()
+    while True:
+        env=server_environment(user,base,limit.times)
+        view=json.loads(env[srvrestart.START_ENV])
+        enabled=[sid for sid,on in view['values'].items() if on is True]
+        report('Experimental features enabled | '+(', '.join(enabled) or 'none'))
+        if view['fixed']:
+            report('Environment overrides | '+', '.join(view['fixed']))
+        with subprocess.Popen(command(user,cache,extra),cwd=RUNTIME,env=env,
+                              stdout=subprocess.PIPE,stderr=subprocess.STDOUT) as proc:
+            try:
+                for line in proc.stdout:
+                    log.write(line)
+                    log.flush()
+                    print(line.decode('utf8','replace').rstrip(),flush=True)
+                code=proc.wait()
+            except KeyboardInterrupt:
+                try:
+                    proc.wait(timeout=20)
+                except subprocess.TimeoutExpired:
+                    proc.terminate()
+                    proc.wait()
+                return 0
+        if not srvrestart.wants_restart(code):
+            return code
+        if not limit.allow(time.time()):
+            report('World server restart limit reached. Stopping.')
+            return code
+        report('Restarting the world server with the latest saved settings.')
+
+
 def main():
     mode=sys.argv[1] if len(sys.argv)>1 else 'start'
     if mode not in ('start','restore'):raise ValueError(mode)
@@ -142,18 +192,11 @@ def main():
     os.environ.update(BNE_PS_FLATS='russia',BNE_TELEMETRY='off',PYTHONUTF8='1')
     import prepare
     prepare.build()
+    sys.path.insert(0,str(RUNTIME/'server'))
     try:
         install(USER)
-        print('BeamNG.Earth Russia and Belarus:',mode,'| Wait for earthd listening. Then launch BeamNG.drive directly through Steam.',flush=True)
+        print('Regional Scenery | Wait for earthd listening. Then launch BeamNG.drive through Steam.',flush=True)
         with (ROOT/'server.log').open('wb') as log:
-            with subprocess.Popen(command(USER,ROOT/'.cache'),cwd=RUNTIME,stdout=subprocess.PIPE,stderr=subprocess.STDOUT) as proc:
-                try:
-                    for line in proc.stdout:
-                        log.write(line);log.flush()
-                        print(line.decode('utf8','replace').rstrip(),flush=True)
-                except KeyboardInterrupt:
-                    try:proc.wait(timeout=20)
-                    except subprocess.TimeoutExpired:proc.terminate()
-                else:return proc.wait()
+            return supervise(USER,ROOT/'.cache',log)
     finally:restore()
 if __name__=='__main__':sys.exit(main())

@@ -19,8 +19,9 @@ def text(x,y,s,n=23,colour='#162f34',bold=True):
 
 def place(im,k,x,y,w,h):
     if isinstance(k,int):
-        a,b = k%4*384,k//4*384
-        part = atlas.crop((a,b,a+384,b+384))
+        side = atlas.width//4
+        a,b = k%4*side,k//4*side
+        part = atlas.crop((a,b,a+side,b+side))
     else:
         part = load(k)
     im.alpha_composite(part.resize((w,h),Image.Resampling.LANCZOS),(x,y))

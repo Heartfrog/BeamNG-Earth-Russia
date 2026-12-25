@@ -242,6 +242,10 @@ def texture(kind):
         opacity = clamp(fade*28-.18 + (.48*fine if ragged else np.zeros((h,1),np.float32)))
         opacity[:,[0,-1]] = 0
         out.putalpha(Image.fromarray((opacity*255).astype('uint8')))
+    # Keep the original drawing coordinates and random sequence. Only the
+    # export grid changes, so the terrain's normalized chip centres still match.
+    if size==(768,3072):
+        out = out.resize((1024,4096),Image.Resampling.LANCZOS)
     return out
 
 
@@ -253,7 +257,7 @@ def generate():
         rng = np.random.default_rng(5700+i)
         name = PREFIX+kind if kind not in ('blend','worn') else 'bne_rs_'+kind
         texture(kind).save(ROOT/f'textures/{name}.color.png',compress_level=4)
-        opacity = {'new':.77,'standard':.42,'weathered':.62,'repaired':.74,'gravel':.83,'earth':.8,
+        opacity = {'new':.52,'standard':.42,'weathered':.32,'repaired':.56,'gravel':.83,'earth':.8,
                    'worn':1.,'blend':1.}.get(kind,.86)
         stage = dict(baseColorMap=ASSETS+name+'.color.png',baseColorFactor=[1,1,1,opacity],
                      roughnessFactor=.94,metallicFactor=0)

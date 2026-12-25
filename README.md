@@ -6,6 +6,22 @@ The goal is to bring local scenery to **every country in BeamNG.Earth**, one cou
 
 This unofficial add-on works with **BeamNG.Earth 1.11.5 beta** on Windows. Use **Start Russia.cmd** for all eight countries. The original client stays installed.
 
+## Experimental settings • v62
+
+All three launchers now read the Experimental page from BeamNG.Earth 1.11.5 beta. They also use your ground grid and ground source. Your saved settings stay untouched. The console and `server.log` list enabled features and any environment overrides.
+
+For the first launch after updating, close BeamNG.drive and stop the previous server. Run **Start Russia.cmd**, wait for **earthd listening**, then open BeamNG.drive. After that, save changes in the game and use **Restart world server** when offered. The launcher reloads your settings and keeps the regional assets installed through that restart. A full stop and launch also works.
+
+You can leave **Road surface overlay**, **Tyre polish, crack networks and manholes** and **Bumpy road surfaces** off for the previous road feel. If enabled, the stock overlays still work on standard asphalt. Roads with a regional replacement surface skip duplicate wear layers. At Full road detail the add-on uses its own manholes to match the physical covers. It estimates how much of each pothole or slab lip the base bumps already supply and reduces the extra height change. The Mild and Smooth launchers control the add-on's contribution only.
+
+## Pavement and lane markings • v61
+
+This update fixes seven road textures that could display **Import failed**, including the texture used for small road details. Standard asphalt uses the original road surface. Splits in the map no longer add full-width repair strips. Special surfaces fade at junctions and keep their texture across tile boundaries.
+
+Through roads retain the original white lane dividers. Local paved streets can also receive lines when the map identifies markings or enough lanes of adequate width. Explicitly unmarked roads stay unmarked. Expect breaks inside intersections and at crossings.
+
+To update, close BeamNG.drive, stop the old server and run **Start Russia.cmd** from the updated folder. Let the launcher restore the previous session before starting the new one. Select **Full road detail** to see the full set of surface effects. The new cache version rebuilds regional road tiles automatically.
+
 ## Road contact • v60
 
 The wheels now respond to four more road features across the eight supported countries. Use **Start Russia.cmd** with **Full road detail** and the **1 m ground grid** for the closest match between what you see and feel.

@@ -153,22 +153,8 @@ def add(tile,plan,chunks,tr,rails,drive,decks,box):
     flake(chunks)
     chunks.extend(joints(decks))
     batch = Batch(box)
-    # Join a newer course to an older one only on an unambiguous continuation.
-    ends = {}
-    for fid,spec,line,key in tile.detail:
-        for side in (1,-1):
-            edge = line[::side]
-            d = edge[1,:2]-edge[0,:2]
-            span = np.linalg.norm(d)
-            if span>0:
-                ends.setdefault(tuple(edge[0,:2].round(2)),[]).append((edge[0],d/span,spec.width,key))
-    for group in ends.values():
-        if len(group)!=2:
-            continue
-        (p,t,w,a),(_,u,v,b) = group
-        if (a in ASPHALT and b in ASPHALT and (a in ('new','standard'))!=(b in ('new','standard'))
-                and t@u<-.985 and abs(w-v)<1 and plan.clear(p,5)):
-            batch.put(6,p,t,min(w,v)-.4,3.2)
+    # Map feature boundaries do not establish a resurfacing seam. Only
+    # place inset repair seams on the repaired material itself.
     for kind,p,t,w,span,profile in sites(tile,plan,tr,rails,drive,box):
         if kind!='hump':
             batch.put(kind,p,t,w,span)
@@ -306,4 +292,4 @@ def sites(tile,plan,tr,rails,drive,box,terrain=False):
             elif kind=='tar':
                 yield _site(1,p,t,min(2.1,width*.44),3.9,-lane*.85)
             elif kind=='seam':
-                yield _site(6,p,t,width-.35,5.8)
+                yield _site(6,p,t,min(3.1,width*.43),4.6,-lane*.85)

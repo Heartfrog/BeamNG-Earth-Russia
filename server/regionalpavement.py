@@ -15,7 +15,7 @@ ROUGH = {'bad','very_bad','horrible','very_horrible','impassable'}
 STONE = {'sett':'setts','paving_stones':'pavers','cobblestone':'cobbles',
          'cobblestone:flattened':'setts','unhewn_cobblestone':'cobbles'}
 CONCRETE = {'concrete','slabs','broken','broken2'}
-AGED = {'weathered','poor','poor2','broken','broken2'}
+AGED = {'poor','poor2','broken','broken2'}
 
 
 def select(spec, raw, condition, tier, outer, roll, alt):
@@ -48,7 +48,7 @@ def select(spec, raw, condition, tier, outer, roll, alt):
     if surface not in ('','paved','asphalt','bituminous','chipseal','asphalt:lanes'):
         return None
     if condition=='excellent':
-        return 'new' if roll<.62 else 'standard'
+        return 'new' if tier>=2 else 'standard'
     if good or tier<2:
         return 'standard'
     poor = 'poor2' if alt<.5 else 'poor'
@@ -58,19 +58,16 @@ def select(spec, raw, condition, tier, outer, roll, alt):
         if outer and local and roll<.22:
             return poor
         return 'repaired' if roll<.68 else 'weathered'
-    if major:
-        return 'standard' if roll<.85 else 'weathered'
-    if local and outer:
+    if major or not local or (spec.lanes or 0)>=3:
+        # Don't change the appearance of a through road at every split in the map.
+        return 'standard'
+    if outer:
         if roll<.12:
             return poor
         if roll<.42:
             return 'repaired'
         if roll<.75:
             return 'weathered'
-    elif roll<.12:
-        return 'repaired'
-    elif roll<.32:
-        return 'weathered'
     return 'standard'
 
 
@@ -176,16 +173,22 @@ class Tile:
         if fid in self.selected:
             return self.selected[fid]
         raw,quality = '', ''
+        source = fid
         if fid in self.seen:
             f,i,_ = self.seen[fid]
             raw = roads._map_surface_value(f,i)
+            # A base way can become several feature IDs at minor intersections.
+            record = f.attrs.get('src_record')
+            if record is not None:
+                import railtags
+                source = railtags.way_id(str(record[i])) or fid
             smooth = f.attrs.get('osm_smoothness')
             if smooth is not None:
                 quality = str(smooth[i]).lower().strip()
                 if quality in ('none','nan','unknown'):
                     quality = ''
         outer = not spec.urban
-        roll = furniture._h01(fid,'pavement')
+        roll = furniture._h01(source,'pavement')
         if spec.cls in LOCAL and (spec.urban or not quality):
             # Approximate outskirts, using the full feature rather than a clipped tile centroid.
             a,b = (points[0,:2]+points[-1,:2])*.5
@@ -195,7 +198,7 @@ class Tile:
             if not quality:
                 roll = adjusted(self.cc,float(lat),float(lon),roll,outer)
         key = select(spec,raw,quality,self.tier,outer,
-                     roll,furniture._h01(fid,'repairs'))
+                     roll,furniture._h01(source,'repairs'))
         self.selected[fid] = key
         return key
 
@@ -219,8 +222,16 @@ class Tile:
         length = furniture._arclen(pts)
         if length[-1]<7:
             return None
-        # Arc distances ride through clipping so the pattern cannot restart at each tile.
-        pieces = roads.clip_polyline(np.column_stack((pts[:,:3],length)),*box)
+        # Standard asphalt belongs to the base renderer. Keep sites for the
+        # small details without laying another translucent road over it.
+        if key=='standard':
+            if self.tier>=2 and spec.kind=='paved' and ws is None and not spec.link:
+                self.detail.append((fid,spec,pts,key))
+            return key
+        # Read past the tile boundary so a nearby cut can fade all the way
+        # to the junction without restarting the UV phase at a tile seam.
+        x,y,X,Y = box
+        pieces = roads.clip_polyline(np.column_stack((pts[:,:3],length)),x-12,y-12,X+12,Y+12)
         if not pieces:
             return None
         keep = tr.mask(straight_of,fid,tr.fids!=fid)
@@ -238,20 +249,24 @@ class Tile:
                     look = dict(m=PREFIX+variant,tl=tl,layer='edge',p=5)
                     ch = roads._chunk(look,width,roads.densify(roads.simplify(band[:,:3])))
                     ch.update(wear=1,tu=repeats,s0=round(float(band[0,3]),3),s1=round(float(band[-1,3]),3),
-                              slen=round(float(length[-1]),3),feather=0,fends=[1,1],fend_m=2.)
+                              slen=round(float(run[-1,3]-run[0,3]),3),feather=0,
+                              rs_origin=round(float(run[0,3]),3),fends=[1,1],fend_m=6.)
                     self.chunks.append(ch)
         if start==len(self.chunks):
             return None
         if self.tier>=2 and spec.kind=='paved' and ws is None and not spec.link:
             self.detail.append((fid,spec,pts,key))
-        # New slab textures carry their own joints. Never stack a second series across the same slabs.
-        if key in CONCRETE:
+        # A regional replacement supplies its own wear. Standard asphalt and
+        # roads without a replacement still get the player's stock overlays.
+        if key in CONCRETE or roadwear.SURFACE_V2 or roadwear.STRIPS_ON:
             self.skip_wear.add(fid)
         return key
 
 
-def faded(ex,key):
-    if key not in AGED:
+def faded(ex,key,spec):
+    # Keep native high-contrast separators on through streets. Only distress
+    # some centre dashes on worn, lower-speed two-lane roads.
+    if key not in AGED or spec.cls in MAJOR or roads.lane_layout(spec)[1]>2:
         return ex
-    return [(dict(look,m='bne_rs_worn',layer='mark') if look.get('kind') in ('centre','lane')
+    return [(dict(look,m='bne_rs_worn',layer='mark') if look.get('kind')=='centre' and look.get('dash')
              and look['m']=='line_white' else look,width,pts) for look,width,pts in ex]

@@ -36,7 +36,7 @@ def classify():
     assert pick('asphalt','asphalt','good',True,.05)=='standard'
     assert pick('asphalt','asphalt','bad',False,.81)=='poor'
     assert pick('asphalt','asphalt','',True,.08)=='poor'
-    assert pick('asphalt','asphalt','',False,.08)=='repaired'
+    assert pick('asphalt','asphalt','',False,.08)=='standard'
     assert pick('asphalt','asphalt','',True,.08,cls='motorway')=='standard'
     assert pick('concrete','concrete:plates','good',True,.01)=='slabs'
     assert pick('concrete','concrete:plates','bad',True,.9)=='broken'
@@ -95,7 +95,7 @@ def intersections():
     assert any('broken' in c['m'] for c in layers(ch))
     assert not layers(tile('grass','bad')[0])
     assert not layers(tile('asphalt','bad',tier=0)[0])
-    assert any('standard' in c['m'] for c in layers(tile('asphalt','bad',tier=1)[0]))
+    assert not layers(tile('asphalt','bad',tier=1)[0])  # Basic uses the original asphalt
     assert any('concrete' in c['m'] for c in layers(tile('concrete','good',cls='motorway')[0]))
     path = np.array([[15.,130.,0.],[120.,130.,0.],[190.,150.,0.],[245.,172.,0.]])
     rough,net = tile('asphalt','bad',path=path)

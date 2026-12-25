@@ -51,14 +51,19 @@ with tempfile.TemporaryDirectory(dir=prepare.RUN) as td:
     launcher.restore()
     assert mat.read_bytes()==b'{}' and list(dest.iterdir())==[mat]
     cmd=launcher.command(user,p/'cache',['--offline','--port','47643','--workers','1'])
+    settings=user/'settings'/'beamngEarth.json'
+    settings.parent.mkdir(exist_ok=True)
+    settings.write_text('{"version":5,"expRoadRevamp":true,"expNewSidewalks":true,"expPriorityStops":true}', 'utf8')
+    env=launcher.server_environment(user,os.environ)
     log=p/'out.log'
     with log.open('wb') as out:
-        proc=subprocess.Popen(cmd,cwd=prepare.RUN,stdout=out,stderr=subprocess.STDOUT)
+        proc=subprocess.Popen(cmd,cwd=prepare.RUN,env=env,stdout=out,stderr=subprocess.STDOUT)
         try:
             for _ in range(100):
                 time.sleep(.4)
                 if proc.poll()!=None or b'earthd listening' in log.read_bytes():break
             assert b'earthd listening' in log.read_bytes(),log.read_bytes()[-1200:]
+            assert all(key in log.read_bytes() for key in (b'BNE_ROADSURF_V3=',b'BNE_SIDEWALK_V2=',b'BNE_PRIORITY_STOPS='))
         finally:
             if proc.poll() is None:proc.terminate()
             proc.wait()

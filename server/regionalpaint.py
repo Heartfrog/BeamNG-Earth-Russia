@@ -170,6 +170,16 @@ def unmarked(tags):
     return tags.get('lane_markings') in ('no','false','0')
 
 
+def mapped_lanes(spec,tags,drive,lanes):
+    """The stock class whitelist omits local streets even with mapped lanes."""
+    tags = tags or {}
+    if (spec.cls not in ('residential','unclassified') or spec.kind!='paved' or spec.link
+            or spec.mountain or tags.get('mixed') or unmarked(tags) or lanes<2 or drive/lanes<2.6):
+        return False
+    explicit = tags.get('lane_markings') in ('yes','true','1')
+    return explicit or (spec.lanes==lanes and (spec.oneway or lanes>=3))
+
+
 class Plan:
     def __init__(self,frame,cc):
         self.controls = []

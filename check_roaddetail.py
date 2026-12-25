@@ -62,7 +62,12 @@ def geometry():
     plan.remember([dict(a=[85,126,0],b=[85,134,0],w=.4)])
     out = []
     rd.add(sample,plan,out,roads._TileRoads(net),[],None,[],(0,0,256,256))
-    assert ids(out).count(2)==2 and 6 in ids(out)
+    assert ids(out).count(2)==2
+    for ch in out:
+        for j,k in enumerate(ids([ch])):
+            if k==6:
+                q = np.asarray(ch['poly'][4*j:4*j+4])
+                assert np.linalg.norm(q[0]-q[1])<spec.width*.5
     decks = roads._deck_chunks([('bridge',street,np.array([[30.,130.,8.],[348.,130.,8.]]),37.)],(0,0,256,256))
     joint = list(rd.joints(decks))
     assert len(joint)==1 and joint[0]['n'][0][0]<34

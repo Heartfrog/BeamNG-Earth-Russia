@@ -101,6 +101,9 @@ def generate():
     atlas = Image.new('RGBA',(N*4,N*4))
     for k in range(16):
         atlas.paste(tile(k),(k%4*N,k//4*N))
+    # Generate cells on the original design grid, then export a power-of-two
+    # sheet. The renderer addresses each cell by normalized coordinates.
+    atlas = atlas.resize((2048,2048),Image.Resampling.LANCZOS)
     joint = Image.new('RGBA',(1024,128),(59,57,54,218))
     d = ImageDraw.Draw(joint)
     for y in (12,42,83,114):
