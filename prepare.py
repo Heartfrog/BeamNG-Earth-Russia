@@ -162,6 +162,14 @@ def build():
     if have and max(have)>=len(names):
         names=list(GROUPS[:max(have)+1])''')
         vegetation.write_text(patched,'utf8')
+    import paintpatch
+    paintpatch.patch(RUN/'server')
+    import pavementpatch
+    pavementpatch.patch(RUN/'server/roads.py')
+    import reliefpatch
+    reliefpatch.patch(RUN/'server')
+    import detailpatch
+    detailpatch.patch(RUN/'server/roads.py')
     for src in (ROOT/'server').rglob('*'):
         if src.is_file() and src.suffix in ('.py','.bin','.json'):
             dst=RUN/src.relative_to(ROOT)

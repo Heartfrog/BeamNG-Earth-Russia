@@ -76,29 +76,38 @@ def approaches(items,origin):
     return np.asarray(points).reshape(-1,3)
 
 def plan(frame,box,roads,walks,props,park,drives,obstacles,rings,walls,rails,bands,ground,items):
-    import azinfra,azflora,fast,furniture,sidewalks,euguardrails,azland
-    from geroadart import Job
-    from rudetail import roll
+    import azflora,azland
     y,x,_=frame.enu_to_geodetic((box[0]+box[2])/2,(box[1]+box[3])/2,0.)
     zone=kz.zone(y,x)
     if zone not in ZONES:return [],[]
     corners=np.array([[a,b] for a in (box[0],box[2]) for b in (box[1],box[3])])
     lat,lon,_=frame.enu_to_geodetic(*corners.T,0.)
     if not all(kz.zone(a,b) in ZONES for a,b in zip(lat,lon)):return [],[]
-    almaty=zone=='Almaty'
+    jobs,trees,free=avenues(frame,box,roads,walks,props,park,drives,obstacles,rings,walls,rails,bands,ground,
+                            approaches(items,np.asarray(box[:2])),zone=='Almaty',entries)
+    if 43.02<y<43.47 and 76.45<x<77.47:
+        plots=azland.Crops((lon.min(),lat.min(),lon.max(),lat.max()),data()['plots'])
+        if len(plots):
+            jobs.extend(azflora.fields(frame,box,roads,(),free,ground,plots))
+    return jobs,trees
+
+def avenues(frame,box,roads,walks,props,park,drives,obstacles,rings,walls,rails,bands,ground,
+            doors,urban,entrances=None,channel_rate=None):
+    import azinfra,fast,furniture,sidewalks,euguardrails
+    from geroadart import Job
+    from rudetail import roll
     objects=list(props)+[('park',*p[:2]) for p in park or ()]
     free=azinfra.clearance(roads,rings,objects,drives+obstacles,bands)
-    jobs=list(entries(frame,box,roads,free,ground))
+    jobs=list(entrances(frame,box,roads,free,ground)) if entrances else []
     blocked=obstacles+[dict(n=[j.c-2*j.u,j.c+2*j.u],w=4.) for j in jobs]
     clear=azinfra.clearance(roads,rings,objects,blocked,bands)
     drive=fast.Others([(i,float(row.get('w') or 4)/2,row['n']) for i,row in enumerate(drives) if len(row.get('n',()))>1])
     rock=fast.Others([(i,.4,w['base']) for i,w in enumerate(walls) if len(w.get('base',()))>=2])
     barriers=euguardrails._rail_segments(rails)
-    doors=approaches(items,np.asarray(box[:2]))
     trees=[]
     native=[p[1:3] for p in props if p[0]==furniture.G_STREET_TREE]
     # Keep existing avenue positions, including any registered wire clearances.
-    if almaty:
+    if urban:
         for i,p in enumerate(props):
             if p[0]==furniture.G_STREET_TREE and len(p)>=8 and 6<=p[6]<10:
                 props[i]=[*p[:6],min(12.,p[6]+2.7),*p[7:]]
@@ -151,7 +160,7 @@ def plan(frame,box,roads,walks,props,park,drives,obstacles,rings,walls,rails,ban
             at=(dist[i]+dist[i+1])*.5
             car=any(l<=at<=r for l,r in cuts) or not drive.clear(c,None,.2)
             pedestrian=any(l<=at<=r for l,r in foot)
-            if seed<(94 if almaty else 54):
+            if seed<(channel_rate if channel_rate is not None else (94 if urban else 54)):
                 kind='kz_slab' if car else 'kz_grate' if pedestrian else 'kz_aryk'
                 jobs.append(Job(kind,c,u,(z[i]+z[i+1])*.5,w,dz,.155,seed))
             if car or pedestrian or w<1.5 or not furniture._owns(box,*t):continue
@@ -161,15 +170,11 @@ def plan(frame,box,roads,walks,props,park,drives,obstacles,rings,walls,rails,ban
             if rise>.86 and rock.clear(t,None,1.5) and all(free(t+u*b,.64) for b in (-w/2,w/2)):
                 jobs.append(Job('wall',t,u,levels[1,i],w,dz,min(3.1,rise)))
             elif abs(rise)<.86 and abs(levels[1,i]-levels[0,i])<.49 and len(trees)<65:
-                if any(np.linalg.norm(t-v)<(7.4 if almaty else 11.) for v in native):continue
+                if any(np.linalg.norm(t-v)<(7.4 if urban else 11.) for v in native):continue
                 k=roll((fid,side,i),'elm')
                 trees.append([furniture.G_STREET_TREE,*map(float,t),float(levels[1,i])-.055,k*3.6,1.,9.6+k*.055,k*.01])
                 native.append(t)
-    if 43.02<y<43.47 and 76.45<x<77.47:
-        plots=azland.Crops((lon.min(),lat.min(),lon.max(),lat.max()),data()['plots'])
-        if len(plots):
-            jobs.extend(azflora.fields(frame,box,roads,(),free,ground,plots))
-    return jobs,trees
+    return jobs,trees,free
 
 def aryk(a,j,solid):
     if solid:return

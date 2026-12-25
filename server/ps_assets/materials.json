@@ -1708,5 +1708,758 @@
       }
     ],
     "class": "Material"
+  },
+  "bne_kg_homes": {
+    "name": "bne_kg_homes",
+    "mapTo": "bne_kg_homes",
+    "version": 1.5,
+    "persistentId": "608d2719-7811-5577-8f00-42f6434ec822",
+    "Stages": [
+      {
+        "baseColorMap": "/levels/beamng_earth/art/shapes/beamngEarth/bne_kg_homes.color.png",
+        "baseColorFactor": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "roughnessFactor": 0.62,
+        "metallicFactor": 0,
+        "vertColor": true
+      }
+    ],
+    "class": "Material"
+  },
+  "bne_kg_city": {
+    "name": "bne_kg_city",
+    "mapTo": "bne_kg_city",
+    "version": 1.5,
+    "persistentId": "de6e8b9d-ec9c-5253-83ed-fd51a67b884c",
+    "Stages": [
+      {
+        "baseColorMap": "/levels/beamng_earth/art/shapes/beamngEarth/bne_kg_city.color.png",
+        "baseColorFactor": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "roughnessFactor": 0.62,
+        "metallicFactor": 0,
+        "vertColor": true
+      }
+    ],
+    "class": "Material"
+  },
+  "bne_kg_south": {
+    "name": "bne_kg_south",
+    "mapTo": "bne_kg_south",
+    "version": 1.5,
+    "persistentId": "052ce579-8c42-5313-a406-5a7ce9292791",
+    "Stages": [
+      {
+        "baseColorMap": "/levels/beamng_earth/art/shapes/beamngEarth/bne_kg_south.color.png",
+        "baseColorFactor": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "roughnessFactor": 0.62,
+        "metallicFactor": 0,
+        "vertColor": true
+      }
+    ],
+    "class": "Material"
+  },
+  "bne_kg_issyk": {
+    "name": "bne_kg_issyk",
+    "mapTo": "bne_kg_issyk",
+    "version": 1.5,
+    "persistentId": "498109db-a3b9-522f-b08c-6a4625cbf186",
+    "Stages": [
+      {
+        "baseColorMap": "/levels/beamng_earth/art/shapes/beamngEarth/bne_kg_issyk.color.png",
+        "baseColorFactor": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "roughnessFactor": 0.62,
+        "metallicFactor": 0,
+        "vertColor": true
+      }
+    ],
+    "class": "Material"
+  },
+  "bne_rp_yellow": {
+    "name": "bne_rp_yellow",
+    "mapTo": "bne_rp_yellow",
+    "version": 1.5,
+    "persistentId": "b540e400-87b6-539c-90a0-230077452a65",
+    "Stages": [
+      {
+        "baseColorMap": "/levels/beamng_earth/art/shapes/beamngEarth/bne_rp_yellow.color.png",
+        "baseColorFactor": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "roughnessFactor": 0.87,
+        "metallicFactor": 0
+      }
+    ],
+    "class": "Material"
+  },
+  "bne_rp_red": {
+    "name": "bne_rp_red",
+    "mapTo": "bne_rp_red",
+    "version": 1.5,
+    "persistentId": "b8fc925c-696c-5d31-bb9c-0736604ad671",
+    "Stages": [
+      {
+        "baseColorMap": "/levels/beamng_earth/art/shapes/beamngEarth/bne_rp_red.color.png",
+        "baseColorFactor": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "roughnessFactor": 0.87,
+        "metallicFactor": 0
+      }
+    ],
+    "class": "Material"
+  },
+  "bne_rp_cycle": {
+    "name": "bne_rp_cycle",
+    "mapTo": "bne_rp_cycle",
+    "version": 1.5,
+    "persistentId": "f421bfa9-b774-50ac-a4d2-147976ffa50e",
+    "Stages": [
+      {
+        "baseColorMap": "/levels/beamng_earth/art/shapes/beamngEarth/bne_rp_cycle.color.png",
+        "baseColorFactor": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "roughnessFactor": 0.87,
+        "metallicFactor": 0
+      }
+    ],
+    "class": "Material",
+    "alphaTest": true,
+    "alphaRef": 100
+  },
+  "bne_rp_arrows": {
+    "name": "bne_rp_arrows",
+    "mapTo": "bne_rp_arrows",
+    "version": 1.5,
+    "persistentId": "b135d9a3-2832-5658-8572-4790ee93e1a6",
+    "Stages": [
+      {
+        "baseColorMap": "/levels/beamng_earth/art/shapes/beamngEarth/bne_rp_arrows.color.png",
+        "baseColorFactor": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "roughnessFactor": 0.87,
+        "metallicFactor": 0
+      }
+    ],
+    "class": "Material",
+    "alphaTest": true,
+    "alphaRef": 100
+  },
+  "bne_wear_var_rs_new": {
+    "name": "bne_wear_var_rs_new",
+    "mapTo": "bne_wear_var_rs_new",
+    "version": 1.5,
+    "persistentId": "c454f399-f606-5700-9509-1e8d5db12fa6",
+    "Stages": [
+      {
+        "baseColorMap": "/levels/beamng_earth/art/shapes/beamngEarth/bne_wear_var_rs_new.color.png",
+        "baseColorFactor": [
+          1,
+          1,
+          1,
+          0.77
+        ],
+        "roughnessFactor": 0.94,
+        "metallicFactor": 0,
+        "opacityDetailMap": "/levels/beamng_earth/art/shapes/beamngEarth/bne_rs_blend.color.png",
+        "opacityDetailMapUseUV": 1,
+        "detailOpacityMapStrength": 1,
+        "detailScale": [
+          1,
+          1
+        ]
+      }
+    ],
+    "translucent": true,
+    "translucentZWrite": false,
+    "castShadows": false,
+    "translucentRecvShadows": true,
+    "class": "Material"
+  },
+  "bne_wear_var_rs_standard": {
+    "name": "bne_wear_var_rs_standard",
+    "mapTo": "bne_wear_var_rs_standard",
+    "version": 1.5,
+    "persistentId": "42103cd6-6cd8-5cb1-8729-b5083ddc9e56",
+    "Stages": [
+      {
+        "baseColorMap": "/levels/beamng_earth/art/shapes/beamngEarth/bne_wear_var_rs_standard.color.png",
+        "baseColorFactor": [
+          1,
+          1,
+          1,
+          0.42
+        ],
+        "roughnessFactor": 0.94,
+        "metallicFactor": 0,
+        "opacityDetailMap": "/levels/beamng_earth/art/shapes/beamngEarth/bne_rs_blend.color.png",
+        "opacityDetailMapUseUV": 1,
+        "detailOpacityMapStrength": 1,
+        "detailScale": [
+          1,
+          1
+        ]
+      }
+    ],
+    "translucent": true,
+    "translucentZWrite": false,
+    "castShadows": false,
+    "translucentRecvShadows": true,
+    "class": "Material"
+  },
+  "bne_wear_var_rs_weathered": {
+    "name": "bne_wear_var_rs_weathered",
+    "mapTo": "bne_wear_var_rs_weathered",
+    "version": 1.5,
+    "persistentId": "0f0eb9d2-e279-5a49-bda9-4166700a2da4",
+    "Stages": [
+      {
+        "baseColorMap": "/levels/beamng_earth/art/shapes/beamngEarth/bne_wear_var_rs_weathered.color.png",
+        "baseColorFactor": [
+          1,
+          1,
+          1,
+          0.62
+        ],
+        "roughnessFactor": 0.94,
+        "metallicFactor": 0,
+        "opacityDetailMap": "/levels/beamng_earth/art/shapes/beamngEarth/bne_rs_blend.color.png",
+        "opacityDetailMapUseUV": 1,
+        "detailOpacityMapStrength": 1,
+        "detailScale": [
+          1,
+          1
+        ]
+      }
+    ],
+    "translucent": true,
+    "translucentZWrite": false,
+    "castShadows": false,
+    "translucentRecvShadows": true,
+    "class": "Material"
+  },
+  "bne_wear_var_rs_repaired": {
+    "name": "bne_wear_var_rs_repaired",
+    "mapTo": "bne_wear_var_rs_repaired",
+    "version": 1.5,
+    "persistentId": "94405930-7a78-535e-ad11-dbab4fd7f961",
+    "Stages": [
+      {
+        "baseColorMap": "/levels/beamng_earth/art/shapes/beamngEarth/bne_wear_var_rs_repaired.color.png",
+        "baseColorFactor": [
+          1,
+          1,
+          1,
+          0.74
+        ],
+        "roughnessFactor": 0.94,
+        "metallicFactor": 0,
+        "opacityDetailMap": "/levels/beamng_earth/art/shapes/beamngEarth/bne_rs_blend.color.png",
+        "opacityDetailMapUseUV": 1,
+        "detailOpacityMapStrength": 1,
+        "detailScale": [
+          1,
+          1
+        ]
+      }
+    ],
+    "translucent": true,
+    "translucentZWrite": false,
+    "castShadows": false,
+    "translucentRecvShadows": true,
+    "class": "Material"
+  },
+  "bne_wear_var_rs_poor": {
+    "name": "bne_wear_var_rs_poor",
+    "mapTo": "bne_wear_var_rs_poor",
+    "version": 1.5,
+    "persistentId": "11a073a8-3a90-5846-8ecf-276f4a08c5d9",
+    "Stages": [
+      {
+        "baseColorMap": "/levels/beamng_earth/art/shapes/beamngEarth/bne_wear_var_rs_poor.color.png",
+        "baseColorFactor": [
+          1,
+          1,
+          1,
+          0.86
+        ],
+        "roughnessFactor": 0.94,
+        "metallicFactor": 0,
+        "opacityDetailMap": "/levels/beamng_earth/art/shapes/beamngEarth/bne_rs_blend.color.png",
+        "opacityDetailMapUseUV": 1,
+        "detailOpacityMapStrength": 1,
+        "detailScale": [
+          1,
+          1
+        ]
+      }
+    ],
+    "translucent": true,
+    "translucentZWrite": false,
+    "castShadows": false,
+    "translucentRecvShadows": true,
+    "class": "Material"
+  },
+  "bne_wear_var_rs_poor2": {
+    "name": "bne_wear_var_rs_poor2",
+    "mapTo": "bne_wear_var_rs_poor2",
+    "version": 1.5,
+    "persistentId": "bf3ceac8-60b7-596e-8c35-4386479006ad",
+    "Stages": [
+      {
+        "baseColorMap": "/levels/beamng_earth/art/shapes/beamngEarth/bne_wear_var_rs_poor2.color.png",
+        "baseColorFactor": [
+          1,
+          1,
+          1,
+          0.86
+        ],
+        "roughnessFactor": 0.94,
+        "metallicFactor": 0,
+        "opacityDetailMap": "/levels/beamng_earth/art/shapes/beamngEarth/bne_rs_blend.color.png",
+        "opacityDetailMapUseUV": 1,
+        "detailOpacityMapStrength": 1,
+        "detailScale": [
+          1,
+          1
+        ]
+      }
+    ],
+    "translucent": true,
+    "translucentZWrite": false,
+    "castShadows": false,
+    "translucentRecvShadows": true,
+    "class": "Material"
+  },
+  "bne_wear_var_rs_concrete": {
+    "name": "bne_wear_var_rs_concrete",
+    "mapTo": "bne_wear_var_rs_concrete",
+    "version": 1.5,
+    "persistentId": "8e790194-4ac8-5cbd-a13c-205f90e2eb44",
+    "Stages": [
+      {
+        "baseColorMap": "/levels/beamng_earth/art/shapes/beamngEarth/bne_wear_var_rs_concrete.color.png",
+        "baseColorFactor": [
+          1,
+          1,
+          1,
+          0.86
+        ],
+        "roughnessFactor": 0.94,
+        "metallicFactor": 0,
+        "opacityDetailMap": "/levels/beamng_earth/art/shapes/beamngEarth/bne_rs_blend.color.png",
+        "opacityDetailMapUseUV": 1,
+        "detailOpacityMapStrength": 1,
+        "detailScale": [
+          1,
+          1
+        ]
+      }
+    ],
+    "translucent": true,
+    "translucentZWrite": false,
+    "castShadows": false,
+    "translucentRecvShadows": true,
+    "class": "Material"
+  },
+  "bne_wear_var_rs_slabs": {
+    "name": "bne_wear_var_rs_slabs",
+    "mapTo": "bne_wear_var_rs_slabs",
+    "version": 1.5,
+    "persistentId": "8ed3f130-adec-5cdf-89c6-056d4b6a480b",
+    "Stages": [
+      {
+        "baseColorMap": "/levels/beamng_earth/art/shapes/beamngEarth/bne_wear_var_rs_slabs.color.png",
+        "baseColorFactor": [
+          1,
+          1,
+          1,
+          0.86
+        ],
+        "roughnessFactor": 0.94,
+        "metallicFactor": 0,
+        "opacityDetailMap": "/levels/beamng_earth/art/shapes/beamngEarth/bne_rs_blend.color.png",
+        "opacityDetailMapUseUV": 1,
+        "detailOpacityMapStrength": 1,
+        "detailScale": [
+          1,
+          1
+        ]
+      }
+    ],
+    "translucent": true,
+    "translucentZWrite": false,
+    "castShadows": false,
+    "translucentRecvShadows": true,
+    "class": "Material"
+  },
+  "bne_wear_var_rs_broken": {
+    "name": "bne_wear_var_rs_broken",
+    "mapTo": "bne_wear_var_rs_broken",
+    "version": 1.5,
+    "persistentId": "f5a9a8ba-de76-58f9-adfa-3b2a76b288c8",
+    "Stages": [
+      {
+        "baseColorMap": "/levels/beamng_earth/art/shapes/beamngEarth/bne_wear_var_rs_broken.color.png",
+        "baseColorFactor": [
+          1,
+          1,
+          1,
+          0.86
+        ],
+        "roughnessFactor": 0.94,
+        "metallicFactor": 0,
+        "opacityDetailMap": "/levels/beamng_earth/art/shapes/beamngEarth/bne_rs_blend.color.png",
+        "opacityDetailMapUseUV": 1,
+        "detailOpacityMapStrength": 1,
+        "detailScale": [
+          1,
+          1
+        ]
+      }
+    ],
+    "translucent": true,
+    "translucentZWrite": false,
+    "castShadows": false,
+    "translucentRecvShadows": true,
+    "class": "Material"
+  },
+  "bne_wear_var_rs_broken2": {
+    "name": "bne_wear_var_rs_broken2",
+    "mapTo": "bne_wear_var_rs_broken2",
+    "version": 1.5,
+    "persistentId": "91c4d732-9525-52e4-8d46-53a992949ad8",
+    "Stages": [
+      {
+        "baseColorMap": "/levels/beamng_earth/art/shapes/beamngEarth/bne_wear_var_rs_broken2.color.png",
+        "baseColorFactor": [
+          1,
+          1,
+          1,
+          0.86
+        ],
+        "roughnessFactor": 0.94,
+        "metallicFactor": 0,
+        "opacityDetailMap": "/levels/beamng_earth/art/shapes/beamngEarth/bne_rs_blend.color.png",
+        "opacityDetailMapUseUV": 1,
+        "detailOpacityMapStrength": 1,
+        "detailScale": [
+          1,
+          1
+        ]
+      }
+    ],
+    "translucent": true,
+    "translucentZWrite": false,
+    "castShadows": false,
+    "translucentRecvShadows": true,
+    "class": "Material"
+  },
+  "bne_wear_var_rs_setts": {
+    "name": "bne_wear_var_rs_setts",
+    "mapTo": "bne_wear_var_rs_setts",
+    "version": 1.5,
+    "persistentId": "8ca494c6-4146-5f26-a531-da127b650cd9",
+    "Stages": [
+      {
+        "baseColorMap": "/levels/beamng_earth/art/shapes/beamngEarth/bne_wear_var_rs_setts.color.png",
+        "baseColorFactor": [
+          1,
+          1,
+          1,
+          0.86
+        ],
+        "roughnessFactor": 0.94,
+        "metallicFactor": 0,
+        "opacityDetailMap": "/levels/beamng_earth/art/shapes/beamngEarth/bne_rs_blend.color.png",
+        "opacityDetailMapUseUV": 1,
+        "detailOpacityMapStrength": 1,
+        "detailScale": [
+          1,
+          1
+        ]
+      }
+    ],
+    "translucent": true,
+    "translucentZWrite": false,
+    "castShadows": false,
+    "translucentRecvShadows": true,
+    "class": "Material"
+  },
+  "bne_wear_var_rs_cobbles": {
+    "name": "bne_wear_var_rs_cobbles",
+    "mapTo": "bne_wear_var_rs_cobbles",
+    "version": 1.5,
+    "persistentId": "ea37a11c-cef6-5280-b903-4cf5fcf6c033",
+    "Stages": [
+      {
+        "baseColorMap": "/levels/beamng_earth/art/shapes/beamngEarth/bne_wear_var_rs_cobbles.color.png",
+        "baseColorFactor": [
+          1,
+          1,
+          1,
+          0.86
+        ],
+        "roughnessFactor": 0.94,
+        "metallicFactor": 0,
+        "opacityDetailMap": "/levels/beamng_earth/art/shapes/beamngEarth/bne_rs_blend.color.png",
+        "opacityDetailMapUseUV": 1,
+        "detailOpacityMapStrength": 1,
+        "detailScale": [
+          1,
+          1
+        ]
+      }
+    ],
+    "translucent": true,
+    "translucentZWrite": false,
+    "castShadows": false,
+    "translucentRecvShadows": true,
+    "class": "Material"
+  },
+  "bne_wear_var_rs_pavers": {
+    "name": "bne_wear_var_rs_pavers",
+    "mapTo": "bne_wear_var_rs_pavers",
+    "version": 1.5,
+    "persistentId": "efee186d-2e95-57df-983b-f8e93b913db3",
+    "Stages": [
+      {
+        "baseColorMap": "/levels/beamng_earth/art/shapes/beamngEarth/bne_wear_var_rs_pavers.color.png",
+        "baseColorFactor": [
+          1,
+          1,
+          1,
+          0.86
+        ],
+        "roughnessFactor": 0.94,
+        "metallicFactor": 0,
+        "opacityDetailMap": "/levels/beamng_earth/art/shapes/beamngEarth/bne_rs_blend.color.png",
+        "opacityDetailMapUseUV": 1,
+        "detailOpacityMapStrength": 1,
+        "detailScale": [
+          1,
+          1
+        ]
+      }
+    ],
+    "translucent": true,
+    "translucentZWrite": false,
+    "castShadows": false,
+    "translucentRecvShadows": true,
+    "class": "Material"
+  },
+  "bne_wear_var_rs_gravel": {
+    "name": "bne_wear_var_rs_gravel",
+    "mapTo": "bne_wear_var_rs_gravel",
+    "version": 1.5,
+    "persistentId": "aa0cac05-2c70-5c1d-abf0-3862f043c771",
+    "Stages": [
+      {
+        "baseColorMap": "/levels/beamng_earth/art/shapes/beamngEarth/bne_wear_var_rs_gravel.color.png",
+        "baseColorFactor": [
+          1,
+          1,
+          1,
+          0.83
+        ],
+        "roughnessFactor": 0.94,
+        "metallicFactor": 0,
+        "opacityDetailMap": "/levels/beamng_earth/art/shapes/beamngEarth/bne_rs_blend.color.png",
+        "opacityDetailMapUseUV": 1,
+        "detailOpacityMapStrength": 1,
+        "detailScale": [
+          1,
+          1
+        ]
+      }
+    ],
+    "translucent": true,
+    "translucentZWrite": false,
+    "castShadows": false,
+    "translucentRecvShadows": true,
+    "class": "Material"
+  },
+  "bne_wear_var_rs_earth": {
+    "name": "bne_wear_var_rs_earth",
+    "mapTo": "bne_wear_var_rs_earth",
+    "version": 1.5,
+    "persistentId": "07707f0f-b752-5562-81d0-a5890f50e872",
+    "Stages": [
+      {
+        "baseColorMap": "/levels/beamng_earth/art/shapes/beamngEarth/bne_wear_var_rs_earth.color.png",
+        "baseColorFactor": [
+          1,
+          1,
+          1,
+          0.8
+        ],
+        "roughnessFactor": 0.94,
+        "metallicFactor": 0,
+        "opacityDetailMap": "/levels/beamng_earth/art/shapes/beamngEarth/bne_rs_blend.color.png",
+        "opacityDetailMapUseUV": 1,
+        "detailOpacityMapStrength": 1,
+        "detailScale": [
+          1,
+          1
+        ]
+      }
+    ],
+    "translucent": true,
+    "translucentZWrite": false,
+    "castShadows": false,
+    "translucentRecvShadows": true,
+    "class": "Material"
+  },
+  "bne_rs_worn": {
+    "name": "bne_rs_worn",
+    "mapTo": "bne_rs_worn",
+    "version": 1.5,
+    "persistentId": "aa9dc245-575b-591c-9531-b53c192996fe",
+    "Stages": [
+      {
+        "baseColorMap": "/levels/beamng_earth/art/shapes/beamngEarth/bne_rs_worn.color.png",
+        "baseColorFactor": [
+          1,
+          1,
+          1,
+          1.0
+        ],
+        "roughnessFactor": 0.94,
+        "metallicFactor": 0
+      }
+    ],
+    "translucent": true,
+    "translucentZWrite": false,
+    "castShadows": false,
+    "translucentRecvShadows": true,
+    "class": "Material"
+  },
+  "bne_rs_blend": {
+    "name": "bne_rs_blend",
+    "mapTo": "bne_rs_blend",
+    "version": 1.5,
+    "persistentId": "f73d090a-286d-57b9-8182-ac278cb0d799",
+    "Stages": [
+      {
+        "baseColorMap": "/levels/beamng_earth/art/shapes/beamngEarth/bne_rs_blend.color.png",
+        "baseColorFactor": [
+          1,
+          1,
+          1,
+          1.0
+        ],
+        "roughnessFactor": 0.94,
+        "metallicFactor": 0
+      }
+    ],
+    "translucent": true,
+    "translucentZWrite": false,
+    "castShadows": false,
+    "translucentRecvShadows": true,
+    "class": "Material"
+  },
+  "bne_rd_details": {
+    "name": "bne_rd_details",
+    "mapTo": "bne_rd_details",
+    "version": 1.5,
+    "persistentId": "78526011-db36-51e6-9d3e-e9a5092266e2",
+    "Stages": [
+      {
+        "baseColorMap": "/levels/beamng_earth/art/shapes/beamngEarth/bne_rd_details.color.png",
+        "baseColorFactor": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "roughnessFactor": 0.94,
+        "metallicFactor": 0
+      }
+    ],
+    "translucent": true,
+    "translucentZWrite": false,
+    "castShadows": false,
+    "translucentRecvShadows": true,
+    "class": "Material"
+  },
+  "bne_rd_joint": {
+    "name": "bne_rd_joint",
+    "mapTo": "bne_rd_joint",
+    "version": 1.5,
+    "persistentId": "0db4a90b-cab5-5143-b2a5-0bb909bc7a67",
+    "Stages": [
+      {
+        "baseColorMap": "/levels/beamng_earth/art/shapes/beamngEarth/bne_rd_joint.color.png",
+        "baseColorFactor": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "roughnessFactor": 0.94,
+        "metallicFactor": 0
+      }
+    ],
+    "translucent": true,
+    "translucentZWrite": false,
+    "castShadows": false,
+    "translucentRecvShadows": true,
+    "class": "Material"
+  },
+  "bne_rd_flaked": {
+    "name": "bne_rd_flaked",
+    "mapTo": "bne_rd_flaked",
+    "version": 1.5,
+    "persistentId": "2e7f1d37-f7c1-5972-9a62-a1d0ab9e1538",
+    "Stages": [
+      {
+        "baseColorMap": "/levels/beamng_earth/art/shapes/beamngEarth/bne_rd_flaked.color.png",
+        "baseColorFactor": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "roughnessFactor": 0.94,
+        "metallicFactor": 0
+      }
+    ],
+    "translucent": true,
+    "translucentZWrite": false,
+    "castShadows": false,
+    "translucentRecvShadows": true,
+    "class": "Material"
   }
 }

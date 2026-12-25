@@ -1,0 +1,257 @@
+"""Country-gated cosmetic pavement. The physics material always belongs to the base road."""
+from functools import lru_cache
+
+import numpy as np
+
+import furniture
+import regionalpaint
+import roads
+import roadwear
+
+PREFIX = 'bne_wear_var_rs_'
+LOCAL = {'residential','service','unclassified','living_street','unknown','track'}
+MAJOR = {'motorway','trunk','primary'}
+ROUGH = {'bad','very_bad','horrible','very_horrible','impassable'}
+STONE = {'sett':'setts','paving_stones':'pavers','cobblestone':'cobbles',
+         'cobblestone:flattened':'setts','unhewn_cobblestone':'cobbles'}
+CONCRETE = {'concrete','slabs','broken','broken2'}
+AGED = {'weathered','poor','poor2','broken','broken2'}
+
+
+def select(spec, raw, condition, tier, outer, roll, alt):
+    """Respect the resolved kind first. Recover subtypes lost when several mapped classes merge."""
+    if not tier or roads.terrain_surface(spec) or spec.link or spec.cls in ('runway','taxiway','raceway'):
+        return None
+    src = str(raw or '').strip().lower()
+    surface = str(spec.surf or '').strip().lower()
+    if src in ('grass','grass_paver','rock','metal','sand','wood','mud','snow','ice','concrete:lanes'):
+        return None
+    if spec.kind in ('gravel','dirt'):
+        return 'gravel' if spec.kind=='gravel' else 'earth'
+    if spec.kind=='cobble':
+        return STONE.get(src,STONE.get(surface,'cobbles'))
+    if spec.kind!='paved':
+        return None
+    local = spec.cls in LOCAL
+    major = spec.cls in MAJOR
+    rough = condition in ROUGH
+    good = condition in ('excellent','good')
+    middle = condition=='intermediate'
+    if surface=='concrete' or (not surface and src in ('concrete','concrete:plates')):
+        plates = src=='concrete:plates'
+        # A poured motorway remains concrete. A mapped plate does not imply disrepair.
+        if tier>=2 and not good and (plates or local or rough):
+            damage = 1. if rough else (.62 if middle else .32) if outer and local else .10
+            if roll<damage:
+                return 'broken2' if alt<.5 else 'broken'
+        return 'slabs' if plates or (local and outer and not good) else 'concrete'
+    if surface not in ('','paved','asphalt','bituminous','chipseal','asphalt:lanes'):
+        return None
+    if condition=='excellent':
+        return 'new' if roll<.62 else 'standard'
+    if good or tier<2:
+        return 'standard'
+    poor = 'poor2' if alt<.5 else 'poor'
+    if rough:
+        return poor
+    if middle:
+        if outer and local and roll<.22:
+            return poor
+        return 'repaired' if roll<.68 else 'weathered'
+    if major:
+        return 'standard' if roll<.85 else 'weathered'
+    if local and outer:
+        if roll<.12:
+            return poor
+        if roll<.42:
+            return 'repaired'
+        if roll<.75:
+            return 'weathered'
+    elif roll<.12:
+        return 'repaired'
+    elif roll<.32:
+        return 'weathered'
+    return 'standard'
+
+
+@lru_cache(None)
+def centres(cc):
+    import russian, heritage, georgia, belarus, ukraine
+    areas = [(y,x,{'centre':4500,'city':3000,'town':1650}[kind])
+             for iso,_,y,x,kind in regionalpaint.data()[0] if iso==cc]
+    if cc in ('RU','BY','UA','GE'):
+        old = {'RU':heritage,'BY':belarus,'UA':ukraine,'GE':georgia}[cc]
+        areas.extend((y,x,r*1000) for y,x,r in old.CENTRES)
+        areas.extend((y,x,r*100) for y,x,r in russian.HUBS)
+    return areas
+
+
+def repeat_length(fid):
+    return round(20.+4.*furniture._h01(fid,'surface-length'),3)
+
+
+def variant(key,fid,n):
+    if n==0:
+        return key
+    return key.rstrip('2')+('2' if furniture._h01(fid,n,'repeat')<.5 else '')
+
+
+def stretches(run,key,tl,fid):
+    """Switch between long weathering patterns only at whole repeats of the same material."""
+    if key.rstrip('2') not in ('poor','broken'):
+        yield key,run
+        return
+    first,last = int(run[0,3]//tl),int(run[-1,3]//tl)
+    s = run[:,3]
+    start = run[0]
+    current = variant(key,fid,first)
+    for n in range(first+1,last+1):
+        next_key = variant(key,fid,n)
+        if current==next_key or n*tl>=s[-1]-.001:
+            continue
+        cut = np.array([np.interp(n*tl,s,col) for col in run.T])
+        if cut[3]-start[3]>.001:
+            yield current,np.vstack([start,run[(s>start[3]) & (s<cut[3])],cut])
+        start,current = cut,next_key
+    yield current,np.vstack([start,run[s>start[3]]])
+
+
+# Tunable art direction for missing-condition local roads. These weights describe
+# scenery, not measured national road quality. Never infer a different material.
+def exposure(cc,lat,lon):
+    if cc=='RU':
+        return 1.24 if lat>=61 or (lon>102 and lat>48) else 1.
+    if cc=='BY':
+        return .94
+    if cc=='UA':
+        return 1.25 if lon<25 and lat<49.6 else 1.07
+    if cc=='GE':
+        return 1.23 if lat>42.48 else 1.
+    if cc=='AM':
+        return 1.18 if lat>40.55 or lat<39.55 else 1.
+    if cc=='AZ':
+        return 1.12 if lat>40.95 or lon<47.2 else 1.
+    if cc=='KZ':
+        return 1.16 if lat>51.5 or (lat<44 and lon>76) else 1.
+    if cc=='KG':
+        return 1.22 if lat<42.4 or lon>77 else 1.02
+    return 1.
+
+
+@lru_cache(None)
+def survey(cc):
+    import json
+    from pathlib import Path
+    rows = json.loads((Path(__file__).parent/'data/roadcondition.json').read_bytes())
+    return tuple(r[1:] for r in rows if r[0]==cc)
+
+
+def adjusted(cc,lat,lon,roll,outer):
+    weight = exposure(cc,lat,lon) if outer else 1.
+    # Only the vicinity of a surveyed window. Taper to the regional baseline.
+    for y,x,r,count,bad in survey(cc):
+        d = regionalpaint.distance2(lat,lon,y,x)**.5
+        if d<r:
+            target = min(1.45,.78+1.7*bad/count)
+            weight += (target-weight)*(1-d/r)*min(1.,count/80)
+            break
+    return roll/(roll+(1-roll)*weight)
+
+
+class Tile:
+    def __init__(self, frame, plan, seen, setting):
+        self.frame = frame
+        self.cc = plan.cc if plan else None
+        self.tier = roadwear.tier_of(setting) if plan else 0
+        self.seen = seen
+        self.selected = {}
+        self.skip_wear = set()
+        self.chunks = []
+        self.detail = []
+        self.centres = centres(plan.cc) if self.tier else ()
+
+    def material(self,fid,spec,points):
+        if not self.tier:
+            return None
+        if fid in self.selected:
+            return self.selected[fid]
+        raw,quality = '', ''
+        if fid in self.seen:
+            f,i,_ = self.seen[fid]
+            raw = roads._map_surface_value(f,i)
+            smooth = f.attrs.get('osm_smoothness')
+            if smooth is not None:
+                quality = str(smooth[i]).lower().strip()
+                if quality in ('none','nan','unknown'):
+                    quality = ''
+        outer = not spec.urban
+        roll = furniture._h01(fid,'pavement')
+        if spec.cls in LOCAL and (spec.urban or not quality):
+            # Approximate outskirts, using the full feature rather than a clipped tile centroid.
+            a,b = (points[0,:2]+points[-1,:2])*.5
+            lat,lon,_ = self.frame.enu_to_geodetic(a,b,0.)
+            outer = outer or not any(regionalpaint.distance2(float(lat),float(lon),y,x)<r*r
+                                     for y,x,r in self.centres)
+            if not quality:
+                roll = adjusted(self.cc,float(lat),float(lon),roll,outer)
+        key = select(spec,raw,quality,self.tier,outer,
+                     roll,furniture._h01(fid,'repairs'))
+        self.selected[fid] = key
+        return key
+
+    def strip(self, look, fid, spec, points):
+        # Keep the existing unpaved ribbon, including its corner rounding and end fades.
+        if self.tier and look.get('aspect'):
+            key = self.material(fid,spec,points)
+            if key in ('gravel','earth'):
+                return dict(look,m=PREFIX+key,tl=round(17.+6*furniture._h01(fid,'rut'),3))
+        return look
+
+    def paved(self, fid, spec, pts, ws, box, tr, straight_of):
+        if not self.tier or spec.kind not in roads.BUILT or len(pts)<2:
+            return None
+        key = self.material(fid,spec,pts)
+        if not key:
+            return None
+        width = float(spec.width if ws is None else min(spec.width,np.min(ws)))-.18
+        if width<2.2 or not np.isfinite(width):
+            return None
+        length = furniture._arclen(pts)
+        if length[-1]<7:
+            return None
+        # Arc distances ride through clipping so the pattern cannot restart at each tile.
+        pieces = roads.clip_polyline(np.column_stack((pts[:,:3],length)),*box)
+        if not pieces:
+            return None
+        keep = tr.mask(straight_of,fid,tr.fids!=fid)
+        cuts = roads._RoadCuts(tr,keep,tr.half+.35)
+        stone = key in ('setts','cobbles','pavers')
+        repeats = max(1,round(width/(4.6 if stone else 6.6)))
+        tl = (width/repeats)*4 if stone else repeat_length(fid)
+        tl = round(tl,3)
+        start = len(self.chunks)
+        for piece in pieces:
+            for run in roads.cut_outside(piece,cuts,1.8,5.):
+                for variant,band in stretches(run,key,tl,fid):
+                    if len(band)<2 or band[-1,3]-band[0,3]<.002:
+                        continue
+                    look = dict(m=PREFIX+variant,tl=tl,layer='edge',p=5)
+                    ch = roads._chunk(look,width,roads.densify(roads.simplify(band[:,:3])))
+                    ch.update(wear=1,tu=repeats,s0=round(float(band[0,3]),3),s1=round(float(band[-1,3]),3),
+                              slen=round(float(length[-1]),3),feather=0,fends=[1,1],fend_m=2.)
+                    self.chunks.append(ch)
+        if start==len(self.chunks):
+            return None
+        if self.tier>=2 and spec.kind=='paved' and ws is None and not spec.link:
+            self.detail.append((fid,spec,pts,key))
+        # New slab textures carry their own joints. Never stack a second series across the same slabs.
+        if key in CONCRETE:
+            self.skip_wear.add(fid)
+        return key
+
+
+def faded(ex,key):
+    if key not in AGED:
+        return ex
+    return [(dict(look,m='bne_rs_worn',layer='mark') if look.get('kind') in ('centre','lane')
+             and look['m']=='line_white' else look,width,pts) for look,width,pts in ex]

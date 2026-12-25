@@ -188,7 +188,7 @@ def in_country(frame,origin,yard,country='AZ'):
     lat,lon,_=frame.enu_to_geodetic(pts[:,0],pts[:,1],0.)
     return all(c==country for c in russian.borders().codes_at(np.column_stack((lat,lon))))
 
-def courtyard(m,s,g,lite,mats,kit=Kit,wall_colors=None):
+def courtyard(m,s,g,lite,mats,kit=Kit,wall_colors=None,finish=None):
     # Same hinge axes, terrain samples and gate travel as yards.solids.
     yard=s.ps_yard
     seed=yard[5];height=yards.finish(seed)[3]
@@ -199,6 +199,8 @@ def courtyard(m,s,g,lite,mats,kit=Kit,wall_colors=None):
     if wall_colors and getattr(s,'kz_zone','') and seed%3:
         colors[3],colors[9]='145782','efbd4b'
         gate=(0,2,4,5)[seed//47%4]
+    if finish:
+        style,gate,colors[3],colors[9]=finish
     colors.extend(['f5bc16','1d6991'])
     for idx,run in enumerate([yard[:7],*yard[7]]):
         _,_,w,offset,angle,_,_=run
@@ -212,6 +214,10 @@ def courtyard(m,s,g,lite,mats,kit=Kit,wall_colors=None):
         def panel(l,r):
             cuts=[l]+[p for p in (-w/4,0,w/4) if l+.05<p<r-.05]+[r]
             for left,right in zip(cuts,cuts[1:]):
+                if lite and finish:
+                    # One closed span per terrain interval at distance.
+                    box(left,right,-.075,.045,-.19,height,2,(0,2,1,3)[style])
+                    continue
                 n=max(1,round((right-left)/3.1))
                 for j in range(n):
                     x=left+(right-left)*j/n;X=left+(right-left)*(j+1)/n

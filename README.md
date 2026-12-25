@@ -1,10 +1,170 @@
 # BeamNG.Earth Regional Scenery
 
-**The add-on currently supports Russia, Belarus, Ukraine, Georgia, Armenia, Azerbaijan and Kazakhstan.**
+**The add-on currently supports Russia, Belarus, Ukraine, Georgia, Armenia, Azerbaijan, Kazakhstan and Kyrgyzstan.**
 
 The goal is to bring local scenery to **every country in BeamNG.Earth**, one country at a time. Each region gets buildings, road signs, street furniture and highway details that reflect its architecture, language and roads.
 
-This unofficial add-on works with **BeamNG.Earth 1.11.5 beta** on Windows. Use **Start Russia.cmd** for all seven countries. The original client stays installed.
+This unofficial add-on works with **BeamNG.Earth 1.11.5 beta** on Windows. Use **Start Russia.cmd** for all eight countries. The original client stays installed.
+
+## Road contact • v60
+
+The wheels now respond to four more road features across the eight supported countries. Use **Start Russia.cmd** with **Full road detail** and the **1 m ground grid** for the closest match between what you see and feel.
+
+| Feature | What to expect |
+| --- | --- |
+| Shoulder rumble strips | Repeated shallow grooves on selected open motorway and trunk road shoulders. The grid spaces the pulses farther apart than the painted grooves. |
+| Speed humps and raised tables | A rounded ramp or flat top at eligible mapped traffic-calming nodes. A mapped height is used when available, capped at 9.5 cm before rounding. |
+| Manhole covers | A shallow dip around the cover and its repaired asphalt collar, near one wheel track. These sites are procedural. |
+| Level crossings | A small rise over each rail. Rubber panels give a softer crossing than concrete. |
+
+**Start Mild Roads.cmd** reduces the added height changes to 55% before rounding. **Start Smooth Roads.cmd** disables this add-on’s terrain changes. Restart the server between comparisons. The base mod keeps control of its own enabled hump and rail collision features. Hump paint follows the country-specific rules below. Missing map data can leave a crossing or hump out.
+
+The terrain mesh approximates narrow features. A 2 m grid can merge the two rail bumps or miss small details. Changing the visual road detail alone leaves physics enabled. The surface friction, steering and vehicle settings stay unchanged.
+
+## Regional wear and road details • v59
+
+Use **Full road detail** with any of the three launchers below. The new textures share the road mesh. The existing physical potholes and slab joints follow the same road condition selection as the visuals. The v60 terrain pass adds contact to selected details. Bridge expansion joints remain visual.
+
+![Road detail material samples](docs/road-details.jpg)
+
+* Mapped surface and smoothness take priority. When a local road lacks a condition tag, regional settings and 13 [survey windows](docs/road-samples.csv) adjust its chance of wear. Each window has at least 20 condition reports. These are local scenery estimates. Neither a cold climate nor a location outside a city turns asphalt into concrete or gravel.
+* Look for missing paint, faint old lines, patched utility covers, sealed cuts, resurfacing seams and darker tyre paths before crossings. On open roads, loose gravel collects along some pavement edges. Selected stretches of motorway and trunk road have shoulder rumble strips.
+* Where the map and renderer provide the necessary geometry, bridge ends get repaired expansion joints and level crossings get concrete or rubber panels. The precise repairs and panel materials are procedural.
+* Existing bus-stop zigzags and lane-direction arrows retain their [mapped placement rules](docs/road-audit.md). New hump paint uses available traffic-calming nodes in Russia, Kazakhstan and Ukraine. Some two-lane urban roads in Russia and Kazakhstan get a painted limit when a numeric mapped limit agrees with the road model. The exact location of the paint is inferred.
+
+Try Dmytrivska Street in Kyiv at **50.453835, 30.488248** or Sevan Street in Yerevan at **40.167877, 44.508361**. Saved OpenStreetMap geometry produced patches, covers and old paint on both streets. Live data and feature IDs can differ.
+
+## Physical road damage • v58
+
+Rough asphalt now has wheel-track depressions, and some joints on broken concrete sit higher or lower than the adjoining slab. The terrain under the wheels changes across all eight supported countries. Fine cracks remain visual. Tyre grip and routing keep their original settings.
+
+| Launch file | Physical damage |
+| --- | --- |
+| **Start Russia.cmd** | Normal, the default |
+| **Start Mild Roads.cmd** | 55% of the normal height change before rounding |
+| **Start Smooth Roads.cmd** | Original terrain with the same texture options |
+
+Close the game and Earth server before switching launchers. For a comparison, drive the same stretch of Shavsheti Street in Batumi with **Full road detail** and the **1 m** ground grid. Wait for detailed terrain to load. The 2 m grid can miss smaller depressions. The road detail control changes textures independently of physics.
+
+The generator uses mapped road type and condition where available and estimates wear elsewhere. It places depressions using the texture pattern, so their locations are approximate. It skips major through roads, bridge and tunnel spans, tight turns, junction approaches and short segments. Smooth pavement, ordinary unbroken concrete and gravel retain the base terrain.
+
+## Road surfaces • v57
+
+![Generated road textures, including broken concrete and failing asphalt](docs/road-surfaces.png)
+
+Use **Full road detail** to see chipped slab corners, exposed aggregate, dark seams, utility cuts, sealed cracks and failing patchwork. Basic keeps the cleaner materials. Off leaves the original surfaces in place. The existing launcher still works for all eight countries.
+
+* Asphalt can look newly laid, ordinary, bleached, patched or badly cracked. Worn centre and lane paint follows the most weathered surfaces. Stop markings, crossings and bicycle lanes retain their own paint.
+* Concrete has separate highway, older plate and broken slab textures. A plate tag preserves slab construction. Good condition suppresses heavy damage.
+* Stone setts, rounded cobbles and decorative block paving use separate patterns. Gravel and earth use the existing road strips with dusty edges, wheel tracks and occasional grass on earth.
+* The renderer uses the base road material and mapped smoothness when available. Missing condition data permits more wear on minor roads outside known centres. The appearance of age and repairs is an estimate. See the v58 section above for the two surface families with physical damage.
+
+### Places to try
+
+These coordinates come from [OpenStreetMap contributors](https://www.openstreetmap.org/copyright). I checked the saved way geometry and tags in isolated renderer tests. The in-game road network and cached tags can differ.
+
+| Location | Coordinates | Detail to look for |
+| --- | --- | --- |
+| [Shavsheti Street, Batumi](https://www.openstreetmap.org/way/699863490) | 41.643132, 41.650103 | Broken concrete plates and chipped joints |
+| [Dmytrivska Street, Kyiv](https://www.openstreetmap.org/way/813671834) | 50.453835, 30.488248 | Cracked residential asphalt |
+| [Volodymyra Antonovycha Street, Lviv](https://www.openstreetmap.org/way/965384448) | 49.834410, 24.006417 | Deteriorated asphalt |
+| [Sevani Street, Yerevan](https://www.openstreetmap.org/way/380358810) | 40.167877, 44.508361 | Rough asphalt and patches |
+
+The surface pass covers supported ground roads. It leaves junction centres, dedicated parking aisles, tight roundabouts, special surfaces, bridges and tunnels to the base game. The optional V3 motorway and trunk renderer keeps its own materials.
+
+## Regional road markings • v56
+
+![Test road with bays, a crossing, combined arrows, a white bicycle stencil and a bus stop zigzag](docs/road-paint.png)
+
+See the [eight-country marking review](docs/road-audit.md) for national references, map coverage and exceptions.
+
+* Yellow zigzags follow eligible mapped urban bus stops and keep curbside parking clear. The stop is mapped, while the exact paint and length are estimated.
+* Parallel parking bays and bicycle lanes require matching road tags and available width. Known paid and restricted bays are excluded. City density alone no longer triggers either marking.
+* The green bicycle panel has been removed. Russia, Belarus, Ukraine and Kazakhstan use a white bicycle stencil. Georgia, Armenia, Azerbaijan and Kyrgyzstan retain just the lane separator.
+* White is the default crossing treatment. Two-colour records can trigger white and yellow in Russia, Belarus or Kazakhstan, or white and red in Ukraine. Unsupported colour pairs are skipped.
+* Arrows show simple mapped turn directions and combinations. Unsupported combinations are omitted. The add-on does not change vehicle routing or physics.
+
+Enable buildings and sidewalks for the full effect. The preview was rendered from test geometry outside the game. Coverage varies with the available infrastructure, road width and source IDs.
+
+The supplemental [road database](server/data/roadpaint.bin) contains 9,040 ways and 3,260 crossing controls derived from [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright), distributed under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). It is gzip-compressed JSON. [The data builder](pack_roadpaint.py) lists the locations and can print the Overpass queries with `--queries`. No additional map service is called during play.
+
+## Kyrgyzstan • Кыргызстан
+
+### Issyk-Kul and the eastern mountains
+
+On the lake, look for sanatorium blocks with patterned sun screens, hotels with glazed or staggered balconies, and low cottages with timber galleries. Some resort beaches have paired loungers under striped parasols facing the water. In Karakol and the mountain villages, houses have carved trim, painted shutters, stone bases and steep metal roofs. Guest houses and lodges add attic windows, chimneys and timber balconies.
+
+The [southern shore around Bokonbaevo](https://www.triptokyrgyzstan.com/en/destinations/places/bokonbaevo) inspired the camps. A mapped yurt camp can have four to seven felt yurts around a shared clearing. Their doors face inward. Individual mapped yurts stay in place, and generic campsites stay unchanged. Clutter, steep slopes and water can reduce the group size.
+
+| Test area | Latitude, longitude | Look for |
+| --- | --- | --- |
+| [Aurora](https://www.openstreetmap.org/way/305662316) | 42.673762, 77.305129 | Sanatorium façade and sun screens |
+| [Karven beach](https://www.openstreetmap.org/way/110652270) | 42.598867, 76.937234 | Parasols and lounge chairs |
+| [Tamga camp](https://www.openstreetmap.org/node/6594529586) | 42.176761, 77.544185 | Lakeside yurts |
+| [Jergez camp](https://www.openstreetmap.org/node/5817676178) | 42.437117, 78.814266 | Mountain camp |
+| Karakol | 42.490000, 78.400000 | Painted timber homes and guest houses |
+
+![Offline model preview of Issyk-Kul, Karakol, mountain villages and yurt camps](docs/issyk.png)
+
+These locations are scenery targets. Some are away from public roads. Models are procedural interpretations and the actual placement depends on the available map and terrain. The [eastern index](server/data/kg_issyk.bin) uses data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL 1.0.
+
+### Osh and southern Kyrgyzstan
+
+In Osh and the southern valleys, look for patterned brick bands, shaded timber galleries and high courtyard walls. Rural homes in Batken also use warm adobe finishes. Grape trellises fit behind houses where a yard has enough room.
+
+Covered trading halls alternate with compact shop rows, colourful produce stands and tea houses with Kyrgyz signs. The market layout follows mapped commercial buildings and fills clear spaces inside market boundaries. The [former central bazaar](https://central-asia.guide/osh-bazars-moved-outside-city-center/) is excluded from the market index. Roadside irrigation channels have small access bridges, and mapped farmland near roads can show planted rows and irrigation ditches.
+
+| Where to look | Latitude, longitude | Scenery |
+| --- | --- | --- |
+| [Western Osh market](https://www.openstreetmap.org/way/1318329245) | 40.538755, 72.755197 | Covered halls, produce counters and shopfronts |
+| [Sulaiman-Too Mosque](https://www.openstreetmap.org/way/173484468) | 40.527430, 72.785618 | Four minarets and a tiled entrance |
+| [Asaf ibn Burkhiya mausoleum](https://www.openstreetmap.org/way/1176591998) | 40.529532, 72.791957 | Patterned portal and earth-toned dome |
+| [Babur’s prayer house](https://www.openstreetmap.org/way/371527545) | 40.530515, 72.790426 | Small domed building |
+| [Mountain museum](https://www.openstreetmap.org/way/1155187911) | 40.528639, 72.783771 | Glazed entrance with a concrete canopy |
+
+![Offline model preview of courtyard houses, produce stands, covered halls and religious architecture](docs/osh.png)
+
+These are stylised models of [Sulaiman-Too](https://whc.unesco.org/en/list/1230/) and southern architecture. The coordinates point to mapped sites, some of which are away from roads. Placement depends on the building footprints supplied by the map, terrain and available clearance. The [southern map extract](server/data/kg_south.bin) uses data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL 1.0.
+
+### Bishkek and the Chüy Valley
+
+Enable **Buildings** and street scenery. Mature broadleaf rows line suitable sidewalks. Look for open concrete irrigation channels (*aryks*), metal pedestrian grates and wider slabs aligned with driveways and gates. Buildings, steep ground, junctions and parked vehicles can interrupt a run.
+
+| Suggested starting point | Coordinates | Details to look for |
+| --- | --- | --- |
+| [Ala-Too Square](https://www.openstreetmap.org/way/181568920) | 42.8760, 74.6036 | Stone paving, planter benches, ornamental lamps and nearby civic façades |
+| [Dordoi Bazaar](https://www.openstreetmap.org/way/25491570) | 42.9370, 74.6180 | Stacked container shops with colourful shutters, awnings and Kyrgyz signs |
+| [Pedestrian tunnel approach](https://www.openstreetmap.org/way/50434024) | 42.87640, 74.58821 | Covered stair entrances where there is room beside the road |
+| [Tokmok square](https://www.openstreetmap.org/way/235395238) | 42.83738, 75.29420 | Square furniture and the Chüy Valley townscape |
+
+Civic buildings combine vertical concrete fins, patterned bands and mountain mosaics. In suburban areas, nearby homes share related pastel colours. Medium-sized apartment blocks with no recorded height or floor count favour four or five storeys. Look inside open courts or between neighbouring blocks for shaded tables, benches, swings and slides.
+
+![Offline renders of the new Bishkek and Chüy modules](docs/bishkek.png)
+
+These are procedural models. The entrances are scenery and the channels do not simulate flowing water. Actual placement depends on mapped features, available space and the ground surface. The [offline map extract](server/data/kg_bishkek.bin) uses data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL 1.0.
+
+### Homes and courtyards
+
+Enable **Buildings** and try these starting points. The regional mix changes with location, building size and available map data. These coordinates select the local style area, so individual streets will vary.
+
+| Area | Coordinates | Look for |
+| --- | --- | --- |
+| Bishkek | 42.870, 74.570 | Courtyard blocks, concrete sun screens and projecting bays |
+| Chüy Valley | 42.830, 75.290 | Pale brick homes and glazed balconies |
+| Talas | 42.520, 72.240 | Farmhouses and weathered panel flats |
+| Osh and the south | 40.520, 72.800 | Verandas, brickwork and open terraces |
+| Batken | 40.060, 70.820 | Earthen and whitewashed houses |
+| Naryn | 41.430, 76.000 | Storm porches and metal roofs |
+| Issyk-Kul | 42.650, 77.080 | Covered verandas and balcony apartments |
+| Karakol | 42.490, 78.400 | Painted timber and contrasting window trim |
+
+Eight house designs and eight apartment designs combine different roof profiles, wall finishes, window spacing, balconies and entrances. Look for **ДҮКӨН** and **АШКАНА** on mixed-use buildings. Mapped inner courtyards stay open.
+
+On local streets, high walls and six double-gate designs follow the terrain. Gates can be centred or offset. Open gates have **3.75 m of collision clearance**. Side and rear walls need a clear plot. Some sparse rural yards include a shed or, more rarely, a yurt.
+
+![Offline renders of Kyrgyz apartments, houses and walled yards](docs/kyrgyzstan-homes.png)
+
+Housing uses the same selection rates as Kazakhstan. In tests on eligible unclassified rectangles, the generator replaces 85% of one-storey houses, 93% of two-storey houses, 76% of wider two-storey blocks and 94% of taller blocks. Eligible tagged housing is always selected. Special uses, steep ground, complex footprints and incomplete mapping affect actual coverage.
 
 ## Kazakhstan • Қазақстан
 

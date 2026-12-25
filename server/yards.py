@@ -184,7 +184,8 @@ def place(s,a,d,L,seg,A,B,D,L2,half,origin,others,used,bands,fast,drive):
     extra=[]
     ge=(getattr(s,'ru_zone',None) or '').startswith('GE_')
     margins=(3.3,2.4,1.15) if ge else (2.4,1.15)
-    if getattr(s,'kz_rural',False):margins=(4.1,2.4,1.15)
+    if getattr(s,'kg_zone',None) in ('South','Batken'):margins=(3.4,2.4,1.15)
+    if getattr(s,'kz_rural',False) or getattr(s,'kg_rural',False):margins=(4.1,2.4,1.15)
     for margin in margins:
         w=max(width,2*(span+margin))
         depth=back+margin*1.5
@@ -206,6 +207,12 @@ def place(s,a,d,L,seg,A,B,D,L2,half,origin,others,used,bands,fast,drive):
         extra=runs[1:]
         pts=np.vstack([pts,path])
         break
+    if getattr(s,'kg_zone',None) and not drive and extra and seed//23%3:
+        # Only move a gate within an already cleared, enclosed plot. Keep
+        # the swing inside the plot and away from protruding entrance roofs.
+        shift=min(width*.27,width/2-HALF_SPAN-.65)
+        if min(local@normal)>3.45 and shift>0:
+            offset=shift if seed//13%2 else -shift
     used.append(pts)
     s.ps_yard=(centre-origin,along,width,offset,angle,seed,None,extra)
 

@@ -1697,7 +1697,7 @@ def _roads_tile_cached(aid, lat, lon, zoom, tx, ty, out_dir, vfs_dir, sidewalks,
                     pole_profile, threedmr.FEATURE_VERSION, threedmr.local_signature(os.path.dirname(out_dir)),
                     *_radar_key(), bool(towns_on), roadwear.wear_key(wear, lat), bool(roadsmod.ROADS_IN_GROUND),
                     *_surf_tags(geodesy.EnuFrame(lat, lon), *roadsmod_tile_bbox(tx, ty)),
-                    _nyc_key(geodesy.EnuFrame(lat, lon), roadsmod_tile_bbox(tx, ty)) if buildings else None, _plate_key(geodesy.EnuFrame(lat, lon), roadsmod_tile_bbox(tx, ty)) if buildings else None,
+                    _nyc_key(geodesy.EnuFrame(lat, lon), roadsmod_tile_bbox(tx, ty)) if buildings else None, _plate_key(geodesy.EnuFrame(lat, lon), roadsmod_tile_bbox(tx, ty)) if buildings else _pavement_key(),
                     ("rules", _ground_rules()),     # (policy R: its bridge chains read airport ground anywhere)
                     bool(de_junctions), *de)     # (the German junction parts last)
     wh = _where_enu(lat, lon, *roadsmod_tile_bbox(tx, ty),
@@ -1731,11 +1731,16 @@ def _md_versions(buildings=False):
     return dict(md.versions(), osmyears=osmyears.identity(md), osmcolours=osmcolours.identity(md))
 
 
+def _pavement_key():
+    import roadrelief
+    return roadrelief.cache_key()
+
+
 def _plate_key(frame,box,cache_dir=None):
     if os.environ.get('BNE_PS_FLATS')!='russia':return None
     import ruaddressdata
     speed='static' if os.environ.get('BNE_AZ_PUMP_ANIMATION')=='0' else 'animated'
-    return 'ru-by-ua-ge-am-az-kz-v50-'+speed,ruaddressdata.stamp(cache_dir or getattr(getattr(_s,'md',None),'cache_dir',None),frame,box)
+    return 'ru-by-ua-ge-am-az-kz-kg-'+_pavement_key()+'-'+speed,ruaddressdata.stamp(cache_dir or getattr(getattr(_s,'md',None),'cache_dir',None),frame,box)
 
 def _nyc_key(frame, box, cache_dir=None):
     """New York's shard datasets' identities (nycmassing's setbacks, nyctanks' tanks) for the key of a tile that draws
@@ -2203,6 +2208,9 @@ def _tile_parts(mark, frame, tile, zoom, g, buildings, left_hand, mph, gas_stati
     nodes = secrossings.read(_s.md, frame, near_cells) if secrossings.wanted(country, de_nodes) else None
     import drivefeat                    # (the mapped driving features' inputs: None with every switch off)
     drive = drivefeat.tile_inputs(_s.md, frame, near_cells, nodes)
+    if os.environ.get('BNE_PS_FLATS')=='russia' and roadwear.tier_of(wear)>=2 and not left_hand:
+        import roaddetail
+        drive = roaddetail.hump_inputs(_s.md,frame,box,drive)
     clearance = [] if buildings else None      # (build_tile's RoadClearance, PR #629: the powerlines' too)
     roadside_jobs = []                  # sign placement after the rendered barriers and driveways
     drives = []
@@ -2226,7 +2234,8 @@ def _tile_parts(mark, frame, tile, zoom, g, buildings, left_hand, mph, gas_stati
     if roadsurf3.ON:
         cell_fn.lanes_md = _s.md        # (its home cells' lane graphs kept on disk too: roadsurf3.LANES_DISK)
         v3 = {"cell_fn": cell_fn, "signal_fn": lambda keys: furniture.signals_for(_s.md, frame, keys)}
-    chunks = roadsmod.build_tile(frame, tx, ty, cells, elev, urban, walks=walks, deck_context=ctx, bridges=bridges, widths=_s.widths,
+    curb_paint = {}
+    chunks = roadsmod.build_tile(frame, tx, ty, cells, elev, urban, curb_paint=curb_paint, walks=walks, deck_context=ctx, bridges=bridges, widths=_s.widths,
                                  sign_obstacles=sign_obstacles, sheet_marks=sheet_marks,
                                  v3=v3,
                                  # (the stations' made-up driveways: no sidewalk across them; nor along a square's
@@ -2372,8 +2381,14 @@ def _tile_parts(mark, frame, tile, zoom, g, buildings, left_hand, mph, gas_stati
                 roadsmod.drape_walks(frame, elev, [area], ground=lambda x, y: roadmeshmod.drawn_ground(
                     frame, drawn, np.c_[x, y], q))
     mark("doors_park")
-    chunks += parkingmod.finish_markings(frame, tx, ty, _s.md, elev, items, marks, separate_bays=bool(frontage_country))
     chunks += _bay_lines(frame, tx, ty, _s.md)
+    if buildings and walks is not None and not left_hand and os.environ.get("BNE_PS_FLATS")=="russia":
+        import stoppaint
+        stoppaint.tile(frame,box,near_roads,chunks,park,drives,_s.md,near_cells)
+    if curb_paint:
+        import regionalpaint
+        chunks += regionalpaint.bays(park,curb_paint)
+    chunks += parkingmod.finish_markings(frame, tx, ty, _s.md, elev, items, marks, separate_bays=bool(frontage_country))
     mark("markings")
     if _bridge_fps:                 # (the model bridge is the road there: its deck slab, threedmr.write_bridge_deck)
         _n0 = len(chunks)
@@ -2683,6 +2698,44 @@ def _tile_parts(mark, frame, tile, zoom, g, buildings, left_hand, mph, gas_stati
                 props.extend(trees)
             except Exception:
                 log.exception('Almaty avenue details skipped')
+        if items is not None and 40.5<cy<43 and 75.79<cx<80.4:
+            try:
+                import issyk
+                access=drives+[dict(n=r[0],w=2*r[1]) for r in lines if len(r)>2 and r[2] in ('service','track','driveway')]
+                paths=[dict(n=w['pts'],w=w.get('w',2.)) for w in walks if len(w.get('pts',()))>1]
+                camps=issyk.plan(frame,box,near_roads,props,park,access+paths+rail_decks+guardrail_decks,
+                    rings,guardrail_rows,bands,lambda xy:roadmeshmod.drawn_ground(frame,drawn,xy,q),items,getattr(_s,'sea',None))
+                bld=issyk.attach(bld,box,camps)
+            except Exception:
+                log.exception('Eastern Kyrgyz camps skipped')
+        if items is not None and 39.1<cy<42.19 and 69.1<cx<74.55:
+            try:
+                import osh
+                access=drives+[dict(n=r[0],w=2*r[1]) for r in lines
+                               if len(r)>2 and r[2] in ('service','track','driveway')]
+                farmland=(_s.md.cell(key,layers=('land_use',),kind='demand').layers.get('land_use')
+                          for key in roadsmod.cells_of_tile(frame,tx,ty,margin=0))
+                bld,trees=osh.apply(bld,frame,box,near_roads,walks if walks_raw is None else walks_raw,
+                    props,park,access,rail_decks+guardrail_decks,rings,rwalls,guardrail_rows,bands,
+                    lambda xy:roadmeshmod.drawn_ground(frame,drawn,xy,q),items,getattr(_s,'sea',None),farmland)
+                if trees and natural.TREES:
+                    trees=natural.off_mapped(trees,frame,tx,ty,_s.md,(furniture.G_STREET_TREE,))
+                props.extend(trees)
+            except Exception:
+                log.exception('Southern Kyrgyz scenery skipped')
+        if items is not None and 42.16<cy<43.3 and 73.04<cx<75.81:
+            try:
+                import bishkek
+                access=drives+[dict(n=r[0],w=2*r[1]) for r in lines
+                               if len(r)>2 and r[2] in ('service','track','driveway')]
+                bld,trees=bishkek.apply(bld,frame,box,near_roads,walks if walks_raw is None else walks_raw,
+                    props,park,access,rail_decks+guardrail_decks,rings,rwalls,guardrail_rows,bands,
+                    lambda xy:roadmeshmod.drawn_ground(frame,drawn,xy,q),items,getattr(_s,'sea',None))
+                if trees and natural.TREES:
+                    trees=natural.off_mapped(trees,frame,tx,ty,_s.md,(furniture.G_STREET_TREE,))
+                props.extend(trees)
+            except Exception:
+                log.exception('Bishkek and Chüy details skipped')
         if 50.96<cy<51.31 and 71.19<cx<71.76:
             try:
                 import astana,azinfra
@@ -3146,7 +3199,7 @@ def _geo_content_key(key, zoom, buildings, left_hand, mph, gas_stations, buried,
                        bool(towns_on), roadwear.wear_key(wear, _geo_lat(key)), *_surf_tags(tile.frame, *tile.box[:4]),
                        # (the ground rules: rules, the server's own when it asks, earthd.Server.geo_content_key)
                        ("rules", _ground_rules() if rules is None else rules),
-                       _nyc_key(tile.frame, tile.box, cache_dir) if buildings else None, _plate_key(tile.frame, tile.box, cache_dir) if buildings else None,
+                       _nyc_key(tile.frame, tile.box, cache_dir) if buildings else None, _plate_key(tile.frame, tile.box, cache_dir) if buildings else _pavement_key(),
                        *deck_key, bool(de_junctions), *de)     # (the German junction parts last)
 
 

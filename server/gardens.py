@@ -14,6 +14,9 @@ def layout(s):
     gap=depth-max((s.ring-c)@n)
     available=gap-.90
     if available<.76:return []
+    if getattr(s,'kg_zone',None):
+        import kyrgyzstan
+        return kyrgyzstan.outbuildings(s,c,u,n,width,depth,available,seed)
     if getattr(s,'kz_zone',None):
         import kazakhstan
         return kazakhstan.outbuildings(s,c,u,n,width,depth,available,seed)
