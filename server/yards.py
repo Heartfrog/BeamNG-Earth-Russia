@@ -184,8 +184,8 @@ def place(s,a,d,L,seg,A,B,D,L2,half,origin,others,used,bands,fast,drive):
     extra=[]
     ge=(getattr(s,'ru_zone',None) or '').startswith('GE_')
     margins=(3.3,2.4,1.15) if ge else (2.4,1.15)
-    if getattr(s,'kg_zone',None) in ('South','Batken'):margins=(3.4,2.4,1.15)
-    if getattr(s,'kz_rural',False) or getattr(s,'kg_rural',False):margins=(4.1,2.4,1.15)
+    if getattr(s,'tj_zone',None) or getattr(s,'kg_zone',None) in ('South','Batken'):margins=(3.4,2.4,1.15)
+    if getattr(s,'kz_rural',False) or getattr(s,'kg_rural',False) or getattr(s,'tj_rural',False):margins=(4.1,2.4,1.15)
     for margin in margins:
         w=max(width,2*(span+margin))
         depth=back+margin*1.5
@@ -207,7 +207,7 @@ def place(s,a,d,L,seg,A,B,D,L2,half,origin,others,used,bands,fast,drive):
         extra=runs[1:]
         pts=np.vstack([pts,path])
         break
-    if getattr(s,'kg_zone',None) and not drive and extra and seed//23%3:
+    if (getattr(s,'kg_zone',None) or getattr(s,'tj_zone',None)) and not drive and extra and seed//23%3:
         # Only move a gate within an already cleared, enclosed plot. Keep
         # the swing inside the plot and away from protruding entrance roofs.
         shift=min(width*.27,width/2-HALF_SPAN-.65)
@@ -232,11 +232,12 @@ def elevations(items,frame,x0,y0,ground,gardens_on=True):
 
     if gardens_on:gardens.fit(active,frame,x0,y0,ground)
 
-def border(run,g,lite=False,collision=False,masonry=False,infill="solid",wood=False):
+def border(run,g,lite=False,collision=False,masonry=False,infill="solid",wood=False,height=None):
     w,seed=run[2],run[5]
     rng,c,age,h=finish(seed)
     b=Builder()
-    if wood:h=1.27+.065*(seed%4)
+    if height is not None:h=height
+    elif wood:h=1.27+.065*(seed%4)
     count=4 if collision else 4*max(1,round(w/10))
     cuts=np.linspace(-w/2,w/2,count+1)
     for l,r in zip(cuts,cuts[1:]):
@@ -295,10 +296,10 @@ def draw_fence(m,s,g,lite,materials):
                 ids[i]=2;uv[i]=gehomes.UV[seed%2]
     m.quads(p,np.asarray(uv,float),ids,palette)
 
-def solids(yard,g,wood=False):
+def solids(yard,g,wood=False,height=None):
     """Closed, outward-facing prisms. No single span across an open entrance."""
     c,u,w,offset,angle,seed,profile=yard[:7]
-    h=1.27+.065*(seed%4) if wood else finish(seed)[3]
+    h=height if height is not None else 1.27+.065*(seed%4) if wood else finish(seed)[3]
     b=Builder()
     def prism(l,r,y0,y1,top,bottom=-.19):
         b.box(l,r,y0,y1,bottom,top,59,True,True)
@@ -322,7 +323,7 @@ def solids(yard,g,wood=False):
         raise ValueError("Unsupported gate position")
     front=transform(np.array([q[0] for q in b.faces],float),yard,g)
     if len(yard)<8 or not yard[7]:return front
-    rows=[front]+[border(run,g,collision=True,wood=wood)[0] for run in yard[7]]
+    rows=[front]+[border(run,g,collision=True,wood=wood,height=height)[0] for run in yard[7]]
     for kind,pos,axis,width,depth,_,base in yard[8] if len(yard)>8 else ():
         if kind=='beds':continue
         block=Builder()
@@ -338,12 +339,12 @@ def solids(yard,g,wood=False):
         rows.append(np.asarray([q[0] for q in block.faces],float))
     return np.concatenate(rows)
 
-def collide(m,yard,g,tok,wood=False):
-    p=solids(yard,g,wood)
+def collide(m,yard,g,tok,wood=False,height=None):
+    p=solids(yard,g,wood,height)
     m.quads(p,np.zeros((len(p),4,2),float),np.zeros(len(p),np.int64),[tok])
 
-def guard_boxes(yard,g,x0,y0,wood=False):
+def guard_boxes(yard,g,x0,y0,wood=False,height=None):
     # Keep the spawn guard on individual solids instead of enclosing the driveway.
-    for part in solids(yard,g,wood).reshape(-1,24,3):
+    for part in solids(yard,g,wood,height).reshape(-1,24,3):
         pts=part+(x0,y0,0)
         yield np.round(np.r_[pts.min(0),pts.max(0)],2).tolist()

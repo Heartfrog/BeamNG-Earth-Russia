@@ -5,7 +5,7 @@ import village
 
 def layout(s):
     c,u,width,offset,angle,seed,profile,sides=s.ps_yard[:8]
-    if not sides:return []
+    if not sides or (getattr(s,"uz_zone",None) and len(sides)<3):return []
     rng=random.Random(seed^0xDA4A)
     ge=(getattr(s,'ru_zone',None) or '').startswith('GE_')
     if rng.random()<(.035 if ge else .13):return []
@@ -14,6 +14,9 @@ def layout(s):
     gap=depth-max((s.ring-c)@n)
     available=gap-.90
     if available<.76:return []
+    if getattr(s,'uz_zone',None) or getattr(s,'tj_zone',None):
+        import tajikistan
+        return tajikistan.outbuildings(s,c,u,n,width,depth,available,seed)
     if getattr(s,'kg_zone',None):
         import kyrgyzstan
         return kyrgyzstan.outbuildings(s,c,u,n,width,depth,available,seed)

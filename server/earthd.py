@@ -3124,7 +3124,8 @@ class Server:
             revisitmod.StaleJob(blockworker.signs_tile, st) if st else blockworker.signs_tile,
             aid, anchor.lat, anchor.lon, anchor.zooms[0], tx, ty, self.out_dir,
             self.vfs_dir, self.left_hand(anchor), self.mph(anchor), self.country(anchor), dirsignsmod.enabled(self),
-            roadsignsmod.enabled(self), designsmod.enabled(self.dej_on), Server.towns_enabled(self)),
+            roadsignsmod.enabled(self), designsmod.enabled(self.dej_on), Server.towns_enabled(self),
+            bool(getattr(self, "buildings", False))),
             ROAD_TILE_TIMEOUT_S, abandon=lambda: Server.is_abandoned(self, aid))
 
     def _signs_here(self, aid, anchor, tx, ty):
@@ -3145,7 +3146,7 @@ class Server:
         return signstream.build_tile(self.mapdata, anchor.frame, aid, tx, ty, elev, self.out_dir, self.vfs_dir,
                                      urban, self.road_widths, self.left_hand(anchor), self.mph(anchor),
                                      self.country(anchor), dirsignsmod.enabled(self), roadsignsmod.enabled(self),
-                                     designsmod.enabled(self.dej_on), towns)
+                                     designsmod.enabled(self.dej_on), towns, bool(getattr(self, "buildings", False)))
 
     def build_sky_tile(self, aid, ux, uy):
         """buildings.skyline_tile: a skyline (render-only) tile of anchor aid, or None (its cells not at hand: asked
@@ -5354,6 +5355,13 @@ class Server:
             return info, stages
 
         def paint(idx, road_feats):
+            if os.environ.get('BNE_PS_FLATS')=='russia':
+                import kgland
+                idx=kgland.paint(idx,keep,anchor.frame)
+                import tjland
+                idx=tjland.paint(idx,keep,anchor.frame)
+                import uzland
+                idx=uzland.paint(idx,keep,anchor.frame)
             if (naturalmod.GROUND or naturalmod.CLIFFS) and hasattr(self.surface, "natural_land"):
                 land = self.surface.natural_land(keep["lat"], keep["lon"])     # (mapped rock, sand ...: natural.py)
                 if land:

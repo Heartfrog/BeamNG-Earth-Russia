@@ -27,7 +27,10 @@ REGIONS={('RU',z):Profile(0,1,1.12,.15,48.,.065,True)
 def profile(frame,box):
     x,y,X,Y=box
     la,lo,_=frame.enu_to_geodetic((x+X)/2,(y+Y)/2,0.)
-    import azguides,kzguides
+    import azguides,kzguides,kgguides,tjguides,uzguides
+    if uzguides.interior(frame,box):return "UZ",Profile(0,1,1.08,.15,46.,.065)
+    if tjguides.interior(frame,box):return "TJ",Profile(0,1,1.08,.15,46.,.065)
+    if kgguides.interior(frame,box):return "KG",Profile(0,1,1.08,.15,46.,.065)
     if kzguides.interior(frame,box):
         exposed=la>=50. or any(k=='snow' and abs(y-la)<.044 and abs(x-lo)<.062
                                for y,x,k in kzguides.data()['hazards'])
@@ -98,7 +101,7 @@ def plan(frame,box,roads,props,barriers,obstacles,rings,ground,bands=None):
                      17 if str(r[0]).startswith('eu_marker') else 3 for r in existing])
     sites=[]
     for kind,xy,travel,road,divided,fid in itertools.chain(
-            kmplates.candidates(frame,box,roads,cc), candidates(roads,box,style)):
+            kmplates.candidates(frame,box,roads,cc), () if cc in ('TJ','KG','UZ') else candidates(roads,box,style)):
         if not pavement.clear(xy,fid,5.):continue
         if not pavement.clear(xy,None,.85) or not blocked.clear(xy,None,3.):continue
         if euguardrails._near_barrier(xy,rails,.88 if isinstance(kind,int) else 2.2):continue
@@ -118,7 +121,7 @@ def plan(frame,box,roads,props,barriers,obstacles,rings,ground,bands=None):
     for i,(kind,q,d,road,divided) in enumerate(sites):
         if skip[i] or not np.isfinite(z[:,i]).all():continue
         if np.ptp(z[:5,i])>.23 or abs(z[0,i]-z[-1,i])>.85:continue
-        if (russian.borders().at if cc in ("AZ","KZ") else russian.country)(float(lat[i]),float(lon[i]))!=cc:continue
+        if (russian.borders().at if cc in ("AZ","KZ","KG","TJ","UZ") else russian.country)(float(lat[i]),float(lon[i]))!=cc:continue
         out.append((kind,np.r_[q,z[0,i]],d,style,divided))
     return out
 

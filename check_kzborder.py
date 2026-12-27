@@ -24,7 +24,7 @@ def road(y,oneway=False):
 
 def checks():
     rows=json.loads(Path('server/data/kz_crossings.json').read_bytes())
-    sites=rb.SITES[rb.KZ_START:]
+    sites=rb.SITES[rb.KZ_START:rb.KG_START]
     assert sites==[s[:4] for s in rows] and len(sites)==len(set(s[4] for s in rows))==58
     assert tuple(BOARDS)==rb.KZ_ROWS and set(BOARDS)=={s[2] for s in sites}
     assert len(set(s[3] for s in sites))==len(sites)
@@ -40,7 +40,8 @@ def checks():
     samples={}
     for lat,lon,cc,name in sites:
         assert rb.streetkit.russian.borders().at(lat,lon)=='KZ'
-        jobs=plan(lat,lon)
+        # A nearby Kyrgyz post may share the tile with the Kazakh station.
+        jobs=[j for j in plan(lat,lon) if j[2].startswith('KZ-')]
         assert len(jobs)==1 and jobs[0][2]=='KZ-'+cc,name
         samples.setdefault(cc,jobs[0])
     for cc,job in samples.items():

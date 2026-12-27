@@ -59,7 +59,7 @@ def filter_jobs(jobs,props,turbines):
         elif len(wind) and np.min(np.linalg.norm(wind-c,axis=1))<length/2+7+math.hypot(*SIZES.get(kind,(0,0))[:2]):continue
         yield job
 
-def bundle(frame,wires):
+def bundle(frame,wires,country='KZ'):
     """Twin conductors on long transmission spans, preserving cull IDs and both endpoints."""
     import furniture,powerlines,russian
     candidates=[]
@@ -72,7 +72,7 @@ def bundle(frame,wires):
     if not candidates or sum(8*(len(p)-1) for p in candidates)>budget:return
     pts=np.vstack(candidates)
     lat,lon,_=frame.enu_to_geodetic(*pts[:,:2].T,0.)
-    if not all(c=='KZ' for c in russian.borders().codes_at(np.column_stack((lat,lon)))):return
+    if not all(c==country for c in russian.borders().codes_at(np.column_stack((lat,lon)))):return
     for p in candidates:
         d=p[-1,:2]-p[0,:2]
         q=np.asarray(p).copy()

@@ -71,7 +71,58 @@ def cuts():
     print('Both sides fade at the junction and stay fully textured at the tile boundary')
 
 
+def junction_surfaces():
+    # Two sections of the same freshly paved road, crossed by a branch.
+    def arm(name,a,b,cls='residential'):
+        return road(name,[a,b],cls,2,quality='excellent')
+    west = arm('w',(4,128),(128,128))
+    east = arm('e',(128,128),(248,128))
+    north = arm('z',(128,240),(128,128))
+    south = arm('s',(128,128),(128,6))
+    full = arm('m',(4,128),(248,128))
+    for cells in ([west,east],[west,east,north],[west,east,north,south],
+                  [full,north],[full,arm('n',(128,240),(128,6),'service')]):
+        chunks = build(cells)
+        overlay = layers(chunks)
+        assert overlay and all(c['m']==pv.PREFIX+'new' for c in overlay)
+        assert overlay==layers(build(cells[::-1]))
+        # A small circle inside the junction is covered by exactly one
+        # approach at each probe. Test both directions across a map split.
+        for delta in (-2.,2.):
+            q = np.array([128.+delta,129.])
+            hits = 0
+            for c in overlay:
+                a,b = np.array(c['n'])[[0,-1],:2]
+                along = (b-a)/np.linalg.norm(b-a)
+                s = (q-a)@along
+                if 0<s<np.linalg.norm(b-a) and np.linalg.norm(q-a-s*along)<c['w']/2:
+                    hits += 1
+                    if all(c is not south for c in cells):
+                        assert abs(along[0])>.99
+            assert hits==1,(hits,cells)
+        # Inspect the actual exported opacity coordinates at the centre.
+        p,tri,uv,mats,mi,fade = roadmesh.build(MOS,chunks,elev,(0.,0.,0.),clip=(0.,0.,256.,256.))
+        ix = np.unique(tri[mi==mats.index(pv.PREFIX+'new')])
+        mid = ix[(np.abs(p[ix,:2]-128)<5.5).all(axis=1)]
+        assert len(mid) and np.allclose(fade[mid,1],.5,atol=.001),fade[mid]
+    print('Split, unsplit, T and four-way surfaces retain one fully visible layer')
+
+
+def cover_alpha():
+    with Image.open('textures/bne_rd_details.color.png') as image:
+        cell = np.asarray(image)[:512,:512]
+        y,x = np.indices(cell.shape[:2])
+        r = np.hypot(x-256,y-256)
+        assert cell[r>175,3].max()==0
+        assert cell[r<118,3].mean()>210
+        assert cell[(r>140)&(r<150),3].mean()<55
+        assert cell[cell[:,:,3]==0,:3].min()>80
+    print('Circular manhole, feathered edge and neutral transparent padding passed')
+
+
 if __name__=='__main__':
     import_sizes()
     continuity()
     cuts()
+    junction_surfaces()
+    cover_alpha()

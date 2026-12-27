@@ -33,9 +33,43 @@ def recover_border(user):
     path.unlink()
     print('Recovered previous border texture. Backup:',backup)
 
-def conflicts(dest,added,mats):
+def night_materials(added):
+    """Keep the daytime materials intact and share their diffuse maps with occupied rooms."""
+    import copy, uuid
+    source=ASSETS/'night.json'
+    if not source.exists():
+        return []
+    maps=set()
+    for name,profile in json.loads(source.read_bytes()).items():
+        key=name+'_lit'
+        paths=profile['maps']
+        if len(paths)!=3 or any(not f.startswith('bne_n63_') or not f.endswith('.color.png')
+                               or Path(f).name!=f for f in paths):
+            raise ValueError('Invalid night window paths for '+name)
+        maps.update(paths)
+        mat=copy.deepcopy(added[name])
+        mat.update(name=key,mapTo=key,persistentId=str(uuid.uuid5(uuid.NAMESPACE_URL,'bne-night/'+key)))
+        mat['Stages'][0].update(emissiveMap='/'+REL.as_posix()+'/'+paths[0],emissiveFactor=[0,0,0])
+        added[key]=mat
+    return sorted(maps)
+
+
+def material_files(added):
+    files = [key+'.color.png' for key in added]
+    for key in ('bne_rd_details','bne_rd_joint','bne_rd_flaked'):
+        mask = key+'_o.data.png'
+        if key in added and added[key]['Stages'][0].get('opacityMap')=='/'+REL.as_posix()+'/'+mask:
+            files.append(mask)
+    files.extend(night_materials(added))
+    return files
+
+
+def conflicts(dest,added,mats,files=None):
+    if files is None:
+        added=added.copy()
+        files=material_files(added)
     names=sorted(set(added)&set(mats))
-    files=sorted(key+'.color.png' for key in added if (dest/(key+'.color.png')).exists())
+    files=sorted(f for f in files if (dest/f).exists())
     if names or files:
         raise RuntimeError(f'Conflicting files or materials in {dest}: '+', '.join(names+files)+
                            '. Kept these unchanged. Check for a pending restore in another add-on folder.')
@@ -46,6 +80,7 @@ def welcome_zip():
     data=io.BytesIO((ROOT/'welcome.dat').read_bytes())
     with zipfile.ZipFile(data,'a',zipfile.ZIP_DEFLATED) as z:
         z.write(ROOT/'bneWelcome.lua','lua/ge/extensions/bneWelcome.lua')
+        z.write(ASSETS/'night.json','bneWelcome/windows.json')
         z.writestr('scripts/bneWelcome/modScript.lua',"setExtensionUnloadMode('bneWelcome', 'manual')\n")
     return data.getvalue()
 
@@ -100,8 +135,8 @@ def install(user):
     old=mat.read_bytes()
     mats=json.loads(old)
     added=json.loads((ASSETS/'materials.json').read_bytes())
-    files=[key+'.color.png' for key in added]
-    conflicts(dest,added,mats)
+    files=material_files(added)
+    conflicts(dest,added,mats,files)
     hud=user/'mods'/HUD
     if hud.exists():raise RuntimeError(f'Existing welcome mod kept at {hud}. Restore its original add-on first.')
     banner=welcome_zip()

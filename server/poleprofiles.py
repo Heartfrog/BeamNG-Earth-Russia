@@ -131,6 +131,10 @@ def regional(frame, default):
     def select(fid,x,y,z):
         lat,lon,_=frame.enu_to_geodetic(x,y,z)
         if russian.contains(float(lat),float(lon)):return RU_CONCRETE
+        if 37<lat<45.7 and 55.9<lon<73.3 and russian.borders().at(float(lat),float(lon))=='UZ':
+            return RU_CONCRETE
+        if 36.5<lat<41.2 and 67.2<lon<75.3 and russian.borders().at(float(lat),float(lon))=='TJ':
+            return RU_CONCRETE
         if 40.5<lat<55.6 and 46.4<lon<87.5 and russian.borders().at(float(lat),float(lon))=='KZ':
             return RU_CONCRETE
         if 38.3<lat<42 and 44.6<lon<51 and russian.borders().at(float(lat),float(lon))=='AZ':

@@ -67,7 +67,7 @@ def write_tile(out_dir, vfs_dir, aid, tx, ty, meshes, dirs_faces=None):
 
 
 def build_tile(md, frame, aid, tx, ty, elev, out_dir, vfs_dir, urban=None, widths=None,
-               left_hand=False, mph=True, country=None, dirs=False, rsigns=False, dej=False, towns=None):
+               left_hand=False, mph=True, country=None, dirs=False, rsigns=False, dej=False, towns=None, sign_buildings=False):
     source = getattr(md, 'highway_signs', None)
     if source is None:
         return None
@@ -92,11 +92,18 @@ def build_tile(md, frame, aid, tx, ty, elev, out_dir, vfs_dir, urban=None, width
     speeds = _speeds(frame, tx, ty, elev, context, decks, left_hand, mph, speedsigns.style(country, us), dej, towns)
     ru=False
     if os.environ.get("BNE_PS_FLATS") == "russia" and not left_hand:
-        import streetkit,amguides,azguides,kzguides
-        ru=kzguides.interior(frame,(x0,y0,x1,y1)) or streetkit.inside(frame,(x0,y0,x1,y1)) or azguides.interior(frame,(x0,y0,x1,y1)) or amguides.interior(frame,(x0,y0,x1,y1))
+        import streetkit,amguides,azguides,kzguides,kgguides,tjguides,uzguides
+        kg=kgguides.interior(frame,(x0,y0,x1,y1)) or tjguides.interior(frame,(x0,y0,x1,y1)) or uzguides.interior(frame,(x0,y0,x1,y1))
+        ru=kg or kzguides.interior(frame,(x0,y0,x1,y1)) or streetkit.inside(frame,(x0,y0,x1,y1)) or azguides.interior(frame,(x0,y0,x1,y1)) or amguides.interior(frame,(x0,y0,x1,y1))
     dir_mesh, dir_faces = (_dirs(md, frame, tx, ty, elev, context, decks, left_hand, mph, out_dir, vfs_dir, aid,
                                  autobahn=german) if dirs and not ru else (None, {}))
-    rsign_mesh = _rsigns(md, frame, tx, ty, elev, context, decks, left_hand, mph, country) if rsigns else None
+    regional_rules = ()
+    if rsigns and ru and sign_buildings:
+        # buildings.py already bakes these signs with local faces. Keep the
+        # stock renderer for roles outside the shared list, including parking.
+        import rusigns
+        regional_rules = tuple((rusigns.GE_SYSTEM if kg else rusigns.SYSTEM)['only'])
+    rsign_mesh = _rsigns(md, frame, tx, ty, elev, context, decks, left_hand, mph, country, regional_rules) if rsigns else None
     import busstationsign               # the bus stations' name signs (on whether or not the direction boards are)
     bus_mesh, bus_faces = _optional('Bus station signs', busstationsign.sign_tile, md, frame, tx, ty, elev, out_dir,
                                     vfs_dir, country)
@@ -155,11 +162,11 @@ def _speeds(frame, tx, ty, elev, context, decks, left_hand, mph, face, de_on=Fal
         return None
 
 
-def _rsigns(md, frame, tx, ty, elev, context, decks, left_hand, mph, country):
+def _rsigns(md, frame, tx, ty, elev, context, decks, left_hand, mph, country, regional_rules=()):
     """roadsigns.build_tile, or None: optional scenery never stops the other signs."""
     global _warned_rsigns
     try:
-        return roadsigns.build_tile(md, frame, tx, ty, elev, context, decks, left_hand, mph, country)
+        return roadsigns.build_tile(md, frame, tx, ty, elev, context, decks, left_hand, mph, country, regional_rules)
     except Exception as error:
         _short()
         now = time.monotonic()

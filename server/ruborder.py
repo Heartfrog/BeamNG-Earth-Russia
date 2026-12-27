@@ -38,6 +38,17 @@ KZ_START=len(SITES)
 KZ_ROWS=('RU','CN','KG','UZ','TM')
 # [latitude, longitude, neighbour, label, OSM border_control node ID].
 SITES.extend(row[:4] for row in json.loads((Path(__file__).parent/'data/kz_crossings.json').read_bytes()))
+KG_START=len(SITES)
+KG_ROWS=('KZ','UZ','TJ','CN')
+SITES.extend(row[:4] for row in json.loads((Path(__file__).parent/'data/kg_crossings.json').read_bytes()))
+TJ_START=len(SITES)
+TJ_ROWS=('UZ','KG','CN','AF')
+SITES.extend(row[:4] for row in json.loads((Path(__file__).parent/'data/tj_crossings.json').read_bytes()))
+UZ_START=len(SITES)
+UZ_ROWS=('KZ','KG','TJ','AF','TM')
+SITES.extend(row[:4] for row in json.loads((Path(__file__).parent/'data/uz_crossings.json').read_bytes()))
+PAIRED_HOSTS={'KZ':SITES[KZ_START:KG_START],'KG':SITES[KG_START:TJ_START],
+              'TJ':SITES[TJ_START:UZ_START],'UZ':SITES[UZ_START:]}
 LL=np.array([r[:2] for r in SITES])
 COL=['ffffff','203348','e7e8e1','386487','142938','7095a3','e3ac30','b72329','244778','5ee999','566574','989f9d','f7faf8','287048','f2a800','0033a0','d90012','009bc9','ed2939','00a361']
 class Kit(streetkit.Kit):
@@ -66,8 +77,16 @@ def draw(m,code,w,base,roof,paired,collision=False,lite=False):
     am=code.startswith('AM-')
     az=code.startswith('AZ-')
     kz=code.startswith('KZ-')
+    kg=code.startswith('KG-')
+    tj=code.startswith('TJ-')
+    uz=code.startswith('UZ-')
+    central=kz or kg or tj or uz
+    trim=13 if tj else 7 if kg else 17 if az or kz or uz else 16 if am else 7 if ge else 8
     closed=code in ('AM-TR','AM-AZ','AZ-AM')
-    if kz:k=2+2*KZ_ROWS.index(code[3:])
+    if uz:k=2+2*UZ_ROWS.index(code[3:])
+    elif tj:k=2+2*TJ_ROWS.index(code[3:])
+    elif kg:k=2+2*KG_ROWS.index(code[3:])
+    elif kz:k=2+2*KZ_ROWS.index(code[3:])
     elif az:k=2+2*AZ_ROWS.index(code[3:])
     elif am:k=2+2*AM_ROWS.index(code[3:])
     elif ge:k=2+2*GE_ROWS.index(code[3:])
@@ -81,12 +100,22 @@ def draw(m,code,w,base,roof,paired,collision=False,lite=False):
     right=edge+1.24
     if not collision:
         block(left,right,-4.3,4.3,roof+.18,roof+1.04,2)
-        block(left-.08,right+.08,-4.4,4.4,roof+1.04,roof+1.19,17 if az or kz else 16 if am else 7 if ge else 8)
+        block(left-.08,right+.08,-4.4,4.4,roof+1.04,roof+1.19,trim)
         block(left,right,-4.31,4.31,roof+.18,roof+.31,1)
-        if kz:
-            # Turquoise fascia with gold edging, clear of the signs on both faces.
-            block(left-.05,right+.05,-4.32,4.32,roof+.32,roof+1.04,17)
+        if central:
+            # Matching roof fascia and gold edging, clear of the signs on both faces.
+            block(left-.05,right+.05,-4.32,4.32,roof+.32,roof+1.04,trim)
             block(left-.09,right+.09,-4.34,4.34,roof+.97,roof+1.045,14)
+        if uz:
+            # Green and white bands with red pinstripes under the blue roof trim.
+            for lo,hi,color in ((.32,.52,19),(.52,.55,18),(.55,.76,0),(.76,.79,18)):
+                block(left-.06,right+.06,-4.33,4.33,roof+lo,roof+hi,color)
+            block(left+.32,right-.32,-3.98,3.98,roof+1.19,roof+1.39,0)
+        if tj:
+            # Tricolour fascia. Keep trim behind the control boards at y = ±4.355.
+            block(left-.06,right+.06,-4.329,4.329,roof+.56,roof+.79,0)
+            block(left-.06,right+.06,-4.328,4.328,roof+.79,roof+.967,7)
+            block(left+.3,right-.3,-3.96,3.96,roof+1.19,roof+1.36,2)
         if am or az:
             for j,col in enumerate((19,18,17) if az else (14,15,16)):
                 block(left-.09,right+.09,-4.32,4.32,roof+.59+.15*j,roof+.74+.15*j,col)
@@ -97,7 +126,7 @@ def draw(m,code,w,base,roof,paired,collision=False,lite=False):
             block(-sw/2-.055,sw/2+.055,side*4.36-.07,side*4.36+.07,roof+.07,roof+1.48,1)
             m.panel(-side*sw/2,side*sw/2,side*4.445,roof+.125,roof+1.425,k)
             for post in ((edge,-edge) if paired else (edge,)):
-                m.panel(post-side*1.18,post+side*1.18,side*(4.355 if kz else 4.322),roof+.35,roof+.99,k+1)
+                m.panel(post-side*1.18,post+side*1.18,side*(4.355 if central else 4.322),roof+.35,roof+.99,k+1)
             if not lite:
                 for lane in ((.25*side,) if paired else (-.25,.25)):
                     if not paired and side<0:continue
@@ -113,7 +142,7 @@ def draw(m,code,w,base,roof,paired,collision=False,lite=False):
         for yy in (-3.05,3.05):
             b(-.24,.24,yy-.24,yy+.24,.17,roof-base+.04,10)
         if collision:continue
-        b(-1.09,1.09,-2.03,2.03,3.06,3.26,17 if az or kz else 16 if am else 7 if ge else 8)
+        b(-1.09,1.09,-2.03,2.03,3.06,3.26,trim)
         b(-1.01,1.01,-1.95,1.95,.19,.49,1)
         b(-1.012,1.012,-1.953,1.953,1.12,2.43,4)
         for face in (-1,1):
@@ -123,16 +152,22 @@ def draw(m,code,w,base,roof,paired,collision=False,lite=False):
                 b(face*1.025-.009,face*1.025+.009,yy-.408,yy+.408,1.22,2.34,5)
         # Lane-side service window with a slim transaction ledge.
         b(-side*1.1-.09,-side*1.1+.09,-.82,.82,1.08,1.14,10)
-        if kz:
+        if central:
             for face in (-1,1):
                 m.panel(x-face*.96,x+face*.96,face*1.99,.55+base,1.035+base,12)
-                m.panel(x-face*.96,x+face*.96,face*1.99,2.47+base,3.01+base,k+1)
+                if kg or tj or uz:
+                    # Face the road ahead of the support, above the raised boom.
+                    lift=.41 if tj or uz else 0.
+                    b(-1.04,1.04,face*3.36-.08,face*3.36+.08,4.47+lift,5.09+lift,1)
+                    m.panel(x-face*.99,x+face*.99,face*3.46,4.51+base+lift,5.05+base+lift,k+1)
+                else:
+                    m.panel(x-face*.96,x+face*.96,face*1.99,2.47+base,3.01+base,k+1)
             b(-1.06,1.06,-1.99,1.99,2.42,2.46,14)
         if lite:continue
         for yy in (-3.05,3.05):
             # Diagonal struts from the post to the transverse beams.
             m.tube((x,yy,roof-1.55),(x-side*1.72,yy,roof+.06),.113,10)
-            for j,col in enumerate((17,14,17) if kz else (19,18,17) if az else (14,15,16) if am else (0,7,0) if ge else (6,6,3) if ua else (13,7,7) if by else (7,8,0)):
+            for j,col in enumerate((19,0,17) if uz else (13,0,7) if tj else (trim,14,trim) if kz or kg else (19,18,17) if az else (14,15,16) if am else (0,7,0) if ge else (6,6,3) if ua else (13,7,7) if by else (7,8,0)):
                 b(-.255,.255,yy-.255,yy+.255,3.55+j*.26,3.808+j*.26,col)
         # Raised boom, signal and striped protective bollards remain on the island.
         xx=-side*.74
@@ -198,15 +233,25 @@ def plan(md,frame,box,ground,sign_inputs,scenery):
     if not md or not sign_inputs:return []
     x,y,X,Y=box
     la,lo,_=frame.enu_to_geodetic((x+X)/2,(y+Y)/2,0.)
-    if not 38.3<la<72 or not 17<lo<136:return []
+    if not 36.5<la<72 or not 17<lo<136:return []
     ids=np.flatnonzero((abs(LL[:,0]-la)<.009)&(abs(LL[:,1]-lo)<.025))
     if not len(ids):return []
     result=[]
     for idx in ids:
         lat,lon,code,name=SITES[idx]
-        host='KZ' if idx>=KZ_START else 'AZ' if idx>=AZ_START else 'AM' if idx>=AM_START else 'GE' if idx>=GE_START else 'UA' if idx>=UA_START else 'BY' if idx>=RU_COUNT else 'RU'
+        host='UZ' if idx>=UZ_START else 'TJ' if idx>=TJ_START else 'KG' if idx>=KG_START else 'KZ' if idx>=KZ_START else 'AZ' if idx>=AZ_START else 'AM' if idx>=AM_START else 'GE' if idx>=GE_START else 'UA' if idx>=UA_START else 'BY' if idx>=RU_COUNT else 'RU'
         point=np.array(frame.geodetic_to_enu(lat,lon,0.)[:2])
         if np.any(point<np.array([x,y])-160) or np.any(point>np.array([X,Y])+160):continue
+        # Do not let two adjacent customs yards slide towards one another in search of
+        # clear road. Reserve a 40 m gap centred between the closest opposing pins.
+        peer=None
+        if host in PAIRED_HOSTS:
+            for a,b,d,_ in PAIRED_HOSTS.get(code,()):
+                if d!=host or abs(a-lat)>.004 or abs(b-lon)>.006:continue
+                delta=np.array(frame.geodetic_to_enu(a,b,0.)[:2])-point
+                length=np.linalg.norm(delta)
+                if 0<length<355 and (peer is None or length<peer[1]):
+                    peer=(delta/length,length)
         cells={}
         def load(key):
             if key not in cells:
@@ -223,9 +268,30 @@ def plan(md,frame,box,ground,sign_inputs,scenery):
                     if part and len(part[0])>=3:
                         ring=part[0]
                         polys.append(np.vstack([ring,ring[0]]))
+        # Some Panj crossings start at bridge abutments. Use the same mapped clearance
+        # in every tile, even when the neighbouring tile owns the bridge geometry.
+        landing=None
+        if host=='TJ' and code=='AF':
+            if name=='Дарвоз':landing=np.array(frame.geodetic_to_enu(38.4536847,70.8274182,0.)[:2])
+            elif name in ('Тем','Ванҷ'):landing=point
         def allowed(c,w):
+            if peer is not None and (c-point)@peer[0]>peer[1]*.5-20.:return False
             radius=w/2+6
             extent=(*(c-radius),*(c+radius))
+            if host=='UZ':
+                import uzguides
+                return uzguides.interior(frame,extent)
+            if host=='TJ':
+                import tjhighways
+                if landing is not None:
+                    if np.linalg.norm(c-landing)<radius+7:return False
+                    # Follow the customs road, not the parallel valley road at the junction.
+                    if name=='Тем' and c[0]<=point[0]:return False
+                    if name=='Дарвоз' and (abs(c[0]-point[0])>26 or np.linalg.norm(c-point)>80):return False
+                return tjhighways.interior(frame,extent)
+            if host=='KG':
+                import kgguides
+                return kgguides.interior(frame,extent)
             if host=='KZ':
                 import kzguides
                 return kzguides.interior(frame,extent)
@@ -269,6 +335,15 @@ def mesh(jobs,Mesh,mats,collision=False,lite=False):
         kit.wall(c,u)
         draw(kit,*args,collision=collision,lite=lite)
     result=kit.mesh(Mesh,mats,collision)
+    if not collision and result and jobs[0][2].startswith('UZ-'):
+        import belarus
+        return belarus.local_mesh(result,{MAT:'bne_uz_border'})
+    if not collision and result and jobs[0][2].startswith('TJ-'):
+        import belarus
+        return belarus.local_mesh(result,{MAT:'bne_tj_border'})
+    if not collision and result and jobs[0][2].startswith('KG-'):
+        import belarus
+        return belarus.local_mesh(result,{MAT:'bne_kg_border'})
     if not collision and result and jobs[0][2].startswith('KZ-'):
         import belarus
         return belarus.local_mesh(result,{MAT:'bne_kz_border'})

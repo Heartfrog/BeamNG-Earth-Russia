@@ -6,6 +6,216 @@ Start with [the player guide](README.md), then check `git status --short` and `g
 
 Include a road surface and marking review in each future country foundation. Follow [the eight-country study and its checklist](docs/road-study.md), add local and corridor locations to [the survey tool](docs/study_roads.py), and compare results with [the first sample](docs/road-samples.csv). Check national line patterns, regional exceptions, explicit unmarked roads, crosswalks, pavement quality and shoulders. Preserve local evidence and treat missing data as unknown.
 
+### v92 Uzbekistan border crossings
+
+Run make_uz_border.py to rebuild the atlas. The renderer uses Segoe UI Bold and Arial Bold and joins Dari glyphs before baking. Keep the BOARDS order aligned with UZ_ROWS in server/ruborder.py. Run check_uzborder.py and preview_uzborder.py after changes. Recheck TJ, KG and KZ stations whenever paired host logic changes.
+
+server/data/uz_crossings.json records one anchor per Uzbek compound with latitude, longitude, neighboring country, display label and node ID. Source © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL 1.0. Jartepa uses the [western entrance gate](https://www.openstreetmap.org/node/4351191542). For offline replay, save the Overpass response to QUERY from validate_uz_sites.py as .runtime/uztestborder.json. The replay uses flat elevations and estimates widths when missing. Check actual streaming and slopes separately.
+
+### v91 Uzbekistan vegetation and terrain
+
+Run prepare.py before check_uzland.py and preview_uzland.py. The preview renders offline test plots with controlled elevation and ground cover. The terrain tests compare split tiles, protected surfaces and mixed-country edges. Vegetation tests exercise the native exporter, crop priority, disabled mode and space around roads, existing trees and industrial sites.
+
+server/uzland.py shares terrain rules between blockworker and earthd. The vegetation patch in prepare.py upgrades existing installations and uses native groups for tree and shrub variation. New groves require elevation samples and are capped at 190 trees per cell. Keep the UZ country mask inside the broad activation bounds. Use 64-bit cumulative indices for the northern waterways even though the packed deltas are 32-bit.
+
+To rebuild server/data/uz_land.bin, use the uzindustrial response from pack_uz_industry.py and save the Overpass responses from pack_uz_land.py under .runtime/<key>.json. Then run pack_uz_land.py. The packaged snapshot includes 3,549 river and canal ways, 579 park outlines and 363 vineyard plots. Source © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL 1.0.
+
+### v90 Uzbekistan industry and agriculture
+
+Run prepare.py first. To rebuild the bundled index, save each Overpass response for PREFIX plus QUERIES[key] in .runtime/<key>.json and run pack_uz_industry.py. The compressed index derives from [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) under ODbL 1.0. Its 54,203 candidate modules include 43,790 solar blocks. The 10,841 path records split into short spans on demand. Counts represent placement candidates and path fragments.
+
+The building pass uses the existing Uzbek farm slot. A works/ prefix selects the industry mesh for close, distant and collision exports. Existing silk and textile kits retain their Uzbek signs. Nearby equipment follows rotated plot boundaries and must clear native equipment, roads, walks, yard walls, water and building footprints. Successful placements reserve space in the following rural and street passes. Substations and oil wells defer to native equipment. New pumpjacks and trucks are static.
+
+Only gas pipelines explicitly marked overhead or overground receive exposed pipe models. Small irrigation channels with an unknown width use a narrow profile on unnamed stretches. Skip larger named channels with unknown widths. Water and mine benches are local geometry. The pass leaves hydrology and terrain unchanged.
+
+Run check_uzindustry.py for mesh, collision, country, clearance and fallback checks. validate_uz_industry.py replays 19 flat-ground OSM samples with its two query files. preview_uzindustry.py generates the model sheet. The cache version is uz90.
+
+### v89 Uzbekistan street furniture
+
+The Uzbekistan profile in server/uzstreet.py uses kgstreet for stock prop replacement, spacing, terrain checks, forecourts and apartment courtyards. server/uzstreetart.py draws local modules and shares the shelter, stall and playground geometry. The blue, white and green rail panels use the real sidewalk runs. Yellow pipes share the courtyard builder in tajikistan.py with extra clearance for Uzbek arches. The pole selector uses country boundaries and the wire pass checks both endpoints and terrain. Block cache version uz89 invalidates older tiles.
+
+Run make_uz_street.py to rebuild the padded atlas on Windows. Run prepare.py before using pack_uz_street.py with its Overpass response at .runtime/uzstreet.json. The bundled index has 15,683 eligible records from [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL 1.0. Of these, 576 fuel records have an explicit CNG tag or a matching name or operator. A fuel seed with remainder 2 modulo 3 selects the green canopy. Unmatched active stations use one of the other two colours. An active station keeps its triggers and existing fuel types.
+
+Run check_uzstreet.py for map lookup, exclusion zones, gates, wiring, stock prop fallback, collision and export tests. The optional validate_uzstreet.py replays six areas of Nukus and Tashkent with flat terrain using its own Overpass query. preview_uzstreet.py renders the model sheet. Run each check separately since they share the prepared runtime.
+
+### v88 Uzbekistan roads and A373 / A380
+
+Use pack_uz_highways.py with the v87 ways and notices queries plus its own public Overpass query in .runtime/uzhigh.json. The derived OSM pack contains 14,069 way records, four tunnel bore paths represented by their endpoints, two pass board anchors and 100 candidate roadside stops including pull-offs. Rebuild the material atlas and sand using make_uz_highways.py. The pass signs sit on the approaches outside the tunnels. The illustrative roofs follow two separated approach alignments for 45 m each. Runtime road clearance and cut geometry can shorten or suppress them.
+
+The road specifications hook in pavementpatch.py runs before measured widths. It only adjusts inferred two-way residential and living-street widths inside Uzbekistan, skipping explicit lane, width, parking and cycle data. uzpavement.py uses mapped surfaces and condition where available. Long highway wear patterns use location to avoid changes at every way split. The terrain relief and existing wear settings still apply. uzhighways.py and uzhighart.py handle ground placement, clearance, meshes and collision. Western transmission towers reuse existing power-line anchors and preserve conductor endpoints.
+
+Run check_uzhighways.py for the offline terrain, collision and border fixtures. validate_uzhighways.py uses the local v87 Overpass road extract on flat test terrain. preview_uzhighways.py renders the meshes and texture swatches. check_scope.py exercises offline startup and restore. Verify the real A373 tunnel mouths and A380 shoulder blending in game.
+
+### v87 Uzbekistan road signs
+
+The Uzbekistan profile in ruguides.py uses uzrefs.py for route families and spelling, uzguides.py for map lookups and the shared board, gantry, roundabout and plaque builders. Nearby OSM and Overture points supplement the offline data. A separate cache key keeps Karakalpak names inside the mapped regional boundary. Unknown translations stay blank. The airport symbol without an arrow indicates a nearby terminal. Only tagged turns receive airport arrows.
+
+The pack contains 6,847 settlements, 1,544 advance board candidates for 270 destinations, 113,686 route samples, 172 kilometer records, 28 terminal points, 462 attractions, 10,717 service points and 289,209 street and number records. The route graph respects one-way segments and uses shared node IDs. Tashkent’s radial roads can end at the ring up to 10 km from the city label. Two conflicting milestone values on the M34 and M39 overlap were excluded. Marker placement merges nearby posts facing the same way. Warnings are inferred and do not represent a survey of existing signs.
+
+For a data refresh, use the Overpass queries in pack_uz_guides.py, then run that script after preparing the server. The pack includes derived OSM data under ODbL 1.0. Address cells are loaded individually. Run make_uz_signs.py for the plaque texture and check_uzroads.py --preview to regenerate the sign sheet and exercise the placement fixtures. The v87 tile revision invalidates old building and marker caches.
+
+### v86 Aral Sea and Kyzylkum
+
+- `server/aral.py` reads 13 vessel outlines, eight ruin outlines, 40 camp points and 453 named canal ways split into short lookup runs. The site index `server/data/uz_aral.bin` contains gzip-compressed JSON derived from © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). To refresh the index and atlas, save the two Overpass responses specified in `make_aral.py` and run `python make_aral.py`. Check for map changes before releasing.
+- The ship generator replaces matching duplicate industrial footprints, including across tile seams. Each hull uses its mapped axis and dimensions. Model details and the two optional quay placements are artistic interpretations. The fortresses use approximate walls along selected site boundaries with gaps for erosion and mapped access. The canals use width tags when present, a 6 m default and a 12 m visual cap. They skip existing mapped water, roads and buildings. The model kit shares the Uzbek building passes for ships and derelict workshops. Pen openings stay outside the building guard boxes.
+- The two ground painters use the same world coordinates. The vegetation hook reduces inferred scatter and edge trees while preserving measured canopy and planted rows. Ground profiles are approximate and keep the lower Amu Darya agricultural corridor separate. The Kyzylkum profile retains the shared housing eligibility rates. Derelict variants favour explicit disuse tags. On anonymous industrial footprints a small seeded share receives the same treatment, weighted towards the former coast.
+- Run `python check_aral.py` for geometry, country masks, vegetation, tile ownership and collision checks. Run `python preview_aral.py` for the model sheet. Optional `python validate_aral.py` replays the two map samples listed in the file on flat ground with estimated road widths. Also run the Fergana, Uzbekistan, Silk Road, Tashkent, Tajikistan, vegetation, night window and launcher checks sequentially.
+
+### v85 Fergana and rural Uzbekistan
+
+- `server/fergana.py` selects footprints using the country mask, building class, local land use and offline POIs. The `uz_hall` rectangle is relative to the same tile origin as the building ring. Keep hollow bazaar aisles and farmyards out of the closed-building guard boxes. The collision mesh still covers counters, posts and buildings. The shapes are modular interpretations.
+- `server/mahalla.py` allows smaller front setbacks on narrow lots and extra room for channels on deeper ones. `server/osh.py` shares market, crop and clearance logic. The Uzbek channel planner supplies real walks and offset guides on eligible local roads without walks. Gate and door positions use world coordinates. Skip unsuitable slopes, water and blocked plots. Field rows and channels use visual meshes. The crop selector works within the near-road budget of 56 field pieces per tile and uses stable parcel IDs when species data is missing. Mulberry crowns use a broadleaf proxy. The orchard hook in `prepare.py` must work on upgraded and freshly extracted servers.
+- `server/data/uz_rural.bin` is gzip-compressed JSON derived from © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). The game uses the packaged file offline. To regenerate, save the two Overpass QUERIES in `make_fergana.py` as `.runtime/uzrural.json` and `.runtime/uzfarm.json` in order, then run `python make_fergana.py`. The atlas reuses original Silk Road tiles and Windows Arial Bold.
+- Run `python check_fergana.py`, `python preview_fergana.py`, the Uzbekistan, Tashkent, Silk Road, Sughd, Osh and Tajik vegetation checks and `python check_scope.py` sequentially. Optional `python validate_fergana.py` uses the QUERY in that file saved to `.runtime/uzrcheck.json`. It replays road and building samples on flat ground with estimated widths. Nearby test windows overlap, so counts are per window.
+
+### v84 Uzbek Silk Road districts
+
+- `server/silkroad.py` contains the five local profiles, 29 site anchors, wall sampling and Registan paving. Each site is emitted only by its owning tile. The capital renderer and the shared housing rates still apply outside these districts. Keep mapped names and historic usage ahead of inferred storefronts. Generic old-town shops are approximate. The site table stores OSM IDs, geographic coordinates, local X angle from east and estimated dimensions in metres.
+- `server/silkart.py` uses real openings in portal, gate, courtyard and trading dome geometry. Keep the lane open in the collision model and exclude hollow shapes from the solid-building player guard. Each wall section uses two sampled endpoint elevations. Registan’s decorative paving samples the drawn ground separately and adds no collision. Keep the tile center coordinates independent of Azerbaijan’s per-building bounds in the shared selector.
+- `server/data/uz_silk.json` contains OSM-derived use hints and manually traced wall centerlines clipped around access routes. © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). The file is used offline. To reproduce it, save the two Overpass responses from QUERIES in `validate_silkroad.py` under the names in its docstring. The optional replay needs Shapely. Use `python validate_silkroad.py --write` only for a map refresh. Review changed road clearances and anchor IDs. Without the flag, the script verifies the stored dataset, replays the mapped footprints, compares adjacent tile ownership and checks collision against sampled road corridors.
+- Rebuild original artwork with `python make_silkroad.py`. Run `python check_silkroad.py`, `python preview_silkroad.py`, `python check_uzbekistan.py`, `python check_tashkent.py` and `python check_scope.py` sequentially. Tests use a disposable runtime.
+
+### v83 Tashkent
+
+- `server/tashkent.py` gates city forms by country and approximate metro area. The 11 anchors replace matching mapped outlines, including component parts with a different tile owner. Only the anchor's tile exports the mesh. Keep coordinates and the long axis aligned with `server/tashart.py`. The shared city facade and avenue functions in dushart and dushanbe still default to Tajikistan.
+- Apartment block seeds select one of 64 original panels from a separate 8 × 8 atlas in the Tashkent residential region. End walls share a material, with the same UVs at both detail levels. Only the glazed cells in the city atlas have emission masks. The metro stair canopies are exterior models. The 140 entrance candidates use OSM subway entrance nodes in the city area and are filtered by space, ground and water. Reserve memorials and fountain footprints before tiling public squares.
+- Rebuild with `python make_tashkent.py` and `python make_windows.py`. Run `python check_tashkent.py`, `python check_uzbekistan.py`, `python check_dushanbe.py`, `python check_windows.py` and `python check_scope.py` sequentially. Use `python preview_tashkent.py` for the architecture and mosaic sheets.
+- Optional real geometry replay uses QUERY in `validate_tashkent.py`. Save the Overpass JSON as `.runtime/tashgeom.json`, then run `python validate_tashkent.py`. The ten building sites include sixteen overlapping outlines at Nest One. The eleventh anchor is an OSM monument node, tested separately in the synthetic split-tile checks. Entrance data and site coordinates © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Raw query responses stay outside the distribution.
+
+### v82 Uzbekistan homes and mahallas
+
+- The country index gates Uzbekistan. The nine style zones in `server/uzbekistan.py` are approximate architectural mixes. Keep the shared housing eligibility rules and stable footprint seeds. The Uzbek atlas, balcony and roof details, mosaic ends, sun screens and shop graphics use the existing Tajik geometry with a separate Uzbek kit. The Tajik default path remains available.
+- `server/mahalla.py` projects frontages onto minor roads. Adjacent tiles query neighboring outlines with a 42 m margin. Only reciprocal neighbors on the same side can each contribute half a gap up to 12 m. Each plot owns its gate and collision. Check roads, walks, driveways, garage ramps, buildings and slopes before adding runs. A frontage can survive without a rear enclosure. The first three runs of an enclosed lot are its returns and back, followed by up to two connectors. A frontage alone has at most two connectors. Keep gardens off those connectors.
+- Rebuild with `python make_uz_homes.py` then `python make_windows.py`. Run `python check_uzbekistan.py`, `python check_windows.py`, `python check_scope.py` and `python preview_uzbekistan.py` from the launcher folder. The street test checks six frontages in both orders, a tile seam, crossings and driveways.
+- For optional footprint replay, submit QUERY from `validate_uz_homes.py` to Overpass and save the JSON response in `.runtime/uzhomes.json`. Run `python validate_uz_homes.py`. Nine samples selected 675 of 921 mapped buildings including nonresidential footprints, with 107 fitted gates on flat test terrain and estimated road widths. This sample cannot predict the replacement rate nationwide. Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). The raw response is excluded from the release.
+- Keep country-specific highway and road layers disabled here pending separate review.
+
+### v81 Tajik border crossings
+
+Run `python check_tjborder.py` and `python check_kgborder.py` for both sides of the shared border. Run `python make_tj_border.py` to rebuild the texture and material with Segoe UI Bold, Microsoft YaHei Bold and Arial Bold. The Dari captions reuse the Persian joining helper and are baked once. Run `python preview_tjborder.py` to inspect the actual mesh and sign faces.
+
+The 21 anchors in server/data/tj_crossings.json use latitude, longitude, neighbour code, local name and source node ID. Pin one checkpoint or approach per compound. The coordinates and the Darvoz bridge endpoint in server/ruborder.py are derived from © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Compare the [Kyrgyz border list](https://www.mfa.tj/en/main/view/151/tajik-kyrgyz-state-border), [Uzbek border list](https://www.mid.tj/index.php/en/main/view/152/tajik-uzbek-state-border) and [Panj bridge locations](https://the.akdn/en/resources-media/whats-new/news-release/tajik-and-afghan-officials-inaugurate-vanj-bridge-built-akdn-part-cross-border). The Afghan boards use [Dari](https://embassy.mfa.gov.af/en/afghanistan/). No live border or customs data is required.
+
+For the optional offline replay, save the Overpass response to QUERY in validate_tj_sites.py as .runtime/tjtestborder.json and run `python validate_tj_sites.py`. It tests local roads, buildings and bridge decks on flat terrain with estimated missing widths. All 21 anchors fit that fixture. Check live slopes and streaming separately. The station planner checks the entire host footprint and separates opposing Kyrgyz and Tajik pins. Keep terrain, prop, deck and country checks active even on mixed tiles. The service windows, posts and raised booms sit outside the through lanes.
+
+### v80 Tajik vegetation and landscape
+
+Run `python check_tjland.py` to test the native vegetation build, road and reservoir masks, country scope, terrain seams, orchard export and farm mesh fitting. `python preview_tjland.py` renders the offline comparison. The samples use synthetic heights, land cover and test roads with the packed river data. They are illustrations of the rules. Check a streamed drive separately for density and distant tree transitions.
+
+Both server terrain paths use tjland.paint after kgland and retain pamirland.paint. The launcher's prepare.py patches vegetation.py and bumps the vegetation cache. Existing measured crowns keep their positions, mapped leaf types remain authoritative and the eastern plateau keeps its earlier scatter reduction. The new road rows follow long segments next to cropland or riparian grass. They share the native tree grid with additional bank stands, capped together at 170 trees per cell. The server skips this extra planting without usable elevations or when the cell is incomplete.
+
+The northern field planner also runs in fields-only mode for Khatlon and Hisor. Crops use the existing Sughd material. At most 56 strips share a batch, with 215 quads per near cotton strip and 15 at distance. They have no building collision boxes. The current OSM extract had no explicit cotton tags. Between 150 and 1,000 m the parcel thresholds are 58% for Khatlon, 39% for Sughd and 29% for Hisor, before geometry and exclusion checks. These are visual tuning choices. Ground crop textures remain native beyond the modeled roadside rows.
+
+For an optional data refresh, concatenate PREFIX and each QUERIES value in pack_tj_land.py. Save the corresponding Overpass JSON responses as .runtime/tjriver.json and .runtime/tjcrop.json and run `python pack_tj_land.py`. The shipped server/data/tj_land.bin contains approximate 28 m riparian bands from 2,481 river and irrigation ways and 27 crop outlines. This derived database is © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), available under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). The game needs no live Overpass requests.
+
+The [UNEP-WCMC Pamir landscape description](https://world-heritage-datasheets.unep-wcmc.org/datasheet/output/site/tajik-national-park-mountains-of-the-pamirs/) guided the contrast between high desert and river valleys. The [cotton suitability study](https://thedocs.worldbank.org/en/doc/9340f23764f23898c9ae90d64c24baac-0080012026/original/101-paper-AN-taj.pdf#page=12) guided the lowland preference.
+
+### v79 Tajik industry and agriculture
+
+Run `python check_tjindustry.py` for near and far meshes, collision export, building classes, barn and potroom fit, dam clearance and pylon fallback. `python preview_tjindustry.py` produces the model sheet. The optional `validate_tj_industry.py` map replay uses its Overpass QUERY saved as .runtime/tjindustry_test.json. It fits simplified roads and buildings on a nearly flat ground fixture. A live drive is still needed to judge terrain and reservoir alignment.
+
+The new server/tjindustry.py profile uses the shared weathered industrial atlas, building footprint renderer and azoil placement checks. Buildings fall back to the stock model on unsuitable shapes. Dedicated Pamir and cultural sites take precedence. The index contains 3,471 areas, 68 point matches, 6,342 candidate equipment positions and seven dam alignments. One plant can have several candidates. At most 26 freestanding equipment jobs are selected per tile before the additional dam and pylon work. Keep the native pylon until its mesh attaches successfully. When changing the tower, recheck all six insulator positions against powerlines.ARMS and the height scale. Simplified low-detail collision covers solid structures and preserves open bays.
+
+To refresh the index, run each PREFIX + QUERIES entry in pack_tj_industry.py through Overpass, save to .runtime/<key>.json and run the packer after the launcher has prepared the server. The compressed derived database server/data/tj_industry.bin is © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Raw extracts stay outside the package.
+
+### v78 Tajik street furniture
+
+The shared kgstreet placement code accepts a regional profile. tjstreet supplies the map index, style choices, markets, apartment courts and channels. tjstreetart renders the near, distant and collision meshes with one material. Keep the station, shelter and billboard replacements transactional. Suppress the stock prop only after a successful mesh attachment. Active station triggers and pump geometry belong to the base mod.
+
+The street layer runs after Tajik highway, Pamir and Sughd scenery. Pass the original building box count to distinguish a business within a footprint from a second stall at the same spot. Leave northern channels to Sughd. Gas lines follow the existing front yard and clear the gate. Utility wiring uses the concrete pole profile, cross-tile span repair and terrain-checked lower bundles. Respect the Tajik interior check and the existing road, water, slope, guardrail and access exclusions.
+
+Run `python check_tjstreet.py` and `python preview_tjstreet.py`. Rebuild the atlas with `make_tj_street.py`. For an optional map refresh, save the Overpass QUERY from `pack_tj_street.py` as .runtime/tjstreet.json and run the packer. The initial tj_street.bin contains 3,153 candidate records including shelter exclusions. The separate optional `validate_tj_street.py` replay uses its QUERY saved to .runtime/tjstreet_test.json. Neither raw download ships in the add-on. The derived database is © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/).
+
+### v77 Tajik road signs
+
+Run `python check_tjroads.py --preview` to regenerate the face sheet, then `python check_tjhighways.py` for the existing pass and herd infrastructure. The sign renderer uses the Tajik country mask, shared Central Asian gantries, service symbols, junctions and road graph. The Tajik plaque atlas has four styles and includes Ғ Ӣ Қ Ӯ Ҳ Ҷ. Rebuild it with `make_tj_signs.py`. The launcher adds name_tg to Overture roads. An offline OSM address point still requires a corresponding road and footprint before it can produce a house number.
+
+`pack_tj_guides.py` contains the Overpass queries and consumes .runtime/tj{towns,ways,notices,addr}.json. The compressed tj_guides, tj_paths, tj_km and tj_addresses datasets in server/data are derived from [OpenStreetMap](https://www.openstreetmap.org/copyright) under ODbL 1.0. The initial build has 1,853 settlements, 421 candidate distance boards, 72 tourist sites, 8 terminal clusters and 20,192 address records. Route distances use the directed graph in pack_kg_guides.py. Shared node IDs prevent shortcuts between grade-separated roads. Kilometer 236 and 237 on РБ01 anchor 34 additional estimated positions along continuous sections. Recheck these anchors when refreshing data. Keep ambiguous legacy M references unassigned.
+
+For a live test, compare an unobstructed approach with a constrained one, verify signs on both sides of a gallery and check that only one regional sign system is active at a time. The offline checks exercise generated textures, geometry and mocked tiles. They do not verify the live game camera or all mapped locations.
+
+### v76 Tajik mountain roads
+
+Run `check_tjhighways.py` after preparing the local runtime. It exercises both terrain resolutions, terrain export, adjacent tiles, junction protection, toll and gallery openings, deck edges, sign direction and the relief switches. `preview_tjhighways.py` renders the mesh sheet. For an optional data rebuild save each Overpass query in `pack_tj_highways.QUERIES` as `.runtime/<key>.json`, run the packer and regenerate the atlas with `make_tj_highways.py`. Keep the OSM attribution. Run `validate_tj_corridor.py` with the same local inputs to replay toll and gallery centre lines on flat ground.
+
+The mountain passes reuse the Kyrgyz and Georgian placement code with Tajik country, site and artwork providers. The current index has six grouped toll sites within 35 m of a tagged toll road vertex, 45 elevation candidates and 23 short РБ01 covered alignments inferred from map geometry. Use actual tunnel ends for nameplates. Retain existing deck width and avoid duplicating native toll islands. The Pamir kit continues to supply the hydro, shop and fuel details.
+
+`regionalpaint` enables the TJ road pass without inferred bus zigzags or coloured crossings. `tjpavement` selects the treatment and stamps shallow terrain details in ground coordinates. `roadrelief` combines the strongest positive and negative offsets with the existing terrain pass. Keep the relief cache revision and scenery version in sync when changing geometry. The continuity patch upgrades both old and fresh prepared servers.
+
+### v75 Pamir valleys and plateau
+
+Run `check_pamir.py` for near, simplified, skyline and collision export, country boundaries, flat and steep sites, ground cover, mapped camps and power, farmland clearance and native fuel/bridge overlap. Run `preview_pamir.py` to render the shipped meshes. Regenerate the atlas with `make_pamir.py`. For an optional map refresh, use the Overpass queries in `make_pamir_map.py`, save each response as `.runtime/<key>.json`, and run the compiler with Shapely 2. The runtime reads the packed data only. Retain OSM attribution and recheck map-dependent samples after a refresh.
+
+`pamirland` stores district boundary crossings at 0.0002° latitude intervals, tests TJ membership with the shared country lookup and styles native surfaces. `prepare.py` hooks inferred vegetation only. `pamir` uses the Tajik residential selector plus specific mapped uses and fits independent jobs to the drawn terrain. `pamirart` uses one 2048² atlas. Kyrgyz felt dwellings reuse the Issyk-Kul mesh. Deck checks use the base footbridge height test and road clearance. No road profile or refuelling logic changes.
+
+### v74 Khujand and northern Tajikistan
+
+Run `check_sughd.py`, `check_osh.py`, `check_tajikistan.py`, `check_dushanbe.py` and `check_scope.py`. Use `preview_sughd.py` for the mesh sheet and `make_sughd.py` for the atlas. The shipped `server/data/tj_sughd.bin` contains 486 site records, 22 market polygons, 41 possible stops and three fortress wall paths. These counts overlap. To regenerate it, save each Overpass query in `make_sughd_map.py` with the prefix `[out:json][timeout:150];` to a corresponding JSON file named by its key, then pass that directory to the script. Map source © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL.
+
+Keep the site anchors in `server/sughd.py` independent of generic building classification. The shared planner in `server/osh.py` receives the northern profile only inside the Tajikistan pass. Market and farm details share the same fit, driveway, terrain and clearance tests. The gatehouse collision meshes leave an opening, while the decorative courtyard arch sits above the existing yard gate collision.
+
+### v73 Dushanbe
+
+Use `check_dushanbe.py` to test tile ownership, mapped-outline replacement, mode-off handling, city routing, render distances, collision export and boulevard clearance. Regenerate the atlas with `make_dushanbe.py` and the mesh sheet with `preview_dushanbe.py`. The player guide lists site references and coordinates.
+
+`server/dushanbe.py` adds the six sites in the shared building tile path, including tiles without building footprints. Keep point anchors independent of Overture building tags. The anchor owner emits the model while neighboring tiles suppress overlapping stock parts. The palace, Navruz Palace and Somoni heights are artistic estimates. Keep landmarks in the distant skyline and use simplified geometry for collisions. The reusable city kit in `server/dushart.py` uses the same atlas for façades, plaza tiles, fountains and boulevard details. The Dushanbe gate uses the Tajikistan profile's approximate urban bounds. Median and sidewalk planning reuse the existing road clearance checks.
+
+### v72 Tajik residential foundation
+
+Run `check_tajikistan.py`, `check_kyrgyzstan.py`, `check_estates.py` and `check_scope.py`. Use `preview_tajikistan.py` for the model sheet and `make_tj_homes.py` to regenerate the atlas from the shared housing cells. The floral patterns are original designs inspired by [Tajik Chakan embroidery](https://ich.unesco.org/en/RL/chakan-embroidery-art-in-the-republic-of-tajikistan-01397).
+
+`server/tajikistan.py` uses the country lookup before applying approximate Dushanbe, Hisor, Sughd, Khatlon, Zeravshan, Rasht, western Pamir and eastern Pamir weights. Keep the whole-footprint checks in `buildings.py` and pass the same wall height to rendering, collision and spawn guards. Reuse the shared family selector for future countries.
+
+For optional footprint testing, save the public Overpass response to QUERY in `validate_tj_homes.py` as `.runtime/tjhomes.json` and run that script. Source © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). This offline check uses flat terrain and individual building ways. Counts include nonresidential and ineligible buildings and can differ from live Overture tiles.
+
+### v71 Kyrgyz border stations
+
+Run `check_kgborder.py`, `check_kzborder.py` and `check_scope.py`. Use `make_kg_border.py` to rebuild the atlas with Segoe UI Bold and Microsoft YaHei Bold, then run `preview_kgborder.py` to inspect the signs. Increase the regional road cache version on layout changes.
+
+`server/data/kg_crossings.json` stores latitude, longitude, neighbour, a local label and the source node ID. Coordinates come from © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Use one pin per compound. Karamyk uses the mapped entrance gate beside [the control building](https://www.openstreetmap.org/way/237758443). Compare names with the [Kyrgyz border service](https://digitalborder.gps.gov.kg/ru/home/checkpoints). The generator resolves adjacent one-way roads and keeps nearby Kyrgyz and Kazakh facilities on opposite sides of the midpoint between their pins. For optional offline clearance checks, save the Overpass result of QUERY from `validate_kg_sites.py` to `.runtime/kgtestborder.json` and run the script. This replay uses flat ground and estimated widths where OSM omits them.
+
+### v70 Kyrgyz landscape
+
+Run `check_kgland.py`, `check_kzland.py`, `check_amland.py`, `check_azland.py` and `check_scope.py`. Both terrain callbacks in `server/earthd.py` and `server/blockworker.py` use the height grid already generated. Apply regional ground before mapped natural features, fields and roads. `prepare.py` upgrades existing and clean vegetation runtimes. Increment the kgland identity when changing vegetation. Apply the canopy pass before Kazakhstan can remove candidates so leaf codes and water masks stay aligned. The shared parcel helper in `kzland.py` retains its original Kazakhstan defaults.
+
+The [Central Asian ecosystem profile](https://aarhus.kg/wp-content/uploads/2017/11/2_eng.pdf#page=7) informed the elevation bands. The [Jalal-Abad regional description](https://www.jalal-abadobl.gov.kg/en/tourism/places/arstanbap-walnut-forest) informed the mixed walnut and fruit woodland. The Arslanbob area and dry valley limits are approximate. Test points use © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) road geometry and [OpenTopoData SRTM](https://www.opentopodata.org/datasets/srtm/) sample heights. No new runtime network service is required.
+
+### v69 Kyrgyz street furniture
+
+Run `check_kgstreet.py`, `check_kzstreet.py`, `check_kghighways.py`, `check_bishkek.py`, `check_osh.py`, `check_issyk.py` and `check_scope.py`. Use `preview_kgstreet.py` for the near-mesh contact sheet. The street pass runs after the existing market, residential and highland modules. Keep the starting box count before those passes so a mapped building may still receive a vendor sign while a generated stall is skipped. Never drop a stock prop unless the replacement mesh attaches. The fascia only fits the default s_fuel_structure_06 slab and has no extra collision.
+
+To rebuild `server/data/kg_street.bin`, save the public Overpass result for QUERY in `pack_kg_street.py` as `.runtime/kgstreet.json` and run the packer. The index uses © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) data under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Run `make_kg_street.py` with the existing Kazakhstan street texture available to rebuild the atlas. The pylon fuel labels and solid tint share cell 7. Invalidate the regional road cache on placement changes.
+
+### v68 Kyrgyz signage
+
+Run `check_kgroads.py --preview`, `check_kzroads.py`, `check_guides.py`, `check_roadside.py` and `check_kghighways.py`. Confirm that `.runtime/server/overture.py` contains `name_ky`. The Kyrgyz profile shares the Cyrillic plaque atlas and 16 traffic pictograms with Kazakhstan. Keep the existing atlas order when editing country sign codes. Only kilometer plates use highwaydetail in Kyrgyzstan because the mountain module already supplies the delineators.
+
+To refresh the offline index, save the Overpass results for PREFIX plus each query in `pack_kg_guides.py` under `.runtime/kg<key>.json`. Run `prepare.py` and then the packer. The derived databases `kg_guides.bin`, `kg_paths.bin` and `kg_km.bin` use © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) data under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Review landmark labels and rerun the preview after refresh. Invalidate the regional guide and road caches when placement or data changes.
+
+### v67 Kyrgyz mountain roads
+
+Run `prepare.py` and `check_kghighways.py` for country scope, pass orientation, gallery clearance, native tunnels, shoulders, service sites and exported collision and LOD meshes. Run `preview_kghighways.py` to render the model sheet. Use `check_geroads.py`, `check_amroads.py`, `check_azinfra.py` and `check_kzhighways.py` after changing shared logic.
+
+The offline index in `server/data/kg_highways.bin` is derived from © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). To refresh it, save each Overpass query result from `pack_kg_highways.py` as `.runtime/<key>.json`. Run that script and then `make_kg_highways.py` together. Pass labels and atlas slots must agree. Keep the atlas below 61 pass labels, or expand the layout before adding more. Bump the road cache version on a data refresh.
+
+### v66 road decals and roadside objects
+
+Run `check_roadside.py`, `check_roaddetail.py`, `check_ukraine.py` and `check_scope.py`. The decal generator writes separate linear opacity maps. Keep the launcher file list and the material paths in sync. Check final lamp colliders after lamp localisation and before lens generation in `server/furniture.py`. Pass the buildings setting through both sign worker paths. Only suppress shared stock sign rules where the regional building layer supplies signs. Keep the original sign system dictionary immutable.
+
+### v65 junction surfaces and manhole covers
+
+Run `check_roadcontinuity.py` to verify the mesh fade coordinates and atlas transparency. The preparation step `pavementpatch.connect` runs after the v64 hooks for existing installations. In `regionalpavement.Tile.connect`, the through road takes precedence at side streets. Road class, width and a deterministic tie-break select the through texture at crossings. Keep these visual rules separate from the collision cuts in `roadrelief.py`. Rebuild the detail atlas with `make_roaddetail.py`.
+
+### v64 junction paint and road continuity
+
+Run `check_junctions.py` after preparing the private runtime. It checks the installed tile worker, all eight regions, signal crossings, inbound bars, service drives, asphalt and an excluded country. The tile worker in `server/blockworker.py` supplies local infrastructure evidence to `regionaljunctions.py`. Keep that integration in the source worker because preparation copies it over the base worker after the runtime patches. `junctionpatch.py` only patches native files. The road cache key in `server/roadrelief.py` must change when generated paint changes.
+
+### v63 night windows
+
+Run `make_windows.py` to bake the evening, late and early morning emissive maps and their manifest. Each grid cell follows the corresponding facade atlas. Localized sheets share the same masks. The launcher creates occupied variants with the original daytime maps and registers the light schedules through the packaged Lua extension. No changes to the original night controller are needed. The mesh writer assigns paired triangles together and skips collision meshes.
+
+Run `check_windows.py` with the developer LuaJIT dependency `lupa` for mask, geometry and Lua cycle checks. Use `preview_windows.py` for an offline visual comparison.
+
 ### v62 experimental settings
 
 After preparation, import `experimental` and `srvrestart` from the verified 1.11.5 runtime. Read the settings once per child launch. Use a fresh copy of the parent environment on every restart so an option can be turned off again. Keep the launcher’s install and restore operations outside the restart loop. Only the base server’s explicit restart exit code can request a new child, subject to its restart budget.

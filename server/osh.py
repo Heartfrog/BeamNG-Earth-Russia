@@ -108,18 +108,24 @@ def farms(frame,box,features,roads,place):
                         kind='ditch' if round((t-(poly@v).min()-3)/6)%6==0 else 'crop'
                         place(kind,p,u,key,rings)
 
-def plan(frame,box,roads,walks,props,park,drives,obstacles,rings,walls,rails,bands,ground,items,sea=None,fields=()):
+def plan(frame,box,roads,walks,props,park,drives,obstacles,rings,walls,rails,bands,ground,items,sea=None,fields=(),region=None,fields_only=False):
     import almaty,azinfra,bishkek,euguardrails,exitsigns,furniture,kzhighways as kh,rusigns
     from geroadart import Job
     origin=np.array(box[:2]);centre=(origin+box[2:])/2
     y,x,_=frame.enu_to_geodetic(*centre,0.)
-    if kg.zone(y,x) not in ZONES or not inside(frame,[(a,b) for a in box[::2] for b in box[1::2]]):return [],[],[]
+    corners=[(a,b) for a in box[::2] for b in box[1::2]]
+    contains=region.lowlands if fields_only else region.inside if region else inside
+    if not region and kg.zone(y,x) not in ZONES:return [],[],[]
+    if not contains(frame,[centre,*corners]):return [],[],[]
     limits=list(rings)
     for s,_,_ in items:
         if s.ps_yard:
             for c,u,w,*_ in [s.ps_yard[:7],*s.ps_yard[7]]:limits.append(origin+c+np.array([-w/2,w/2])[:,None]*u)
-    doors=bishkek.approaches(items,origin,ZONES)
-    water,trees,_=almaty.avenues(frame,box,roads,walks,props,park,drives,obstacles,limits,walls,rails,bands,
+    doors=region.approaches(items,origin) if region else bishkek.approaches(items,origin,ZONES)
+    if fields_only:
+        water,trees=[],[]
+    else:
+        water,trees,_=getattr(region,"avenues",almaty.avenues)(frame,box,roads,walks,props,park,drives,obstacles,limits,walls,rails,bands,
                                  ground,doors,False,channel_rate=84)
     if sea is not None and trees:
         lat,lon,_=frame.enu_to_geodetic(*np.asarray([p[1:3] for p in trees]).T,0.)
@@ -132,7 +138,7 @@ def plan(frame,box,roads,walks,props,park,drives,obstacles,rings,walls,rails,ban
     def place(kind,c,u,k,within=()):
         field=kind in ('crop','ditch')
         if (len(crops)>=56 if field else len(jobs)>=18) or not furniture._owns(box,*c):return False
-        W,D,_=art.SIZE[kind] if kind!='ditch' else (6.,.69,.3)
+        W,D,_=(region.art.SIZE if kind=='compound' else art.SIZE)[kind] if kind!='ditch' else (6.,.69,.3)
         v=kh.right(u)
         if np.linalg.norm(u)<.99:return False
         if any(np.linalg.norm(c-p)<r+math.hypot(W/2,D)+.28 for p,r in occupied):return False
@@ -144,7 +150,7 @@ def plan(frame,box,roads,walks,props,park,drives,obstacles,rings,walls,rails,ban
         for i in range(n):
             q=c+u*W*((i+.5)/n-.5)
             if not clear(q,r) or euguardrails._near_barrier(q,barriers,r):return False
-        if not inside(frame,samples) or not kh.dry(frame,samples,sea):return False
+        if not contains(frame,samples) or not kh.dry(frame,samples,sea):return False
         z=np.asarray(ground(samples))
         if not np.isfinite(z).all() or np.ptp(z)>(.54 if field else .4):return False
         rise=z[7]-z[1]
@@ -157,7 +163,10 @@ def plan(frame,box,roads,walks,props,park,drives,obstacles,rings,walls,rails,ban
             occupied.append((c,math.hypot(W/2,D)))
         return True
 
-    d=data()
+    if fields_only:
+        if roads:farms(frame,box,fields,roads,place)
+        return [],[],[j for j in crops if j.kind=='crop']
+    d=region.data() if region else data()
     # Put stalls beside the mapped shops only when the site lacks a building.
     a,b=np.searchsorted(d['stop_y'],[y-.008,y+.008])
     if roads:
@@ -168,7 +177,11 @@ def plan(frame,box,roads,walks,props,park,drives,obstacles,rings,walls,rails,ban
             hit=exitsigns._nearest(p,roads)
             if not hit or hit[0]>48 or hit[2].link or hit[2].cls in ('trunk','motorway'):continue
             u=kh.frontage(hit,p)
-            place({'fruit':'stall','market':'aisle','tea':'tea'}[kind],p,u,key)
+            placed=place({'fruit':'stall','market':'aisle','tea':'tea'}[kind],p,u,key)
+            if not placed and hasattr(region,'frontage'):region.frontage(roads,p,key,place)
+            if region and kind=='market':
+                for side in (-1,1):
+                    for gap in (10.6,15.2):place('stall',p+side*gap*u,u,key+side*round(gap))
     a,b,c,e=d['bounds'].T
     for i in np.flatnonzero((a<x+.011)&(b<y+.009)&(c>x-.011)&(e>y-.009)):
         fid,poly=d['markets'][i]
@@ -178,6 +191,7 @@ def plan(frame,box,roads,walks,props,park,drives,obstacles,rings,walls,rails,ban
         if np.linalg.norm(u)<6:continue
         u=u/np.linalg.norm(u)
         v=kh.right(u)
+        before=len(jobs)
         # All neighbouring tiles share the same grid origin and aisle spacing.
         rows=math.ceil(np.ptp(ring@v)/12)
         cols=math.ceil(np.ptp(ring@u)/18)
@@ -190,6 +204,11 @@ def plan(frame,box,roads,walks,props,park,drives,obstacles,rings,walls,rails,ban
                 p=u*((ring@u).min()+9+18*col)+v*Y
                 kind=('aisle','aisle','strip','stall')[(fid+row*3+col)%4]
                 place(kind,p,u if row%2 else -u,fid+row*31+col,[ring])
+        if before==len(jobs) and roads and hasattr(region,'frontage'):
+            middle=(ring.max(0)+ring.min(0))*.5
+            if furniture._owns(box,*middle):region.frontage(roads,middle,fid,place)
+    if hasattr(region,'compounds'):region.compounds(frame,box,place,rings)
+    if hasattr(region,"walls"):region.walls(frame,box,ground,clear,barriers,sea,jobs)
     if roads:farms(frame,box,fields,roads,place)
     water.extend(j for j in crops if j.kind=='az_irrigation')
     jobs.extend(j for j in crops if j.kind=='crop')

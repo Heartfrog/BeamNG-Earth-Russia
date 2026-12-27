@@ -143,7 +143,7 @@ def undergrowth(part,lc):
     part.scale[rock]*=.74
     part.rank[(z==NORTH)|(z==MOUNTAIN)]*=.81
 
-def shelterbelts(lu,chm,bounds,blocked,orchard,vines,lc,existing):
+def shelterbelts(lu,chm,bounds,blocked,orchard,vines,lc,existing,*,field_mask=None):
     """One inset line on selected long field boundaries. Never fill a field with trees."""
     import vegetation as v
     if lc is None or lu is None or not len(lu) or lu.attrs.get('class') is None:return v._empty()
@@ -177,9 +177,15 @@ def shelterbelts(lu,chm,bounds,blocked,orchard,vines,lc,existing):
     pts=np.vstack(candidates)
     lon,lat=v._to4326(*pts.T)
     keep=(lon>=west)&(lon<east)&(lat>south)&(lat<=north)
-    keep&=np.isin(lc.sample(lon,lat),[v.WC['crop'],v.WC['grass']])
-    z=profiles(lat,lon)
-    keep&=(z!=0)&(z!=MOUNTAIN)
+    cover=lc.sample(lon,lat)
+    if field_mask is None:
+        keep&=np.isin(cover,[v.WC['crop'],v.WC['grass']])
+        z=profiles(lat,lon)
+        keep&=(z!=0)&(z!=MOUNTAIN)
+    else:
+        # Shared parcel geometry and clearance. Poplars only outside Kazakhstan.
+        keep&=field_mask(lat,lon,cover)
+        z=np.zeros_like(lat,dtype=np.uint8)
     m=max(.1,min(chm.dx,chm.dy)*k)
     # Retain a bare strip around roads, water, buildings, holes, vineyards and mature crowns.
     clear=blocked|~fields|orchard|vines

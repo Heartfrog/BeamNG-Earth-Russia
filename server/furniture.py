@@ -1019,6 +1019,47 @@ class RoadClearance:
 LENS_COLOURS = {"white": "lamplens_white", "yellow": "lamplens_yellow"}
 
 
+def regional_lamps(rows,frame,box,clearance,ground=None,on_bed=None):
+    """Check the final post collider before spawning its lenses and glows."""
+    if frame is None or clearance is None or os.environ.get("BNE_PS_FLATS")!="russia":
+        return rows
+    import regionalpaint
+    if not regionalpaint.region(frame,box):
+        return rows
+    # Wired pole assemblies were checked at their supports before spans
+    # were connected. A hanging arm over a traffic lane is intentional.
+    posts = (LAMP_HEADS.keys() | MAPPED_LAMP_HEADS.keys()) - {G_POLELAMP}
+    result = []
+    for row in rows:
+        if row[0] not in posts or clearance.clear(row,.30):
+            result.append(row)
+            continue
+        # Local street lamps aim their +X arm at the road. Try short steps
+        # backwards before dropping a mapped post inside the built pavement.
+        if row[0] not in (G_LAMP,*citylamps.GROUPS):
+            continue
+        angle = math.radians(row[4])
+        for step in (.55,1.10,1.65,2.20):
+            x = round(row[1]-step*math.cos(angle),2)
+            y = round(row[2]-step*math.sin(angle),2)
+            if not _owns(box,x,y) or (on_bed and on_bed((x,y))):
+                break
+            candidate = list(row)
+            candidate[1:3] = [x,y]
+            if not clearance.clear(candidate,.30):
+                continue
+            if ground is not None:
+                z = float(np.asarray(ground(x,y)).reshape(-1)[0])
+                if not math.isfinite(z) or abs(z-row[3])>1. or not clearance.clear([*candidate[:3],z,*candidate[4:]],.30):
+                    continue
+                candidate[3] = round(z,2)
+            if any((q[1]-x)**2+(q[2]-y)**2<.9**2 for q in rows if q is not row):
+                continue
+            result.append(candidate)
+            break
+    return result
+
+
 def lamp_lenses(rows):
     """A lens row [G_LENS, x, y, z, yaw, 1, 1, 0] under each head of every lamp row (LAMP_HEADS, MAPPED_LAMP_HEADS: a
     double arm has two; its scale: the row's height over the catalog's, 1 for both), and a G_GLOW row at the same
@@ -1539,6 +1580,7 @@ def place(roads, walks, box, curb_h=0.15, wires=None, town=False, left_hand=Fals
     # (the tile's own, at their mapped points: not moved off the clearance like a guessed one)
     rows += [list(r) for r in mapped_lamps if _owns(box, r[1], r[2])]
     rows = citylamps.localize(rows, poleprofiles.lamp_country_selector(pole_profile, pole_frame))
+    rows = regional_lamps(rows,pole_frame,box,clearance,ground,on_bed)
     lenses = lamp_lenses(rows)
     rows = [r[:8] if len(r) == 9 else r for r in rows]     # (a mapped lamp's colour: its lens's, not the row's)
     return under_decks(rows + lenses, list(decks), wires)

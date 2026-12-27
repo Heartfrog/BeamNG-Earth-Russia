@@ -37,3 +37,14 @@ def patch(server):
          'if plan is None and kind == "paved" and (cls in LANE_CLASSES or local_paint):'),
         ('_paving.faded(ex,pavement_key)','_paving.faded(ex,pavement_key,spec)'),
     ])
+
+    # Upgrade existing prepared installs as well as clean builds.
+    path=server/'roads.py'
+    src=path.read_text('utf8')
+    old='_paving.faded(ex,pavement_key,spec)'
+    new='_paving.faded(ex,pavement_key,spec,rp.cc)'
+    if new not in src:
+        if src.count(old)!=1:raise RuntimeError('Unexpected regional lane wear hook')
+        src=src.replace(old,new)
+        compile(src,str(path),'exec')
+        path.write_bytes(src.encode())

@@ -43,8 +43,8 @@ def keys(frame,box):
 def stamp(cache,frame,box):
     if not cache or os.environ.get('BNE_PS_FLATS')!='russia':return None
     import russian
-    import azguides,kzguides
-    if not kzguides.interior(frame,box) and not russian.interior(frame,box) and not azguides.interior(frame,box):return None
+    import azguides,kzguides,kgguides,tjguides,uzguides
+    if not uzguides.interior(frame,box) and not tjguides.interior(frame,box) and not kgguides.interior(frame,box) and not kzguides.interior(frame,box) and not russian.interior(frame,box) and not azguides.interior(frame,box):return None
     return tuple(str(k) for k in keys(frame,box) if path(cache,k).is_file())
 
 @lru_cache(48)
@@ -72,8 +72,8 @@ class Queue:
 
     def fetch(self,key):
         import russian
-        import azerbaijan,kazakhstan
-        cc='KZ' if kazakhstan.zone(*key.center()) else 'AZ' if azerbaijan.zone(*key.center()) else russian.country(*key.center())
+        import azerbaijan,kazakhstan,kyrgyzstan,tajikistan,uzbekistan
+        cc='UZ' if uzbekistan.zone(*key.center()) else 'TJ' if tajikistan.zone(*key.center()) else 'KG' if kyrgyzstan.zone(*key.center()) else 'KZ' if kazakhstan.zone(*key.center()) else 'AZ' if azerbaijan.zone(*key.center()) else russian.country(*key.center())
         if not cc:return 0
         if path(self.cache,key).exists():return 0
         rows=[r for r in self.source.read(key) if r[2] and r[3]]
@@ -91,8 +91,8 @@ class Queue:
         for tile in tiles:
             for key in self.server.fuel_cells(aid,anchor.frame,tile,geo):
                 import russian
-                import azerbaijan,kazakhstan
-                if key in self.done or not (kazakhstan.zone(*key.center()) or russian.contains(*key.center()) or azerbaijan.zone(*key.center())):continue
+                import azerbaijan,kazakhstan,kyrgyzstan,tajikistan,uzbekistan
+                if key in self.done or not (uzbekistan.zone(*key.center()) or tajikistan.zone(*key.center()) or kyrgyzstan.zone(*key.center()) or kazakhstan.zone(*key.center()) or russian.contains(*key.center()) or azerbaijan.zone(*key.center())):continue
                 if key not in self.pending:
                     if len(self.pending)>=6:continue
                     self.pending[key]=set()

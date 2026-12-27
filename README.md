@@ -1,10 +1,488 @@
 # BeamNG.Earth Regional Scenery
 
-**The add-on currently supports Russia, Belarus, Ukraine, Georgia, Armenia, Azerbaijan, Kazakhstan and Kyrgyzstan.**
+**The add-on currently supports Russia, Belarus, Ukraine, Georgia, Armenia, Azerbaijan, Kazakhstan, Kyrgyzstan, Tajikistan and Uzbekistan.**
 
 The goal is to bring local scenery to **every country in BeamNG.Earth**, one country at a time. Each region gets buildings, road signs, street furniture and highway details that reflect its architecture, language and roads.
 
-This unofficial add-on works with **BeamNG.Earth 1.11.5 beta** on Windows. Use **Start Russia.cmd** for all eight countries. The original client stays installed.
+This unofficial add-on works with **BeamNG.Earth 1.11.5 beta** on Windows. Use **Start Russia.cmd** for all ten countries. The original client stays installed.
+
+[Download the latest ZIP](https://github.com/Heartfrog/BeamNG-Earth-Russia/archive/refs/heads/main.zip) · [Installation instructions](#play) · [Updating an existing copy](#update-or-contribute)
+
+## Uzbekistan border crossings • v92
+
+[Preview the stations and all five bilingual sign sets](docs/uz-border.png)
+
+The 36 Uzbek approaches use blue, white and green canopies, patterned booths and raised barriers. Both faces show the country names and border-control text in Uzbek and the neighboring language. A divided road can get separate canopies for opposing traffic. Where both countries have stations, they keep their own signs and leave space between the two sites.
+
+| Border | Second language | Sites | Example | Latitude, longitude |
+|---|---|---:|---|---|
+| Kazakhstan | Kazakh | 8 | Gʻishtkoʻprik | 41.471529, 69.358402 |
+| Kyrgyzstan | Kyrgyz | 12 | Doʻstlik | 40.573667, 72.759235 |
+| Tajikistan | Tajik | 11 | Oybek | 40.548134, 69.209235 |
+| Afghanistan | Dari | 1 | Ayritom | 37.237671, 67.422580 |
+| Turkmenistan | Turkmen | 4 | Olot | 39.228486, 63.715903 |
+
+Restart **Start Russia.cmd** and keep **Buildings** enabled. The generator searches near each pin for a suitable road. It skips locations with steep grades, bridge decks, obstructed shoulders or insufficient clearance. These are scenery models and do not indicate real-world travel permissions or opening hours.
+
+The checkpoint index uses data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) under ODbL 1.0. The [Uzbek Customs Committee directory](https://www.customs.uz/page/%D1%9Ezbekiston-respulikasi-chegara-bozhhona-postlar-royhati) provides names for major road crossings.
+
+## Uzbekistan vegetation and terrain • v91
+
+[View nine regional landscape studies](docs/uz-land.jpg)
+
+Look for taller shade trees and park lawns in Tashkent, poplar windbreaks and cotton fields in Fergana, and vineyard rows in the Samarkand region. Orchards in the south use a mix of tree heights and crowns. The surrounding foothills stay dry.
+
+Canals and rivers carry bands of greenery through Bukhara, Khorezm and the Amu Darya delta. The Kyzylkum has scattered scrub and exposed rock, and the former Aral seabed stays especially open. In the eastern mountains, juniper stands give way to alpine grassland, scree and rocky crests.
+
+For a test drive, try the park near **41.32844, 69.24237**, the vineyard area near **40.14505, 66.75859** or the foothills around Chimgan near **41.544, 70.020**. Terrain, map coverage and the game's vegetation settings affect what appears. Restart the launcher and reload the area after updating.
+
+The add-on uses existing game vegetation and terrain materials. It keeps the original ground elevations. Mapped crops guide planting, with regional estimates for fields that lack a crop type. The included landscape index uses data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) under ODbL 1.0.
+
+## Uzbekistan industry and agriculture • v90
+
+[View the 18 industrial and agricultural model previews](docs/uz-industry.jpg)
+
+Uzbek cotton gins have rooftop separators and stacks of bales. Look for sawtooth roofs on textile and silk mills, grain elevators, silo groups and long machinery sheds in agricultural districts. Pump houses and concrete-lined channels follow selected mapped irrigation routes.
+
+Gas-processing sites get separator towers, pipe racks and raised pipelines. Oil fields and refineries use pumpjacks, processing units, storage tanks and flare towers. Large quarries and the Muruntau gold field have terraced workings, crushers, spoil heaps and parked haul trucks. Other sites include cement kilns, thermal power stations, south-facing solar arrays and electrical substations.
+
+| Test area | Latitude, longitude | Look for |
+| --- | --- | --- |
+| Shurtan | 38.451074, 65.810649 | Gas works and pipe racks |
+| Jarqoʻrgʻon area | 37.493965, 67.406382 | Cotton processing and machinery sheds |
+| Fergana Valley | 40.304491, 71.977240 | Cement works |
+| Muruntau | 41.482691, 64.582040 | Mine benches and haul trucks |
+| Sherobod | 37.508975, 66.858604 | Solar arrays |
+| Khorezm | 41.741651, 60.214597 | Irrigation channels |
+
+These are search areas from offline map tests. Actual placement depends on slope, water, buildings, roads and tile capacity. The add-on uses [OpenStreetMap contributors’ data](https://www.openstreetmap.org/copyright) under ODbL 1.0. Equipment layouts are procedural. Mine benches sit above the terrain and irrigation water is visual only.
+
+## Uzbekistan street furniture • v89
+
+[View the shelters, shops, markets, courtyards and stations](docs/uz-street.jpg)
+
+Look for tiled **BEKAT** shelters, glazed city stops and Uzbek advertising. Neighbourhoods get patterned pedestrian railings, blue, white and green panels, whitewashed lower trunks on selected trees, concrete poles with bundled cables and yellow gas lines raised over mahalla gates. Apartment courtyards can have a playground or shaded tables.
+
+Look for **CHOYXONA**, **PALOV**, **SOMSA** and **OSHXONA** along commercial streets. The market modules combine hanging carpets, folded cloth, fruit crates, striped watermelon stalls and covered halls. A shop with very little open space can receive a small sign. Fuel sites marked for methane get green **METAN** signs. Existing BeamNG.Earth fuel triggers stay in place. Scenery-only stations do not add a refuelling trigger or change vehicle fuel types.
+
+| Where to look | Latitude, longitude | Model in the flat-ground map test |
+| --- | --- | --- |
+| Nukus | 42.463685, 59.603553 | Mosaic shelter near market stalls |
+| Nukus | 42.440635, 59.622349 | METAN station |
+| Tashkent | 41.285759, 69.347756 | Covered bazaar |
+| Tashkent | 41.281220, 69.208226 | Tea house |
+
+The game checks space around terrain, buildings, roads, driveways and existing props. These spots can vary with map data and settings. The location index uses [OpenStreetMap contributors’ data](https://www.openstreetmap.org/copyright) under ODbL 1.0.
+
+## Uzbekistan roads • v88
+
+[View the highway models and surface samples](docs/uz-highways.jpg)
+
+Central Tashkent gets dark asphalt and clear paint on main streets. Older highways have sun-bleached surfaces and longer stretches of repairs. Where the map leaves room for interpretation, mahalla streets get narrower carriageways, patches and fewer painted lines. Look for stone lanes and brick sidewalks in historic districts, and rough asphalt, gravel and earth in rural areas. Start Mild Roads and Start Smooth Roads still control the strength of the bumps.
+
+On **A373**, look for the bilingual Qamchiq pass board, snow poles, protective walls, chevrons, rockfall mesh and gravel pull-offs. The [ADB report, page 44](https://www.adb.org/sites/default/files/linked-documents/53312-001-ld-06.pdf#page=44) gives the road high point as 2,268 m. The game supplies the tunnel bores. The add-on fits portal details to the openings and models two short illustrative avalanche galleries on the western approach. The gallery positions are estimates.
+
+On **A380**, look for concrete sections, sandy shoulders, weathered lane paint and occasional truck stops. The [ADB project description](https://www.adb.org/projects/48414-006/main) informed the concrete treatment toward the Kazakh border. The scenery follows mapped rest areas, cafés, fuel sites and transmission spans. The generator leaves gaps where slopes, buildings or other roads interfere.
+
+| Test location | Coordinates |
+| --- | --- |
+| A373 western tunnel approach | 41.102459, 70.514182 |
+| A380 freight stop candidate | 40.580760, 62.686559 |
+| A380 fuel stop candidate | 41.048440, 62.046589 |
+| A380 concrete section | 43.556756, 58.003208 |
+| Historic Bukhara | 39.774950, 64.416000 |
+
+Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL 1.0. Locations were checked offline. In-game layouts depend on the loaded road network and terrain.
+
+## Uzbekistan road signs • v87
+
+[See the road signs and street plaques](docs/uz-roads.jpg)
+
+Look for Uzbek and Russian destinations on highway boards, overhead gantries and roundabout diagrams. In Karakalpakstan, mapped local names appear first, including **Nókis / Nukus / Нукус**. The route shields follow the M, A and D numbers in [Uzbekistan’s road register](https://www.lex.uz/mact/-6999488), with mapped E and AH routes alongside them. Distances follow connected numbered roads to the nearest approach to a settlement. Missing or ambiguous route distances stay blank.
+
+Try these approaches with direction signs enabled. Each point marks a candidate on an actual mapped road. Placement depends on the game’s road geometry, enabled features and available space.
+
+| Approach | Coordinates | Destination |
+| --- | --- | --- |
+| A380 northeast | 42.369455, 59.580480 | Nókis / Nukus |
+| A373 northwest | 41.185027, 69.404448 | Toshkent |
+| A373 west | 41.059703, 70.187655 | Angren |
+| D065 southeast | 39.700228, 66.820322 | Samarqand |
+
+Brown attraction panels, airport approaches, service signs, kilometer posts and house numbers use mapped data. Livestock and camel warnings are occasional scenery inferred from nearby farms and desert terrain. The preview uses example junctions to show the layouts.
+
+Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL 1.0. The sign artwork is original.
+
+## Karakalpakstan, Kyzylkum and the Aral Sea • v86
+
+[View the 12-model preview](docs/aral.jpg)
+
+Moynaq’s ship graveyard uses the locations and sizes of 13 mapped vessels. Look for rusted hulls, stripped barges, wheelhouses and a dock crane where the ground is clear. The [regional museum guide](https://karakalpakstan.travel/museums-and-exhibitions/ship-graveyard/) informed the port scenery. In the desert, watch for weathered mud-brick walls and towers at historic Khorezm sites, including [Ayaz Kala](https://uzbekistan.travel/en/o/ayaz-kala-settlement/).
+
+Low settlements favour sand-coloured courtyards and flat roofs. Larger towns have more weathered Soviet panel flats. Some outlying industrial buildings have missing roof sections and exposed trusses. Yurts follow mapped camps. Livestock enclosures share suitable agricultural plots with the farm generator.
+
+The desert has sandy ground, sparse shrubs and low saxaul trees. The former seabed has pale, cracked salt patches. Long stretches of highway stay open with occasional windblown sand along the shoulder. Named canals follow mapped paths and pause at crossings. Canals and salt patches are scenery with no separate driving physics.
+
+| Area | Latitude, longitude | Look for |
+|---|---|---|
+| Moynaq north | 43.790100, 59.034300 | Nine exhibited boats |
+| Moynaq south | 43.786800, 59.034900 | Larger hulls and former port scenery |
+| West of the main display | 43.782810, 59.025260 | Separate wreck |
+| Kyzylkum on A379 | 42.069750, 63.709186 | Open desert highway |
+| Toprak Kala | 41.928970, 60.821000 | Earthen ramparts |
+| Ayaz Kala III | 42.005920, 61.029300 | Weathered towers |
+| Yurt camp | 43.224300, 60.396400 | Felt tents with woven bands |
+| Canal toward Moynaq | 43.614578, 59.070525 | Irrigation embankments |
+
+These locations come from offline map tests. Actual visibility varies with terrain, mapped water, buildings and road clearances. The ruined walls, vessel details, former port equipment and desert boundaries are approximate. Site data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/).
+
+## Fergana Valley and rural Uzbekistan • v85
+
+[View nine examples from the model kit](docs/fergana.jpg)
+
+Fergana’s narrower residential lots can now share more continuous courtyard walls. Look for mature poplars, open irrigation channels, driveway slabs at gates and metal grates at pedestrian entrances. Road junctions, buildings and driveways can interrupt the walls and channels. Bridges and water are visual details.
+
+Across rural Uzbekistan, mapped market grounds, produce shops and industrial sites guide placement of covered bazaars, fruit stalls, silk works and textile mills. Small mosques have a tiled porch, a single minaret and a turquoise or blue dome. Larger farmyards can get multiple sheds and grain silos.
+
+| Area to explore | Latitude, longitude | Look for |
+|---|---|---|
+| Margilan | 40.475930, 71.717258 | Silk works and mahalla gates |
+| Margilan | 40.479048, 71.720305 | Covered market and produce stalls |
+| Margilan | 40.465940, 71.743930 | Neighbourhood mosque |
+| Fergana Valley | 40.660818, 72.086702 | Cotton rows and irrigation ditches |
+| West of Fergana | 40.352463, 71.461362 | Agricultural compound |
+| Bukhara region | 39.843130, 64.466240 | Cotton near a village |
+
+These are offline map replay locations. The live map, available space and terrain determine what appears. Cotton rows concentrate near roads. Orchard layouts use existing tree models with different heights and crowns for apples, apricots, peaches and mulberries. Vineyard rows follow mapped parcels. Crop choices on unlabelled parcels are regional estimates. The Tashkent and Silk Road building profiles keep priority.
+
+Site data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), licensed under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/).
+
+## Uzbekistan’s Silk Road cities • v84
+
+[View the 18-model preview](docs/uzbekistan-silk-road.jpg)
+
+The five historic districts use a shared low-poly kit with local materials and proportions. A mapped building can receive a courtyard, a pointed entrance, glazed tilework or a timber shopfront. The district boundaries are approximate. Other neighborhoods retain the Uzbekistan residential generator.
+
+| Area | Map center | Look for |
+|---|---|---|
+| Samarkand | 39.654808, 66.975727 | Registan’s three madrasas and patterned square |
+| Samarkand | 39.648630, 66.969152 | Gur-e-Amir and its ribbed turquoise dome |
+| Samarkand | 39.660695, 66.980018 | Bibi-Khanym Mosque |
+| Samarkand | 39.662392, 66.987730 | The lower group of Shah-i-Zinda mausoleums |
+| Bukhara | 39.775684, 64.415010 | Kalyan Minaret, Kalyan Mosque, Mir-i-Arab and nearby trading domes |
+| Bukhara | 39.777802, 64.409456 | The Ark’s entrance and defensive walls |
+| Khiva | 41.378350, 60.357983 | Kalta Minor and the west gate of Itchan Kala |
+| Khiva | 41.381607, 60.361220 | The north gate and mud-brick wall sections |
+| Shahrisabz | 39.060690, 66.829480 | Ak-Saray’s twin gateway ruins |
+| Kokand | 40.538696, 70.938037 | Khudayar Khan Palace and carved merchant facades in the old town |
+
+Close the previous game and server. Relaunch **Start Russia.cmd** with **Buildings** enabled. The coordinates point to landmarks. Choose a nearby street for the vehicle. These are stylized exterior models with approximate heights and details. The wall sections follow mapped traces with gaps for access, and the Shah-i-Zinda set represents selected tombs. Open gate and market passages have collision on the surrounding masonry. Local roads and terrain still determine access.
+
+Architecture references include UNESCO’s [Samarkand](https://whc.unesco.org/en/list/603/), [Bukhara](https://whc.unesco.org/en/list/602/), [Itchan Kala](https://whc.unesco.org/en/list/543/) and [Shakhrisyabz](https://whc.unesco.org/en/list/885/) listings. Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/).
+
+## Tashkent • v83
+
+[Landmarks and streets](docs/tashkent.jpg) · [64 original apartment mosaics](docs/tashkent-mosaics.jpg)
+
+Look for the TV Tower, the screened wings of Hotel Uzbekistan, the turquoise dome of Chorsu Bazaar and the open terraces at Zhemchug. Tashkent City includes Nest One, the Hilton, Aloqa Bank and Bomi Finance Center. The International Congress Center, Friendship of Peoples Palace and the Independence Square globe and mother-and-child group each have a dedicated model. These low-poly interpretations use geographic anchors. Some heights and details are approximate.
+
+Suitable blocks get concrete screens and full-height mosaic panels. A stable building seed chooses from 64 designs with stars, cotton, birds, ikat and old-city scenes. Modular public halls, government buildings, offices, hotels, shopping centers and luxury apartments fit ordinary city footprints. Windows use the existing evening, late-night and dawn settings.
+
+Wide mapped avenues can receive mature street trees, planted medians and ornamental lamps. Underground access points are exterior scenery. The game checks clearance before placing them, fountains and square paving. This update keeps the road widths and lanes from BeamNG.Earth.
+
+Close the previous server and game, restart **Start Russia.cmd** with **Buildings** enabled, and leave street trees enabled for the avenues. Use these map centers for a first look. Choose a nearby street to spawn the vehicle.
+
+| Area | Latitude, longitude |
+|---|---|
+| Television Tower | 41.345678, 69.284823 |
+| Hotel Uzbekistan and International Congress Center | 41.311357, 69.282731 |
+| Chorsu Bazaar | 41.326777, 69.235107 |
+| Tashkent City and Nest One | 41.312069, 69.251949 |
+| Friendship Square | 41.310540, 69.241499 |
+| Independence Square | 41.316433, 69.266798 |
+| Zhemchug | 41.302676, 69.267270 |
+
+Placement data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Architectural references include Tashkent Modernism’s [Zhemchug](https://www.tashkentmodernism.uz/buildings/zhemchug-residential-building) and [Hotel Uzbekistan](https://www.tashkentmodernism.uz/buildings/uzbekistan-hotel) entries and [Visit Tashkent’s television tower guide](https://visit.tashkent.uz/attraction/24).
+
+## Uzbekistan homes and mahallas • v82
+
+[Preview the houses, apartments and a connected residential street](docs/uzbekistan-homes.jpg)
+
+Uzbekistan starts with housing. Seven house styles and ten apartment styles share Tajikistan’s higher replacement rates for suitable footprints. Nine approximate regions shift the mix. Look for yellow brick and covered verandas in the Fergana Valley, flat roofs and clay compounds in the west, and mosaic end walls, sun screens and modern apartments in Tashkent. Some ground floors have Uzbek storefronts. Windows follow the existing day and night cycle.
+
+On residential streets, neighboring houses can share a continuous wall with wooden or metal gates. Open gates leave a driving gap. Walls stop at detected paths, access roads, parking ramps, steep terrain and lots where the layout cannot fit. Wider plots can also have side and rear walls, grape pergolas and outdoor kitchens.
+
+Close the previous server and game, launch **Start Russia.cmd**, leave **Buildings** enabled and reload the area. Try **37.242, 67.299** in Termez for connected walls, **40.391, 71.774** in Fergana for houses or **41.3226, 69.2225** in Tashkent for apartments. Results depend on local map coverage and terrain. This release leaves Uzbek road signs and highway scenery for a later update.
+
+## Tajik border crossings • v81
+
+[Preview the drive-through stations and bilingual signs](docs/tj-border.png). Restart **Start Russia.cmd** and leave **Buildings** enabled. The four border designs pair Tajik with Uzbek, Kyrgyz, Simplified Chinese or Dari. Look for the red, white and green roof bands and the gold crown and seven stars on the booths.
+
+| Border | Mapped approaches | Example | Latitude, longitude |
+| --- | ---: | --- | --- |
+| Uzbekistan | 11 | Fotehobod | 40.54624, 69.21628 |
+| Kyrgyzstan | 4 | Guliston | 40.11470, 70.73077 |
+| China | 1 | Kulma | 38.14959, 74.80089 |
+| Afghanistan | 5 | Panji Poyon | 37.19770, 68.59995 |
+
+The pins mark the search areas. Each canopy needs a clear, reasonably level stretch of road on the Tajik side. Divided approaches can have separate booths. Raised booms keep the driving lanes open. These models depict scenery only and do not track real-world opening status.
+
+## Tajik vegetation and landscape • v80
+
+[View the offline landscape samples](docs/tj-landscape.jpg). Restart **Start Russia.cmd** with **Trees** and **Buildings** enabled. Give the vegetation and terrain time to finish streaming.
+
+- Compare the dry heights around Murghab (38.170, 73.960) with the narrower green river corridor east of Khorog (37.490, 71.600). The terrain pass retains snow, mapped rock, urban surfaces and the existing western Pamir village pockets.
+- Look for lines of poplars beside valley roads and farm boundaries. Mapped orchards use shorter fruit trees and broader crowns on known walnut plots. These use the game's existing tree models.
+- In lowland Khatlon, Hisor and Sughd, some roadside fields have green rows dotted with pale cotton bolls. Cotton is inferred from farm location, elevation and a stable parcel selection. Actual planting can differ. Known other crops take priority.
+
+## Tajik industry and agriculture • v79
+
+[Preview the 15 models and assemblies](docs/tj-industry.jpg). Restart the regional launcher and keep **Buildings** enabled.
+
+- Follow the Vakhsh corridor for dam crest walls, gate mechanisms, turbine halls and electrical yards. The seven mapped dam crossings use roadside modules where there is space. The original terrain, roads, reservoirs and water physics stay in place.
+- High-voltage pylons follow the base map's transmission routes. The new latticework uses the original conductor positions. Long spans can carry paired conductors.
+- Look for long ventilated aluminium halls, Soviet factories, cement kilns and silos, quarry conveyors, mine headframes and the shells of abandoned workshops.
+- Cotton gins, bale stacks, machinery sheds, barns, pump houses and grain storage use mapped sites and farmyards. Equipment and parked tractors are static.
+
+| Test area | Latitude, longitude | Look for |
+| --- | --- | --- |
+| Nurek dam | 38.37123, 69.34911 | Crest walls and hoists along the road |
+| Nurek power station | 38.37877, 69.35132 | Turbine halls and transmission lines |
+| Tursunzoda | 38.54635, 68.21859 | Parallel aluminium potrooms |
+| Southern cotton works | 37.25800, 68.13376 | Cotton processing and storage |
+| Cement works | 38.29256, 68.93170 | Kilns, silos and industrial halls |
+| Pumping station | 40.13389, 68.62363 | Water pumps and valves |
+| Abandoned mine | 39.15309, 69.24355 | Roofless industrial structure |
+
+The locations above were checked in an offline map replay. Buildings are modular approximations. Terrain, access roads, existing models and nearby obstacles can change the result in game. For regional context see the [World Bank's Nurek project material](https://documents1.worldbank.org/curated/en/885391485849109758/pdf/SFG2926-V2-EA-P150816-Box402882B-PUBLIC-Disclosed-1-29-2017.pdf) and [Tajikistan's industrial enterprise directory](https://www.mfa.tj/en/washington/view/13854/list-of-exporting-enterprises-in-the-field-of-industry). Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/).
+
+## Tajik street furniture • v78
+
+[See the 18 model previews](docs/tj-street.jpg). Restart the regional launcher and keep **Buildings** enabled. Enable **Gas stations** to see the forecourt variants. Existing interactive pumps keep their triggers. Additional standalone forecourts are scenery.
+
+- Two concrete shelter shapes carry four original mosaic designs. Dushanbe favors the newer glass design. A dozen Tajik advertisements cover everyday businesses, travel, fruit and Navruz.
+- Tea houses have shaded seating and patterned trim. Shops, bakeries and produce stands fit where the frontage is clear. Tight sites may get a signboard instead. The regional mix favors dried fruit in Sughd and watermelon in Khatlon.
+- Look for tiled drinking fountains, decorated gates, raised yellow gas lines, concrete poles with extra overhead cables, open irrigation channels, playgrounds and communal seating. The Pamirs stay sparse. Northern towns retain their existing irrigation layer.
+
+| Area | Latitude, longitude | Look for |
+| --- | --- | --- |
+| Dushanbe | 38.580962, 68.785747 | Glass shelter |
+| Dushanbe | 38.583266, 68.783536 | Mosaic shelter |
+| Dushanbe | 38.584601, 68.787131 | Tea house |
+| Hisor | 38.525478, 68.556564 | Dried-fruit stall |
+| Bokhtar | 37.835669, 68.782702 | Playground |
+
+These locations passed an offline replay with mapped roads, paths and buildings on flat ground. Terrain, parked vehicles, other scenery and the base mod's road widths can change what fits. Models and market goods are illustrative. Placement data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/).
+
+## Tajik road signs • v77
+
+[Preview the generated sign faces and street plaques](docs/tajikistan-signs.png). Enable **Direction signs**, **Road signs** and **Buildings**. After updating, restart the add-on server and reload the location.
+
+Signs use Tajik first, then the distinct Russian spelling when known, as in **Хуҷанд / Худжанд**. Where the two spellings coincide or Russian is unavailable, a mapped Latin name can appear instead. Some places have only one usable name. The roundabout in the preview demonstrates the layout. In game the exits follow local road geometry and available destination or route data.
+
+| Test area | Latitude, longitude | What to look for |
+| --- | --- | --- |
+| Approaching Khujand southwest on РБ01 | 40.338695, 69.693966 | Хуҷанд / Худжанд, 10 km, E123 and AH7 |
+| Approaching Dushanbe southwest on РБ01 | 38.678732, 68.790089 | Душанбе / Dushanbe, 10 km |
+| Dushanbe airport | 38.548600, 68.814295 | Airport access sign on a suitable approach |
+| Hisor Fortress | 38.484837, 68.592496 | Brown tourism panel on a nearby road |
+| РБ01 northbound | 40.002322, 69.037150 | Mapped kilometer 237 |
+| Ak-Baital | 38.561081, 73.597762 | Existing 4,655 m pass board |
+
+These are search locations. Road width, direction, sight distance, nearby signs and terrain can prevent placement. Highway distances follow connected mapped roads toward settlements and are rounded. They are estimates, and missing routes can leave the distance blank. Kilometer posts are restricted to the mapped and calibrated stretch of РБ01. Avalanche panels mark approaches to mapped galleries. Rockfall panels use terrain steepness as a visual cue. Service icons cover fuel, food, lodging and hospitals. Street plaques need a matching named road and unambiguous addresses for house numbers.
+
+The [road index](https://en.wikipedia.org/wiki/Roads_in_Tajikistan) and [2022 road classification order](https://cis-legislation.com/document.fwx?rgn=158863) informed the РБ and РҶ designations. Shield artwork is stylized. Geographic data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), distributed under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/).
+
+## Tajik mountain roads • v76
+
+[Preview the highway models](docs/tj-highways.jpg). Keep **Buildings** on for the roadside meshes. Use the normal launcher for the full terrain effect, **Start Mild Roads.cmd** for 55% strength or **Start Smooth Roads.cmd** for the base terrain. The road wear setting controls the visual surface overlays. Restart the server when switching modes.
+
+| Area | Latitude, longitude | Look for |
+| --- | --- | --- |
+| Central Dushanbe | 38.5730, 68.7790 | Darker asphalt on suitable streets |
+| [Toll site on РБ01](https://www.openstreetmap.org/node/12556880721) | 38.920783, 68.809296 | Toll station where the shoulders are clear |
+| [Short covered section](https://www.openstreetmap.org/way/791955595) | 38.9782, 68.7629 | Protective entrance or open gallery, depending on the base road |
+| [Dusti tunnel](https://www.openstreetmap.org/way/296761295) | 39.024142, 68.784675 | Named portal |
+| [Istiqlol tunnel](https://www.openstreetmap.org/way/32695629) | 39.061863, 68.700340 | Southern portal and protected approaches |
+| [Shahriston tunnel](https://www.openstreetmap.org/way/32695421) | 39.520490, 68.554019 | Southern portal |
+| [Hushang / Ak-Baital Pass](https://www.openstreetmap.org/node/1813617910) | 38.561081, 73.597762 | Pass boards at 4,655 m and snow poles |
+| [Eastern Pamir dirt road](https://www.openstreetmap.org/way/45834472) | 37.562475, 73.102869 | Wheel tracks and uneven ground |
+
+The [Asia-Plus winter infrastructure report](https://asiaplus.news/en/2022/10/31/how-the-roads-in-tajikistan-prepared-for-winter-and-avalanches/) informed the tunnel and avalanche details. Short mapped tunnels on the Anzob approaches are treated as possible snow sheds. A generated bore gets entrance trim. Ground-level roads can receive open galleries. Narrow bridges use the existing road deck with additional edge rails where clear. Booths are scenery only, with an open driving lane and no payment system. Existing booths, guardrails, terrain, road geometry and map coverage can suppress individual models.
+
+Steep cuts can receive retaining walls, rockfall fencing and small loose stones. Slopes and curves guide parapets, concrete drains, chevrons and roadside markers. Pull-offs and lookout platforms need usable terrain. Memorials and livestock signs use nearby mapped sites. Pass names and heights come from mapped points.
+
+Surface treatments follow the base road material and use mapped condition where available. [Pamir Highway travel notes](https://caravanistan.com/tajikistan/pamir-highway/) informed the mix of worn paved stretches, gravel and earth. Fresh national roads, faded secondary-road dashes and patched village streets vary by location. On loose roads the terrain simulates washboard ripples, ruts, stony edges and settling near straight joins with pavement. Worn asphalt can have eroded edges and settled washout repairs. Exact damage locations are procedural. The smallest ripples are broadened to suit the 1 m or 2 m terrain grid. Loose rock meshes are decorative. Tyre grip and routing stay with BeamNG.Earth.
+
+Data in `server/data/tj_highways.bin` are derived from © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) under the [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/).
+
+## The Pamirs and Gorno-Badakhshan • v75
+
+[Preview the twelve model examples](docs/pamir.jpg). Keep **Buildings** enabled and allow the scenery to stream in. Use free camera at these coordinates or start on a nearby road.
+
+| Area | Latitude, longitude | What to look for |
+| --- | --- | --- |
+| Khorog | 37.4910, 71.5520 | Flat earth roofs, stepped timber skylight frames, stone foundations and courtyard walls |
+| Gunt valley | 37.491719, 71.598734 | A [mapped pedestrian span](https://www.openstreetmap.org/way/173686551) and valley greenery |
+| Alichur | 37.7510, 73.2600 | Low whitewashed compounds and open plateau |
+| Murghab | 38.1751, 73.97413 | Corrugated shopfronts at [Sary Kol Bazaar](https://www.openstreetmap.org/way/542438501) |
+
+The western house kit takes cues from the [University of Central Asia article](https://akhp.ucentralasia.org/en/company/news/symbolism-and-survival-the-case-for-recognizing-the-pamiri-house-as-world-cultural-heritage/) and the [Pamiri house description](https://pamirs.org/about/the-pamiri-house/). The four timber frames are visible from above. The models are stylized exteriors. Hillside stairs and terrace plots are scenery. The terrain and road grades stay intact.
+
+In the west, mapped farmland can receive terrace rows and irrigation channels. Poplars follow waterways near settlements. Short footbridges and small hydro installations depend on map coverage, terrain and clearance. Base-game bridge decks take priority. In the east, mapped sites can receive yurts, workshops, district offices, container shops and petrol stops. Extra petrol stops are visual only. BeamNG.Earth handles functional fuel stations. Between settlements the add-on thins generated vegetation, preserves measured canopy and individual mapped trees, and adds no random highway businesses.
+
+The regional data in `server/data/tj_pamir.bin` are derived from © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) under the [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/), including [Gorno-Badakhshan](https://www.openstreetmap.org/relation/3279614) and [Murghob district](https://www.openstreetmap.org/relation/3281933). The mapped features are candidate sites. Buildings, roads and slopes can rule out individual placements.
+
+## Khujand and northern Tajikistan • v74
+
+[Preview the northern models](docs/sughd.jpg). Keep **Buildings** enabled. For a first look, use free camera near **40.2793, 69.6317**, between the market and the religious complex. The coordinates below are model anchors, so spawn vehicles on nearby streets.
+
+| Location | Latitude, longitude | What to look for |
+| --- | --- | --- |
+| [Panjshanbe Bazaar](https://www.openstreetmap.org/way/244834947) | 40.279332, 69.633205 | Red-and-cream market hall, curved roof, Tajik sign, awnings and produce |
+| [Sheikh Muslihiddin Mosque](https://www.openstreetmap.org/way/288805595) | 40.278912, 69.630659 | Courtyard, carved columns, separate [minaret](https://www.openstreetmap.org/way/288806175), [mausoleum](https://www.openstreetmap.org/way/591294642) and [madrasa](https://www.openstreetmap.org/way/288806206) |
+| [Khujand Fortress](https://www.openstreetmap.org/way/1376079325) | 40.285736, 69.616216 | Gatehouse, [southern rampart](https://www.openstreetmap.org/way/1376081324) and sections of the mapped walls |
+| [Mug Teppa](https://www.openstreetmap.org/way/241983506) | 39.916213, 69.007323 | Istaravshan fortress gateway and round towers |
+| [Kok Gumbaz](https://www.openstreetmap.org/way/519417985) | 39.908408, 68.996207 | Istaravshan's blue dome and courtyard wings |
+
+These are low-poly interpretations with estimated heights. The designs draw on [Panjshanbe's entrance and trading hall](https://www.advantour.com/tajikistan/khujand/panjshanbe-market.htm), [Mug Teppa](https://mfa.tj/uploads/main/2021/06/Tajikistan.pdf#page=89) and [Kok Gumbaz](https://mfa.tj/uploads/newdelhi/2021/09/Tajikistan-30-years-of-Independence.pdf#page=19).
+
+The Sughd and Zeravshan profiles add fired brick, carved shopfronts, blue tilework, tea houses, covered bazaars, produce stalls, mosques and courtyard arches. Stalls and wall segments require ground and road clearance. Field rows and irrigation ditches follow mapped farmland. Market, worship, shop and landmark locations use © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL.
+
+## Dushanbe • v73
+
+[View the model sheet](docs/dushanbe.jpg). Keep **Buildings** enabled. For a first look, try the Somoni Monument at **38.573926, 68.785360**. Follow the fountains west toward the gardens, then head north for the Palace of Nations and flagpole. Coordinates below are model centres, so use free camera or spawn on a nearby street.
+
+| Landmark | Latitude, longitude | Architectural reference |
+| --- | --- | --- |
+| [Palace of Nations](https://www.openstreetmap.org/way/520892164) | 38.576303, 68.778731 | [White colonnades and gold dome](https://mfa.tj/uploads/main/2021/06/Tajikistan.pdf#page=17) |
+| [Ismoil Somoni Monument](https://www.openstreetmap.org/way/1375034135) | 38.573926, 68.785360 | [Gilded arch and lions](https://traveltajikistan.tj/en/monument-of-ismoil-somoni/) |
+| [Dushanbe Flagpole](https://www.openstreetmap.org/node/2418169686) | 38.579003, 68.780107 | 165 m mast with a folded Tajik flag |
+| [Navruz Palace](https://www.openstreetmap.org/way/520874359) | 38.582662, 68.768733 | [Kokhi Navruz terraces and decorative art](https://traveltajikistan.tj/en/kokhi-navruz-navruz-palace/) |
+| [Central Mosque](https://www.openstreetmap.org/relation/23092340) | 38.595881, 68.763368 | [Four 74 m minarets and turquoise domes](https://mfa.tj/en/main/view/12776/opening-ceremony-of-the-central-cathedral-mosque-of-dushanbe-within-the-state-visit-of-the-emir-of-the-state-of-qatar-to-the-republic-of-tajikistan) |
+| [Independence Monument](https://www.openstreetmap.org/relation/23092377) | 38.591244, 68.781667 | [121 m crowned tower](https://president.tj/node/30229) |
+
+The six models are simplified exteriors. Their locations, the [Independence Square](https://www.openstreetmap.org/way/1166159410) paving area and fountain locations are based on © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL. The flag and fountain jets are static.
+
+Dushanbe also gets modular government buildings, hotels, shopping centres, glass offices and crowned apartments. Tagged buildings can get estimated floor counts when both height and floor count are unavailable. The generator checks the gap between opposing carriageways before planting a median. Street trees, decorated lamps and railings depend on mapped roads, available sidewalk space and clearance. These decorative details do not change road geometry or add collision.
+
+## Tajikistan residential scenery • v72
+
+[Preview 18 examples](docs/tajikistan-homes.jpg). This first Tajikistan release covers housing, apartment shops, courtyard walls and gates. Keep **Buildings** enabled. Tajik road markings and other street scenery are planned for later releases.
+
+The generator fits eight house styles and nine apartment styles to mapped footprints. Window spacing, enclosed balconies, concrete sun screens, decorative end walls and shop signs vary between buildings. It keeps Kyrgyzstan’s residential replacement rates. Buildings with incompatible dimensions, steep ground or a known nonresidential use keep their original models.
+
+| Test area | Coordinates | Typical scenery |
+| --- | --- | --- |
+| Dushanbe | `38.578, 68.747` | Cream-and-gold apartments, enclosed balconies and ground-floor shops |
+| Khujand | `40.288, 69.616` | Red brick, verandas and ornamental gates |
+| Hisor | `38.523, 68.551` | Walled plots, grape trellises and two-storey villas |
+| Bokhtar | `37.838, 68.780` | Earth walls, whitewash and pastel apartments |
+| Khorugh | `37.491, 71.552` | Stone finishes and low parapets |
+
+Courtyards need a nearby local road and enough clear, reasonably level ground. Open gates have drive-through clearance. Closed gates and walls have collision. Where there is space behind the house, the generator can add a grape trellis, a covered summer kitchen or both.
+
+## Kyrgyzstan border crossings • v71
+
+[Preview the stations and four bilingual sign pairs](docs/kg-border.png). Look for red canopies with gold trim, patterned booths, striped posts and raised barriers. Both approaches show the country names and border-control captions in Kyrgyz and the neighbouring language.
+
+| Border | Sites | Second language | Test location | Coordinates |
+| --- | ---: | --- | --- | --- |
+| Kazakhstan | 8 | Kazakh | [Ak-Jol](https://www.openstreetmap.org/node/2273602635) | `43.02516, 74.70366` |
+| Uzbekistan | 13 | Uzbek | [Dostuk](https://www.openstreetmap.org/node/10709406722) | `40.57140, 72.76106` |
+| Tajikistan | 4 | Tajik | [Kyzyl-Bel](https://www.openstreetmap.org/node/7474711414) | `40.11264, 70.73163` |
+| China | 3 | Simplified Chinese | [Torugart](https://www.openstreetmap.org/node/4281064186) | `40.59066, 75.41639` |
+
+The generator looks for clear road near each mapped checkpoint. A divided road can have one canopy per direction. On the Kazakhstan border, each side keeps its own station colours and signs. Narrow roads, slopes, bridges and existing buildings can prevent placement. The barriers stay raised for driving. These are scenery models and do not reflect current travel restrictions.
+
+## Kyrgyzstan landscapes • v70
+
+Keep trees enabled and allow the terrain and vegetation to finish streaming. The first block after a teleport and the blocks you reach by driving use the same terrain rules. The scenery uses BeamNG.Earth’s existing fir and broadleaf models for the spruce and walnut forests.
+
+| Where to try it | Latitude, longitude | What to look for |
+| --- | --- | --- |
+| [Arslanbob track](https://www.openstreetmap.org/way/666288047) | `41.32308, 72.90330` | Mixed broadleaf woodland with larger, spreading crowns |
+| [Karakol valley track](https://www.openstreetmap.org/way/151522961) | `42.32607, 78.46864` | Dark conifer stands on wooded mountain slopes |
+| [Chüy Valley](https://www.openstreetmap.org/way/168108806) | `42.79715, 74.10044` | Cropland with occasional poplar rows along field boundaries |
+| [Balykchy–Naryn highway](https://www.openstreetmap.org/way/1376990517) | `42.38539, 76.09749` | Dry grass, exposed soil and low scrub |
+| [Song-Kul north shore](https://www.openstreetmap.org/way/1303630471) | `41.91613, 75.06640` | Open high pastures with green and straw-colored patches |
+
+These are sample areas on mapped roads or tracks. Tracks may require a 4×4 and may be absent with some road settings. Actual vegetation depends on available canopy, land cover and elevation data. The generator leaves bare rock and snow visible. New windbreaks need both a mapped farm parcel and crop cover.
+
+## Kyrgyzstan street furniture • v69
+
+[Preview the models](docs/kg-street.jpg). Soviet-style bus shelters combine two roof shapes with four mosaic murals. Regional themes include Issyk-Kul, the Tien Shan, the tündük and mountain pastures. Look for 12 Kyrgyz billboard designs, kiosks with stocked windows, striped produce stalls and tea houses with carpeted verandas.
+
+Keep **Buildings** enabled for the street models. With petrol stations enabled, the add-on can put a Kyrgyz fascia on a compatible canopy or add a roadside pylon while preserving BeamNG.Earth's pumps and refueling areas. Standalone red, blue and green stations on clear mapped sites are visual scenery only.
+
+| Sample area | Coordinates |
+| --- | --- |
+| Mosaic shelter | 42.99392, 74.67810 |
+| Issyk-Kul billboard | 42.64111, 77.06149 |
+| Petrol station | 41.05317, 72.75971 |
+| Tea house | 41.67595, 72.86833 |
+| Kiosk | 42.88672, 74.62761 |
+| Fruit stand | 42.83422, 74.09729 |
+
+These are offline test locations using mapped roads and buildings. Terrain, parking, existing buildings, map revisions and available space affect what appears in-game. Some shops receive a small sign when there is no room for a standalone model. Extra advertising is limited to selected commercial streets.
+
+Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL 1.0.
+
+## Kyrgyzstan road signs • v68
+
+Turn on **Direction signs** and **Road signs** in BeamNG.Earth and keep buildings enabled for street plaques and regional sign faces. [Preview the Kyrgyz signs](docs/kyrgyzstan-signs.png).
+
+Boards show Kyrgyz first, then the Russian spelling when it differs. If both spellings match, the second line uses a mapped Latin name when available. Look for ЭМ and М route shields, green E numbers and blue AH numbers. Large roads can receive overhead panels. Three- and four-arm roundabouts can show routes, towns or nearby landmarks.
+
+Try **40.65973, 73.12662** heading northeast toward Өзгөн on ЭМ-04. The offline road graph measures about 20 km to the town approach. Distances follow connected mapped sections of the same numbered road. The generator leaves uncertain distances blank. Sight lines, geometry, map revisions and nearby signs affect placement.
+
+Brown panels identify selected attractions. Terminal approaches can show a bilingual aircraft panel. Fuel, food and other service signs use nearby mapped facilities. The four mapped kilometer posts are separate from the mountain delineators and pass signs. House numbers require a street match and a mapped address inside the building footprint.
+
+Sources include the [Kyrgyz road sign rules](https://www.guobdd.kg/trafficregulationsitem/25?lang=ru), [road numbering list](https://dalil.kg/document/100245) and map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL 1.0.
+
+## Kyrgyzstan mountain roads • v67
+
+On rural roads, look for black-and-white concrete barriers and weathered parapets on exposed bends, stone walls and rockfall mesh on uphill cuts, chevrons, open drains and gravel shoulders. Higher stretches get snow poles along with the roadside markers. Flat ground can support gravel pull-offs and lookouts.
+
+The add-on includes elevations for 55 mapped road passes. Try **Dolon** at `41.84022, 75.74156` or **Ala-Bel** at `42.24526, 73.05220`. Signs need clear space on the approach. Livestock warnings use nearby mapped farms, pastures and other livestock features as clues. High-altitude cafés and petrol stations are scenery at suitable mapped sites. Only a small share of mapped memorials appear.
+
+At the [Chychkan avalanche gallery](https://www.openstreetmap.org/way/1396607435), the add-on uses a ДОСТУК entrance when the base game supplies the tunnel. Where mapped protection runs over a surface road, a supported roof covers the lanes. Ordinary covered roads do not trigger avalanche galleries.
+
+[View the Kyrgyz road models](docs/kg-highways.jpg) · Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL 1.0.
+
+## Road decals, lamp posts and signs • v66
+
+Braking wear now uses two narrow tyre strips. Separate opacity maps keep the pavement visible between marks and around covers. The launcher installs and restores these maps with the other textures.
+
+The final lamp placement check moves a post up to 2.2 m back from the road if it can fit. Posts that still conflict with traffic are omitted together with their lights. Where regional scenery supplies a sign type, the stock sign layer leaves it to that renderer. Stock-only signs such as parking remain available.
+
+Close BeamNG.drive, stop the old server and run **Start Russia.cmd** to load the new materials and refresh road and sign tiles.
+
+## Junction surfaces and manhole covers • v65
+
+Matching regional pavement now continues across intersections and map splits. The through street carries its surface past a side entrance. Where two roads cross, one road supplies the centre texture so the lighter underlying surface does not show through between them. Different pavement types can still meet at a junction.
+
+Manhole covers now have a soft circular edge that lets the surrounding street show through. Utility repairs have lighter seams. Road contact and suspension effects are unchanged.
+
+Close the game and stop the previous server before running **Start Russia.cmd** again. Road tiles refresh automatically.
+
+## Lane markings and intersections • v64
+
+Wide urban roads keep their lane dividers past narrow service drives. Short dashes survive clipping, and mapped two-lane urban connectors can get centre lines when the road is wide enough. Explicitly unmarked streets stay unmarked. On broad urban roads, smooth asphalt now uses the base surface so driveways no longer create bands of fresh asphalt.
+
+Where the map provides crossing or stop information, the add-on uses it for junction paint. A signalised crossing with a nearby signal along the road can also get a stop line on the incoming side. Coverage depends on local map data.
+
+Close BeamNG.drive, stop the old server, then run **Start Russia.cmd** again. Road tiles rebuild automatically. No new setting or manual cache clearing is needed.
+
+## Night windows • v63
+
+Regional flats, houses, shops, offices and selected industrial buildings now follow BeamNG.Earth's day and night cycle. The lights come on at dusk. Fewer rooms stay lit after 23:15 and again after 03:00. Daylight switches them off. The windows glow without adding a separate light source for each room. Buildings with no matching glass or window artwork keep their daytime materials.
+
+Close the game and stop the previous server before launching the updated **Start Russia.cmd**. No new setting is required.
+
+![Offline comparison of a Moscow apartment facade at four times of day](docs/windows.jpg)
+
+*Offline render of the exported facade. Brightness and atmospheric lighting will vary in BeamNG.drive.*
 
 ## Experimental settings • v62
 
@@ -24,7 +502,7 @@ To update, close BeamNG.drive, stop the old server and run **Start Russia.cmd** 
 
 ## Road contact • v60
 
-The wheels now respond to four more road features across the eight supported countries. Use **Start Russia.cmd** with **Full road detail** and the **1 m ground grid** for the closest match between what you see and feel.
+The wheels now respond to four more road features across the eight countries with regional road surfaces. Use **Start Russia.cmd** with **Full road detail** and the **1 m ground grid** for the closest match between what you see and feel.
 
 | Feature | What to expect |
 | --- | --- |
@@ -52,7 +530,7 @@ Try Dmytrivska Street in Kyiv at **50.453835, 30.488248** or Sevan Street in Yer
 
 ## Physical road damage • v58
 
-Rough asphalt now has wheel-track depressions, and some joints on broken concrete sit higher or lower than the adjoining slab. The terrain under the wheels changes across all eight supported countries. Fine cracks remain visual. Tyre grip and routing keep their original settings.
+Rough asphalt now has wheel-track depressions, and some joints on broken concrete sit higher or lower than the adjoining slab. The terrain under the wheels changes across all eight countries with regional road surfaces. Fine cracks remain visual. Tyre grip and routing keep their original settings.
 
 | Launch file | Physical damage |
 | --- | --- |

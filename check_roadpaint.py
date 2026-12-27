@@ -136,13 +136,16 @@ def audit():
         spots = [[128,124,0,0],[128,132,0,180],[128,124,0,0,1]]
         stoppaint.tile(frame,(0,0,256,256),near,raw,spots,[],NS(cell=cell),[0])
         z = [c for c in raw if c['m']=='line_yellow']
+        if cc in ('TJ','UZ'):
+            assert not z and len(spots)==3
+            continue
         assert len(z)==1 and len(z[0]['n'])==11,(cc,z)
         ys = np.array(z[0]['n'])[:,1]
         assert ys.min()>122.7 and ys.max()<125.2 and np.ptp(ys)>1.7
         assert len(spots)==2 and spots[0][1]==132
         assert 'line_yellow' in roadmesh.build(frame,raw,elev,(0.,0.,0.))[3]
     assert set(rp.PROFILES)==seen
-    print('Eight country profiles, stops, arrows, symbols, parking and colours passed')
+    print('Nine country profiles, stops, arrows, symbols, parking and colours passed')
 
 
 def exclusions():

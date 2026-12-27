@@ -57,9 +57,17 @@ class Batch:
         if layer not in self.layers:
             self.layers[layer] = dict(m=ATLAS,layer=layer,w=0.,tl=1.,p=8,n=[],poly=[],uvq=[],quads=1)
         ch = self.layers[layer]
-        corners = np.array([c+a+b,c+a-b,c-a-b,c-a+b])
-        ch['poly'].extend(np.column_stack((corners,np.full(4,p[2]))).round(3).tolist())
-        ch['uvq'].extend(uv(k))
+        # Crop each tyre to its own narrow strip. No rectangle spans the lane,
+        # even if a graphics setting drops the opacity channel.
+        intervals = ((.07,.24),(.76,.93)) if k==2 else ((0.,1.),)
+        coords = np.array(uv(k))
+        for left,right in intervals:
+            p0,p1 = c+b*(1-2*left),c+b*(1-2*right)
+            corners = np.array([p0+a,p1+a,p1-a,p0-a])
+            tex = coords.copy()
+            tex[:,0] = coords[0,0]+(coords[1,0]-coords[0,0])*np.array([left,right,right,left])
+            ch['poly'].extend(np.column_stack((corners,np.full(4,p[2]))).round(3).tolist())
+            ch['uvq'].extend(tex.tolist())
 
 
 def joints(decks):
@@ -238,7 +246,9 @@ def sites(tile,plan,tr,rails,drive,box,terrain=False):
                     p,t = ft._at(line,np.array([s]))
                     if np.linalg.norm(p[0,:2]-mid)<width*.52 and abs(v@t[0])<np.linalg.norm(v)*.35:
                         for direction in ([roads._travel(spec)] if spec.oneway else [-1,1]):
-                            events.append((s-direction*10,'brake',direction))
+                            stop = s-direction*10
+                            if not any(k=='brake' and d==direction and abs(t-stop)<8. for t,k,d in events):
+                                events.append((stop,'brake',direction))
         if not events:
             continue
         station = np.array([e[0] for e in events])

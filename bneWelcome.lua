@@ -52,10 +52,29 @@ local render = [=[
   if(el.animate) el.animate([{opacity:0},{opacity:1,offset:.05},{opacity:1,offset:.91},{opacity:0}],5000);
 })
 ]=]
+-- Extend the stock night controller when Earth is loaded. It owns the
+-- weather check, time steps, material reloads and mission reset.
+local registered
+local function windows()
+  local lights = package.loaded['beamngEarth/nightlights']
+  if not lights or lights == registered or not lights.MAPS or not lights.MATERIALS then return end
+  local root = '/levels/beamng_earth/art/shapes/beamngEarth/'
+  local profiles = read('windows')
+  if not profiles then return end
+  for name, profile in pairs(profiles) do
+    local paths = {}
+    for i, file in ipairs(profile.maps) do paths[i] = root .. file end
+    lights.MATERIALS[name .. '_lit'] = { '1 1 1', profile.nits }
+    lights.MAPS[name .. '_lit'] = paths
+  end
+  registered = lights
+end
+
 local function update(dt)
   elapsed=elapsed+dt
   if elapsed<.65 then return end
   elapsed=0
+  windows()
   local api=rawget(_G,'beamngEarth_api')
   local pos=api and api.ready() and api.pose()
   if not pos then pending=nil; return end

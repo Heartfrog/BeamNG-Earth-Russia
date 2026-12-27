@@ -15,7 +15,7 @@ def strength():
 
 
 def cache_key():
-    return 'regional-pavement-v62-'+str(strength()) if os.environ.get('BNE_PS_FLATS')=='russia' else None
+    return 'regional-pavement-v88-'+str(strength()) if os.environ.get('BNE_PS_FLATS')=='russia' else None
 
 
 def _marks(line,fid,width,key,x,y):
@@ -231,6 +231,9 @@ def _patch(frame,cell_fn,x,y,step):
     grid = np.zeros((2,int(SIDE/step),int(SIDE/step)),np.float32)
     tile = pv.Tile(frame,plan,seen,2)
     _damage(grid,x,y,step,network,tile)
+    if plan.cc in ('TJ','UZ'):
+        import tjpavement
+        tjpavement.apply(grid,x,y,step,network,tile)
     _contacts(grid,x,y,step,network,tile,plan,cells,st,urban,widths)
     return np.where(-grid[1]>=grid[0],grid[1],grid[0]) if grid.any() else None
 

@@ -18,6 +18,8 @@ SYSTEM=dict(atlas='vienna_w',lateral=[.85,1.45],mount=[2.2,1.8],gap_m=[30,60],ma
 # AZ 1.7 through 5.19.1 use the same cell order and sign numbers.
 AZ_FACES=dict(GE_FACES)
 KZ_FACES={**GE_FACES,'mand.bicycle':'4.5','info.oneway':'5.5'}
+# Kyrgyz rules 1.7–5.19.1 use the same pictograms. The near right crossing is 5.16.2.
+KG_FACES={**GE_FACES,'info.crossing_right':'5.16.2','info.crossing_left':'5.16.1'}
 GE_SYSTEM=dict(SYSTEM,only=list(GE_FACES))
 RULES=rs.tables()[1]['rules']
 LOG=logging.getLogger('earthd.rusigns')
@@ -81,12 +83,12 @@ def in_ring(p,r):
     m=(y>p[1])!=(v>p[1])
     return np.count_nonzero(x[m]+(p[1]-y[m])*(u[m]-x[m])/(v[m]-y[m])>p[0])%2
 
-def tile(md,frame,box,ground,urban,widths,decks,props,rings,am=False,az=False,kz=False):
+def tile(md,frame,box,ground,urban,widths,decks,props,rings,am=False,az=False,kz=False,kg=False):
     ctx=signroads.Context(lambda key:md.cell(key,layers=('roads',),kind='prefetch').layers.get('roads'),urban,widths)
     import russian
     cc=russian.tile_country(frame,box)
-    faces=KZ_FACES if kz else AZ_FACES if az else GE_FACES if am else {'GE':GE_FACES,'UA':UA_FACES,'BY':BY_FACES}.get(cc,FACES)
-    system=GE_SYSTEM if kz or az or am or cc=='GE' else SYSTEM
+    faces=KG_FACES if kg else KZ_FACES if kz else AZ_FACES if az else GE_FACES if am else {'GE':GE_FACES,'UA':UA_FACES,'BY':BY_FACES}.get(cc,FACES)
+    system=GE_SYSTEM if kg or kz or az or am or cc=='GE' else SYSTEM
     raw=rs.place(md,frame,box,ctx,False,False,system)
     signs,replace=select(raw,box,decks,props,rings,system)
     if not len(signs):return None
@@ -96,7 +98,7 @@ def tile(md,frame,box,ground,urban,widths,decks,props,rings,am=False,az=False,kz
     if not np.isfinite(z).all():return None
     n=len(signs)
     result=mesh(signs,z[:n],z[n:],box,faces)
-    if kz:result=(*result[:4],('bne_kz_traffic','bne_works'),result[5])
+    if kg or kz:result=(*result[:4],('bne_kz_traffic','bne_works'),result[5])
     elif az:result=(*result[:4],('bne_az_traffic','bne_works'),result[5])
     elif am:result=(*result[:4],('bne_ge_traffic','bne_works'),result[5])
     if replace:props[:]=[a for j,a in enumerate(props) if j not in replace]

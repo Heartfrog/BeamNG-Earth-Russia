@@ -55,7 +55,9 @@ def interior(frame,box):
 
 def distance(lat,lon,refs,name):
     if not refs:return ''
-    cells=data('paths')['cells']
+    return route_distance(data('paths')['cells'],lat,lon,refs,name)
+
+def route_distance(cells,lat,lon,refs,name):
     near=[]
     for y in range(int(lat*10)-1,int(lat*10)+2):
         for x in range(int(lon*10)-1,int(lon*10)+2):
@@ -73,10 +75,10 @@ def measured(frame,point,content):
     return [(turn,marks,[(n,en,distance(lat,lon,[m[2] for m in marks],n)) for n,en,_ in dests])
             for turn,marks,dests in content]
 
-def face(out,vfs,name,ru='',kind='site'):
+def face(out,vfs,name,ru='',kind='site',*,cc='kz',label=pair):
     from PIL import Image,ImageDraw
     import imagery
-    key='bne_dir_kz_'+kind+'_'+hashlib.sha1(f'{name}|{ru}|1'.encode()).hexdigest()[:15]
+    key='bne_dir_'+cc+'_'+kind+'_'+hashlib.sha1(f'{name}|{ru}|1'.encode()).hexdigest()[:15]
     path=Path(out)/(key+'.dds')
     if not path.exists():
         bg='#754225' if kind=='site' else '#0b4078'
@@ -97,6 +99,13 @@ def face(out,vfs,name,ru='',kind='site'):
                     c=np.array([195,275])
                     d.line([tuple(c),tuple(c+u*74)],ink,10)
                     for s in (-1,1):d.line([tuple(c+u*42),tuple(c+u*59+s*19*v)],ink,8)
+            elif kind=='camel':
+                d.polygon([(132,274),(146,263),(156,241),(166,241),(180,257),(191,236),(202,236),
+                           (216,261),(226,264),(230,222),(225,211),(238,214),(254,225),(251,234),
+                           (242,232),(239,281),(228,291),(212,284),(199,296),(158,296),(145,289)],ink)
+                for a,b in [(146,134),(155,164),(199,193),(209,221)]:
+                    d.line((a,286,a,311,b,341,b+7,341),ink,7)
+                d.line((139,273,129,282,123,312),ink,5)
             else:
                 d.rounded_rectangle((138,266,221,311),12,ink)
                 d.polygon([(205,277),(219,246),(239,253),(254,279),(242,284),(222,271),(217,298)],ink)
@@ -104,18 +113,20 @@ def face(out,vfs,name,ru='',kind='site'):
                 d.line((143,273,130,286,124,312),ink,6)
                 d.line((223,253,213,241,213,232),ink,6)
                 d.line((235,254,243,237),ink,6)
-        pair(d,674,248,name,585,216,english=ru)
+        label(d,674,248,name,585,216,english=ru)
         imagery.write_dds(str(path),np.asarray(im))
     return key,vfs+'/'+path.name,3.28,1.64
 
-def add(frame,box,elev,pav,put,out,vfs):
+def add(frame,box,elev,pav,put,out,vfs,*,cc='KZ',catalogue=None,make_face=face,profile=None):
+    if catalogue is None:catalogue=data()
     import ruguides
     x,y,X,Y=box
     lat,lon,_=frame.enu_to_geodetic((x+X)/2,(y+Y)/2,0.)
     rows=[p for p in pav if not p[1].link and not getattr(p[1],'tunnel',False) and not getattr(p[1],'bridge',False)]
-    main=[p for p in rows if p[1].cls in ('motorway','trunk','primary')]
+    classes=('motorway','trunk','primary','secondary') if cc in ('KG','TJ','UZ') else ('motorway','trunk','primary')
+    main=[p for p in rows if p[1].cls in classes]
     def close(a,b,r):return abs(a-lat)*110000<(Y-y)/2+r and abs(b-lon)*61000<(X-x)/2+r
-    for la,lo,dy,dx,ref,intl,name,km in data()['guides']:
+    for la,lo,dy,dx,ref,intl,name,km in catalogue.get('guides',()):
         if not main or not close(la,lo,60):continue
         p=np.array(frame.geodetic_to_enu(la,lo,0.)[:2])
         v=np.array(frame.geodetic_to_enu(la+dy,lo+dx,0.)[:2])-p
@@ -129,12 +140,12 @@ def add(frame,box,elev,pav,put,out,vfs):
             if d@v>=.93:hits.append((hit[0],sp,hit[6],d))
         if not hits:continue
         _,sp,q,d=min(hits,key=lambda h:h[0])
-        board=ruguides.panel(0,[name],[ref]+intl[:1],str(km)+' км',
-                            'freeway' if sp.cls=='motorway' else 'road',out,vfs,ruguides.PROFILES['KZ'])
+        board=ruguides.panel(0,[name],[ref]+(intl[:2] if cc in ('KG','TJ','UZ') else intl[:1]),str(km)+(' km' if cc=='UZ' else ' км'),
+                            'freeway' if sp.cls=='motorway' else 'road',out,vfs,profile or ruguides.PROFILES[cc])
         put(q,d,sp,board,(name,ref,km))
     streets=[p for p in rows if p[1].cls in ('primary','secondary','tertiary','unclassified','residential')]
-    notices=[(*s,'site') for s in data()['sites']]
-    for la,lo,kind in data()['hazards']:
+    notices=[(*s,'site') for s in catalogue.get('sites',())]
+    for la,lo,kind in catalogue.get('hazards',()):
         labels=('ҚАРЛЫ БОРАН','МЕТЕЛЬ') if kind=='snow' else ('МАЛ ӨТКЕЛІ','ПЕРЕГОН СКОТА')
         notices.append((la,lo,*labels,kind))
     for la,lo,name,ru,kind in notices:
@@ -152,4 +163,4 @@ def add(frame,box,elev,pav,put,out,vfs):
             target=pos-sense*(160 if hazard else 55)
             if not 0<=target<=lengths.sum():continue
             q,d,_=ex._station(line,target)
-            if (p-q[:2])@(d*sense)>10:put(q[:2],d*sense,sp,face(out,vfs,name,ru,kind),kind)
+            if (p-q[:2])@(d*sense)>10:put(q[:2],d*sense,sp,make_face(out,vfs,name,ru,kind),kind)

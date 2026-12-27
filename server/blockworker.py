@@ -1174,6 +1174,12 @@ def _build(aid, lat, lon, hm_zoom, q, cx, cy, size, out_dir, name, ter_name=None
             idx=azland.paint(idx,keep["lat"],keep["lon"])
             import kzland
             idx=kzland.paint(idx,keep["lat"],keep["lon"])
+            import kgland
+            idx=kgland.paint(idx,keep,frame)
+            import tjland
+            idx=tjland.paint(idx,keep,frame)
+            import uzland
+            idx=uzland.paint(idx,keep,frame)
         if (natural.GROUND or natural.CLIFFS) and hasattr(_s.surface, "natural_land"):
             land = _s.surface.natural_land(keep["lat"], keep["lon"])   # (mapped rock, sand, ice ...: natural.py)
             if land:
@@ -1604,7 +1610,7 @@ STACK_DUMP_S = float(os.environ.get("BNGE_STACK_DUMP_S", "") or 75.0)   # s befo
 
 
 def signs_tile(aid, lat, lon, zoom, tx, ty, out_dir, vfs_dir, left_hand=False, mph=True, country=None, dirs=False,
-               rsigns=False, dej=False, towns_on=False):
+               rsigns=False, dej=False, towns_on=False, sign_buildings=False):
     """signstream.build_tile here: the highway signs of a road tile the mod has (from cody196's PR #363), in a road
     process: its map cells are warm there (and its town signs' towns: towns_on, the speed-limit signs then without
     Germany's general limits). Returns (vfs path of the sign tile's JSON, number of meshes)."""
@@ -1614,7 +1620,7 @@ def signs_tile(aid, lat, lon, zoom, tx, ty, out_dir, vfs_dir, left_hand=False, m
     src = getattr(_s.md, "highway_signs", None) if _s.md is not None else None
     if src is None or not revisit.ON or getattr(_s, "cache_dir", None) is None:
         return _signs_tile(aid, lat, lon, zoom, tx, ty, out_dir, vfs_dir, left_hand, mph, country, dirs, rsigns, dej,
-                           towns_on)
+                           towns_on, sign_buildings)
     de = ()
     if dej:
         import designs
@@ -1623,13 +1629,13 @@ def signs_tile(aid, lat, lon, zoom, tx, ty, out_dir, vfs_dir, left_hand=False, m
         sv = src.version()
     except Exception:
         sv = None
-    if os.environ.get("BNE_PS_FLATS")=="russia":de=(*de,("regional-guides",5))
+    if os.environ.get("BNE_PS_FLATS")=="russia":de=(*de,("regional-guides",7,bool(sign_buildings)))
     k = revisit.key("signs", *revisit.frame_parts(lat, lon), zoom, tx, ty, bool(left_hand), bool(mph),
                     country, bool(dirs), bool(rsigns), bool(dej), bool(towns_on), _md_versions(), repr(sv),
                     ("rules", _ground_rules()), *_radar_key(), *de)
     return _revisit_tile("signs", k, aid, tx, ty, out_dir, vfs_dir, f"signs_{aid}_{tx}_{ty}.json",
                          lambda: _signs_tile(aid, lat, lon, zoom, tx, ty, out_dir, vfs_dir, left_hand, mph, country,
-                                             dirs, rsigns, dej, towns_on),
+                                             dirs, rsigns, dej, towns_on, sign_buildings),
                          lambda res: {"n": int(res[1])}, lambda path, extra: (path, int(extra.get("n", 0))),
                          files_of=_vfs_files)
 
@@ -1642,7 +1648,7 @@ def _vfs_files(text, vfs_dir):
 
 
 def _signs_tile(aid, lat, lon, zoom, tx, ty, out_dir, vfs_dir, left_hand=False, mph=True, country=None, dirs=False,
-                rsigns=False, dej=False, towns_on=False):
+                rsigns=False, dej=False, towns_on=False, sign_buildings=False):
     """signs_tile's build."""
     import signstream
     g, _ = _s.anchor(aid, lat, lon)
@@ -1659,7 +1665,7 @@ def _signs_tile(aid, lat, lon, zoom, tx, ty, out_dir, vfs_dir, left_hand=False, 
         towns = _s.towns.town_state(frame, roadsmod.cells_of_tile(frame, tx, ty, TOWNS_MARGIN_M))
     return signstream.build_tile(_s.md, frame, aid, tx, ty, elev, out_dir, vfs_dir,
                                  _s.surface.urban if _s.surface is not None else None, _s.widths, left_hand, mph,
-                                 country, dirs, rsigns, dej, towns)
+                                 country, dirs, rsigns, dej, towns, sign_buildings)
 
 
 def _stack_watch(what):
@@ -1740,7 +1746,7 @@ def _plate_key(frame,box,cache_dir=None):
     if os.environ.get('BNE_PS_FLATS')!='russia':return None
     import ruaddressdata
     speed='static' if os.environ.get('BNE_AZ_PUMP_ANIMATION')=='0' else 'animated'
-    return 'ru-by-ua-ge-am-az-kz-kg-'+_pavement_key()+'-'+speed,ruaddressdata.stamp(cache_dir or getattr(getattr(_s,'md',None),'cache_dir',None),frame,box)
+    return 'ru-by-ua-ge-am-az-kz-kg-tj-uz92-night63-'+_pavement_key()+'-'+speed,ruaddressdata.stamp(cache_dir or getattr(getattr(_s,'md',None),'cache_dir',None),frame,box)
 
 def _nyc_key(frame, box, cache_dir=None):
     """New York's shard datasets' identities (nycmassing's setbacks, nyctanks' tanks) for the key of a tile that draws
@@ -2129,8 +2135,8 @@ def _tile_parts(mark, frame, tile, zoom, g, buildings, left_hand, mph, gas_stati
     box = roadsmod.tile_bbox(tx, ty)
     if buildings and os.environ.get('BNE_PS_FLATS')=='russia':
         import runetwork,streetkit
-        import azguides,kzguides
-        if streetkit.inside(frame,box) or azguides.interior(frame,box) or kzguides.interior(frame,box):wires=runetwork.Network()
+        import azguides,kzguides,tjguides,uzguides
+        if streetkit.inside(frame,box) or azguides.interior(frame,box) or kzguides.interior(frame,box) or tjguides.interior(frame,box) or uzguides.interior(frame,box):wires=runetwork.Network()
     frontage_country = streetfront.country_at_tile(frame, box) if buildings else None
     if frontage_country == "FR" and signs is None:
         signs = []
@@ -2208,6 +2214,9 @@ def _tile_parts(mark, frame, tile, zoom, g, buildings, left_hand, mph, gas_stati
     nodes = secrossings.read(_s.md, frame, near_cells) if secrossings.wanted(country, de_nodes) else None
     import drivefeat                    # (the mapped driving features' inputs: None with every switch off)
     drive = drivefeat.tile_inputs(_s.md, frame, near_cells, nodes)
+    if not left_hand and os.environ.get('BNE_PS_FLATS')=='russia':
+        import regionaljunctions
+        drive = regionaljunctions.inputs(_s.md,frame,near_cells,box,drive,nodes)
     if os.environ.get('BNE_PS_FLATS')=='russia' and roadwear.tier_of(wear)>=2 and not left_hand:
         import roaddetail
         drive = roaddetail.hump_inputs(_s.md,frame,box,drive)
@@ -2298,9 +2307,18 @@ def _tile_parts(mark, frame, tile, zoom, g, buildings, left_hand, mph, gas_stati
         props[:] = furniture.off_buildings(props, rings)     # (no street tree in a house)
         if natural.TREES:               # (nor a made-up one by a mapped tree, natural.py)
             props[:] = natural.off_mapped(props, frame, tx, ty, _s.md, (furniture.G_STREET_TREE,))
-        props.extend(buildingsmod.doors(items, lines, x0, y0, drives, ps_frame=frame, ps_box=box, infer_fences=frontage_country != "FR", bands=bands))
+        uz_neighbours=()
+        uz_frontage=any(s.uz_zone for s,_,_ in items)
+        if uz_frontage:
+            # Reserve parking ramps before mahalla walls can bridge a gap.
+            drives.extend(buildingsmod.garage_drives(items, lines, x0, y0))
+            lots=[]
+            nearby=buildingsmod.near_rings(frame,tx,ty,_s.md,margin=42.,skip=skip,lots=lots)
+            uz_neighbours=zip(nearby,lots)
+        props.extend(buildingsmod.doors(items, lines, x0, y0, drives, ps_frame=frame, ps_box=box, infer_fences=frontage_country != "FR", bands=bands, uz_neighbours=uz_neighbours, uz_walks=frontage_walks))
         props.extend(buildingsmod.toll_booth_rows(items, x0, y0))
-        drives.extend(buildingsmod.garage_drives(items, lines, x0, y0))
+        if not uz_frontage:
+            drives.extend(buildingsmod.garage_drives(items, lines, x0, y0))
         if os.environ.get('BNE_PS_FLATS')=='russia':
             try:
                 import rural
@@ -2332,6 +2350,30 @@ def _tile_parts(mark, frame, tile, zoom, g, buildings, left_hand, mph, gas_stati
                         lambda xy:roadmeshmod.drawn_ground(frame,drawn,xy,q),bands,getattr(_s,'sea',None)))
             except Exception:
                 log.exception('Kazakhstan shoulder and driveway pass skipped')
+            try:
+                import kghighways
+                drives.extend(kghighways.surfaces(frame,box,near_roads,chunks,rings,props,drives,
+                    lambda xy:roadmeshmod.drawn_ground(frame,drawn,xy,q),bands,getattr(_s,'sea',None)))
+            except Exception:
+                log.exception('Kyrgyz shoulder and pull-off pass skipped')
+            cy,cx,_=frame.enu_to_geodetic((box[0]+box[2])/2,(box[1]+box[3])/2,0.)
+            if 36.5<cy<41.2 and 67.2<cx<75.3:
+                try:
+                    import tjhighways
+                    drives.extend(tjhighways.surfaces(frame,box,near_roads,chunks,rings,props,drives,
+                        lambda xy:roadmeshmod.drawn_ground(frame,drawn,xy,q),bands,getattr(_s,'sea',None)))
+                except Exception:
+                    log.exception('Tajik shoulder pass skipped')
+            if 37<cy<45.7 and 55.9<cx<73.3:
+                try:
+                    import uzhighways
+                    if uzhighways.interior(frame,box):
+                        uzhighways.pv.walks(frame,walks)
+                        if walks_raw is not None:uzhighways.pv.walks(frame,walks_raw)
+                        drives.extend(uzhighways.surfaces(frame,box,near_roads,chunks,rings,props,drives,
+                            lambda xy:roadmeshmod.drawn_ground(frame,drawn,xy,q),bands,getattr(_s,'sea',None)))
+                except Exception:
+                    log.exception('Uzbek highway shoulder pass skipped')
         chunks += drives
         if drives and roadsmod._sw_v2():    # (sidewalks v2: a lowered kerb and apron where a house's drive crosses)
             roadsmod.walk_drive_ranges(walks, drives)
@@ -2698,6 +2740,68 @@ def _tile_parts(mark, frame, tile, zoom, g, buildings, left_hand, mph, gas_stati
                 props.extend(trees)
             except Exception:
                 log.exception('Almaty avenue details skipped')
+        kg_jobs=[]
+        kg_base_boxes=len(bld[1]) if bld else 0
+        if items is not None and 36.5<cy<41.2 and 67.2<cx<75.3:
+            try:
+                import tjindustry,tjguides
+                if tjguides.interior(frame,box):
+                    access=drives+rail_decks+guardrail_decks
+                    bld=tjindustry.apply(bld,frame,box,lines,near_roads,rings,props,park,access,
+                        lambda xy:roadmeshmod.drawn_ground(frame,drawn,xy,q),bands,oil_wells,
+                        getattr(_s,'sea',None),wires,turbine_rows)
+            except Exception:
+                log.exception('Tajik industry and power scenery skipped')
+        if items is not None and 39.1<cy<43.3 and 69.1<cx<80.4:
+            try:
+                import kghighways
+                kg_jobs=kghighways.plan(frame,box,near_roads,cells,chunks,props,guardrail_rows,
+                    drives+rail_decks+guardrail_decks+[dict(n=r[0],w=2*r[1]) for r in lines
+                        if len(r)>2 and r[2] in ('service','track','driveway')],rings,rwalls,
+                    lambda xy:roadmeshmod.drawn_ground(frame,drawn,xy,q),bands,getattr(_s,'sea',None),fuel)
+                bld=kghighways.attach(bld,kg_jobs,box)
+            except Exception:
+                log.exception('Kyrgyz mountain roads skipped')
+        uz_jobs=[];uz_limits=[]
+        if items is not None and 37<cy<45.7 and 55.9<cx<73.3:
+            try:
+                import uzhighways
+                if uzhighways.interior(frame,box):
+                    access=drives+rail_decks+guardrail_decks+[dict(n=r[0],w=2*r[1]) for r in lines
+                            if len(r)>2 and r[2] in ('service','track','driveway')]
+                    uz_jobs=uzhighways.plan(frame,box,near_roads,cells,chunks,props,guardrail_rows,
+                        access,rings,rwalls,lambda xy:roadmeshmod.drawn_ground(frame,drawn,xy,q),
+                        bands,getattr(_s,'sea',None),fuel)
+                    bld=uzhighways.attach(bld,uz_jobs,box)
+                    bld=uzhighways.transmission(bld,frame,box,props,wires)
+            except Exception:
+                log.exception('Uzbek highway structures skipped')
+            try:
+                import uzindustry
+                access=drives+rail_decks+guardrail_decks+[dict(n=r['pts'],w=r['w']) for r in
+                        ((walks if walks_raw is None else walks_raw) or ()) if len(r.get('pts',()))>1]
+                uz_limits_in=list(rings)
+                for s,_,_ in items:
+                    if s.ps_yard:
+                        for c,u,w,*_ in [s.ps_yard[:7],*s.ps_yard[7]]:
+                            uz_limits_in.append(np.array(box[:2])+c+np.array([-w/2,w/2])[:,None]*u)
+                bld,uz_limits=uzindustry.apply(bld,frame,box,lines,near_roads,uz_limits_in,props,park,access,
+                    lambda xy:roadmeshmod.drawn_ground(frame,drawn,xy,q),bands,oil_wells,
+                    getattr(_s,'sea',None),turbine_rows)
+            except Exception:
+                log.exception('Uzbek industry and irrigation scenery skipped')
+        tj_jobs=[]
+        if items is not None and 36.5<cy<41.2 and 67.2<cx<75.3:
+            try:
+                import tjhighways
+                access=drives+rail_decks+[dict(n=r[0],w=2*r[1]) for r in lines
+                        if len(r)>2 and r[2] in ('service','track','driveway')]
+                tj_jobs=tjhighways.plan(frame,box,near_roads,cells,chunks,props,guardrail_rows,
+                    access,rings,rwalls,lambda xy:roadmeshmod.drawn_ground(frame,drawn,xy,q),
+                    bands,getattr(_s,'sea',None),decks=guardrail_decks)
+                bld=tjhighways.attach(bld,tj_jobs,box)
+            except Exception:
+                log.exception('Tajik mountain roads skipped')
         if items is not None and 40.5<cy<43 and 75.79<cx<80.4:
             try:
                 import issyk
@@ -2723,6 +2827,52 @@ def _tile_parts(mark, frame, tile, zoom, g, buildings, left_hand, mph, gas_stati
                 props.extend(trees)
             except Exception:
                 log.exception('Southern Kyrgyz scenery skipped')
+        if items is not None and 36.9<cy<45.7 and 55.9<cx<73.25:
+            try:
+                import fergana
+                access=drives+[dict(n=r[0],w=2*r[1]) for r in lines
+                               if len(r)>2 and r[2] in ('service','track','driveway')]
+                farmland=(_s.md.cell(key,layers=('land_use',),kind='demand').layers.get('land_use')
+                          for key in roadsmod.cells_of_tile(frame,tx,ty,margin=0))
+                bld,trees=fergana.apply(bld,frame,box,near_roads,walks if walks_raw is None else walks_raw,
+                    props,park,access,rail_decks+guardrail_decks,list(rings)+uz_limits,rwalls,guardrail_rows,bands,
+                    lambda xy:roadmeshmod.drawn_ground(frame,drawn,xy,q),items,getattr(_s,'sea',None),farmland)
+                if trees and natural.TREES:
+                    trees=natural.off_mapped(trees,frame,tx,ty,_s.md,('poplar',))
+                props.extend(trees)
+            except Exception:
+                log.exception('Uzbek rural scenery skipped')
+        if items is not None and 36.65<cy<39.49 and 70.24<cx<75.18:
+            try:
+                import pamir
+                access=drives+[dict(n=r[0],w=2*r[1]) for r in lines
+                               if len(r)>2 and r[2] in ('service','track','driveway')]
+                farmland=(_s.md.cell(key,layers=('land_use',),kind='demand').layers.get('land_use')
+                          for key in roadsmod.cells_of_tile(frame,tx,ty,margin=0))
+                bld,trees=pamir.apply(bld,frame,box,near_roads,props,park,access,
+                    rail_decks+guardrail_decks,rings,guardrail_rows,bands,
+                    lambda xy:roadmeshmod.drawn_ground(frame,drawn,xy,q),items,getattr(_s,'sea',None),farmland,fuel,
+                    (rcells,_rground if rail_early is not None else rground))
+                if trees and natural.TREES:
+                    trees=natural.off_mapped(trees,frame,tx,ty,_s.md,('poplar',))
+                props.extend(trees)
+            except Exception:
+                log.exception('Pamir village and highway details skipped')
+        if items is not None and 36.5<cy<41.2 and 67.2<cx<71.2:
+            try:
+                import sughd
+                access=drives+[dict(n=r[0],w=2*r[1]) for r in lines
+                               if len(r)>2 and r[2] in ('service','track','driveway')]
+                farmland=(_s.md.cell(key,layers=('land_use',),kind='demand').layers.get('land_use')
+                          for key in roadsmod.cells_of_tile(frame,tx,ty,margin=0))
+                bld,trees=sughd.apply(bld,frame,box,near_roads,walks if walks_raw is None else walks_raw,
+                    props,park,access,rail_decks+guardrail_decks,rings,rwalls,guardrail_rows,bands,
+                    lambda xy:roadmeshmod.drawn_ground(frame,drawn,xy,q),items,getattr(_s,'sea',None),farmland)
+                if trees and natural.TREES:
+                    trees=natural.off_mapped(trees,frame,tx,ty,_s.md,(furniture.G_STREET_TREE,))
+                props.extend(trees)
+            except Exception:
+                log.exception('Tajik markets and fields skipped')
         if items is not None and 42.16<cy<43.3 and 73.04<cx<75.81:
             try:
                 import bishkek
@@ -2736,6 +2886,39 @@ def _tile_parts(mark, frame, tile, zoom, g, buildings, left_hand, mph, gas_stati
                 props.extend(trees)
             except Exception:
                 log.exception('Bishkek and Chüy details skipped')
+        if items is not None and 38.46<cy<38.69 and 68.65<cx<68.91:
+            try:
+                import dushanbe
+                access=drives+[dict(n=r[0],w=2*r[1]) for r in lines
+                               if len(r)>2 and r[2] in ('service','track','driveway')]
+                bld,trees=dushanbe.apply(bld,frame,box,near_roads,walks if walks_raw is None else walks_raw,
+                    props,park,access,rail_decks+guardrail_decks,rings,rwalls,guardrail_rows,bands,
+                    lambda xy:roadmeshmod.drawn_ground(frame,drawn,xy,q),items,getattr(_s,'sea',None))
+                if trees and natural.TREES:
+                    trees=natural.off_mapped(trees,frame,tx,ty,_s.md,(furniture.G_STREET_TREE,))
+                props.extend(trees)
+            except Exception:
+                log.exception('Dushanbe details skipped')
+        if items is not None and 39.647<cy<39.663 and 66.967<cx<66.984:
+            try:
+                import silkroad
+                bld=silkroad.apply(bld,frame,box,near_roads,drives,
+                    lambda xy:roadmeshmod.drawn_ground(frame,drawn,xy,q))
+            except Exception:
+                log.exception('Registan paving skipped')
+        if items is not None and 41.2<cy<41.42 and 69.12<cx<69.43:
+            try:
+                import tashkent
+                access=drives+[dict(n=r[0],w=2*r[1]) for r in lines
+                               if len(r)>2 and r[2] in ('service','track','driveway')]
+                bld,trees=tashkent.apply(bld,frame,box,near_roads,walks if walks_raw is None else walks_raw,
+                    props,park,access,rail_decks+guardrail_decks,rings,rwalls,guardrail_rows,bands,
+                    lambda xy:roadmeshmod.drawn_ground(frame,drawn,xy,q),items,getattr(_s,'sea',None))
+                if trees and natural.TREES:
+                    trees=natural.off_mapped(trees,frame,tx,ty,_s.md,(furniture.G_STREET_TREE,))
+                props.extend(trees)
+            except Exception:
+                log.exception('Tashkent details skipped')
         if 50.96<cy<51.31 and 71.19<cx<71.76:
             try:
                 import astana,azinfra
@@ -2839,10 +3022,61 @@ def _tile_parts(mark, frame, tile, zoom, g, buildings, left_hand, mph, gas_stati
                     lambda xy:roadmeshmod.drawn_ground(frame,drawn,xy,q),bands,getattr(_s,'sea',None),kz_details)
             except Exception:
                 log.exception('Kazakhstan street furniture skipped')
-        if rutransit.st.inside(frame,box) or azguides.interior(frame,box) or kzguides.interior(frame,box):
+        import kgguides,tjguides,uzguides
+        if items is not None and tjguides.interior(frame,box):
+            try:
+                import gestreet
+                runetwork.repair(wires,props,box,rings,rail_decks+guardrail_decks,frame,elev,bands)
+                gestreet.cables(wires,frame,elev,tj=True)
+            except Exception:
+                log.exception('Tajik utility bundles skipped')
+            wires=list(wires)
+            try:
+                import tjstreet
+                access=drives+rail_decks+guardrail_decks+[dict(n=r[0],w=2*r[1]) for r in lines
+                    if len(r)>2 and r[2] in ('service','track','driveway')]
+                bld=tjstreet.apply(bld,frame,box,near_roads,items,rings,props,park,access,guardrail_rows,
+                    lambda xy:roadmeshmod.drawn_ground(frame,drawn,xy,q),bands,getattr(_s,'sea',None),
+                    tj_jobs,fuel,walks if walks_raw is None else walks_raw,gas_stations,base_boxes=kg_base_boxes)
+            except Exception:
+                log.exception('Tajik street furniture skipped')
+        if items is not None and uzguides.interior(frame,box):
+            try:
+                import gestreet
+                runetwork.repair(wires,props,box,rings,rail_decks+guardrail_decks,frame,elev,bands)
+                gestreet.cables(wires,frame,elev,uz=True)
+            except Exception:
+                log.exception('Uzbek utility bundles skipped')
+            wires=list(wires)
+            try:
+                import uzstreet
+                access=drives+rail_decks+guardrail_decks+[dict(n=r[0],w=2*r[1]) for r in lines
+                    if len(r)>2 and r[2] in ('service','track','driveway')]
+                bld=uzstreet.apply(bld,frame,box,near_roads,items,rings,props,park,access,guardrail_rows,
+                    lambda xy:roadmeshmod.drawn_ground(frame,drawn,xy,q),bands,getattr(_s,'sea',None),
+                    uz_jobs,fuel,walks if walks_raw is None else walks_raw,gas_stations,base_boxes=kg_base_boxes)
+            except Exception:
+                log.exception('Uzbek street furniture skipped')
+        if items is not None and kgguides.interior(frame,box):
+            try:
+                import kgstreet
+                access=drives+rail_decks+guardrail_decks+[dict(n=r[0],w=2*r[1]) for r in lines
+                    if len(r)>2 and r[2] in ('service','track','driveway')]
+                bld=kgstreet.apply(bld,frame,box,near_roads,items,rings,props,park,access,guardrail_rows,
+                    lambda xy:roadmeshmod.drawn_ground(frame,drawn,xy,q),bands,getattr(_s,'sea',None),
+                    kg_jobs,fuel,walks if walks_raw is None else walks_raw,gas_stations,base_boxes=kg_base_boxes)
+            except Exception:
+                log.exception('Kyrgyz street furniture skipped')
+        if rutransit.st.inside(frame,box) or azguides.interior(frame,box) or kzguides.interior(frame,box) or kgguides.interior(frame,box) or tjguides.interior(frame,box) or uzguides.interior(frame,box):
             try:
                 import highwaydetail
                 marker_props=list(props)+[('barrier',*j.c) for j in kz_details] if kz_details else props
+                if uz_jobs:
+                    marker_props=list(props)+[('barrier',*j.c) for j in uz_jobs]
+                if tj_jobs:
+                    marker_props=list(props)+[('barrier',*j.c) for j in tj_jobs]
+                if kg_jobs:
+                    marker_props=list(props)+[('barrier',*j.c) for j in kg_jobs]
                 if az_details:
                     marker_props=list(props)+[('eu_chevron' if j.kind=='bend' else 'barrier',*j.c)
                         for j in az_details if j.kind in ('bend','az_block','net','wall','drain')]

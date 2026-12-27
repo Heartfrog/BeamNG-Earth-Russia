@@ -62,7 +62,12 @@ def geometry():
     plan.remember([dict(a=[85,126,0],b=[85,134,0],w=.4)])
     out = []
     rd.add(sample,plan,out,roads._TileRoads(net),[],None,[],(0,0,256,256))
-    assert ids(out).count(2)==2
+    assert ids(out).count(2)==4  # two tyre strips per approach
+    for ch in out:
+        for i,k in enumerate(ids([ch])):
+            if k==2:
+                a,b,c,d = np.array(ch['poly'][4*i:4*i+4])
+                assert .25<np.linalg.norm(a-b)<.4 and np.isclose(np.linalg.norm(b-c),8.)
     for ch in out:
         for j,k in enumerate(ids([ch])):
             if k==6:

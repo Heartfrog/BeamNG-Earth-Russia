@@ -47,6 +47,10 @@ def select(spec, raw, condition, tier, outer, roll, alt):
         return 'slabs' if plates or (local and outer and not good) else 'concrete'
     if surface not in ('','paved','asphalt','bituminous','chipseal','asphalt:lanes'):
         return None
+    # Don't let a short map split or driveway fade a whole urban
+    # carriageway from dark to light and back within a few metres.
+    if spec.urban and (major or (spec.lanes or 0)>=3) and (good or middle):
+        return 'standard'
     if condition=='excellent':
         return 'new' if tier>=2 else 'standard'
     if good or tier<2:
@@ -162,10 +166,97 @@ class Tile:
         self.tier = roadwear.tier_of(setting) if plan else 0
         self.seen = seen
         self.selected = {}
+        self.priority = {}
+        self.joined = {}
         self.skip_wear = set()
         self.chunks = []
         self.detail = []
         self.centres = centres(plan.cc) if self.tier else ()
+
+    def connect(self,network,straight_of,stems_of,excluded):
+        """Assign one surface to a crossing, independently of feature order."""
+        if not self.tier:
+            return
+        import junctions
+        rows = {f:(s,p) for f,s,p,_ in network}
+        rank = {}
+        keys = {}
+        for f,(sp,p) in rows.items():
+            if sp.kind not in ('paved','cobble') or sp.link or f in excluded:
+                continue
+            key = self.material(f,sp,p)
+            if not key:
+                continue
+            keys[f] = key
+            rank[f] = (roads.LINE_RANK.get(sp.cls,1),round(sp.width,1))
+        # Keep a split crossing's opposite arms together. At equal class
+        # and width, use the same tie-break on both sides of the junction.
+        order = {}
+        for f in keys:
+            if f in order:
+                continue
+            group = {f}
+            todo = [f]
+            while todo:
+                for other in straight_of.get(todo.pop(),()):
+                    if other not in group and rank.get(other)==rank[f]:
+                        group.add(other)
+                        todo.append(other)
+            score = (*rank[f],any(keys[g]!='standard' for g in group),min(map(str,group)))
+            for g in group:
+                order[g] = score
+        levels = {score:i for i,score in enumerate(sorted(set(order.values())))}
+        self.priority = {f:levels[score] for f,score in order.items()}
+        self.levels = np.array([self.priority.get(f,len(levels)) for f,_,_,_ in network])
+        self.stems = {f:branches & keys.keys() for f,branches in stems_of.items() if f in keys}
+        # A side road can end on a vertex in the middle of an unsplit way.
+        # Native line priority only detects this for lower road classes.
+        if len(keys)>1:
+            ids = list(keys)
+            paths = [rows[f][1][:,:2] for f in ids]
+            low = np.array([p.min(0) for p in paths]) - junctions.NODE_TOL
+            high = np.array([p.max(0) for p in paths]) + junctions.NODE_TOL
+            for branch,path in zip(ids,paths):
+                for pt in path[[0,-1]]:
+                    if any(np.min(np.linalg.norm(rows[g][1][[0,-1],:2]-pt,axis=1))<.8
+                           for g in straight_of.get(branch,()) if g in keys):
+                        continue
+                    for i in np.flatnonzero(((low<=pt)&(pt<=high)).all(1)):
+                        f = ids[i]
+                        if f==branch or rank[f][0]!=rank[branch][0]:
+                            continue
+                        if (np.min(np.linalg.norm(paths[i][[0,-1]]-pt,axis=1))>rows[branch][0].width/2
+                                and roads._off_line(pt,paths[i])<=junctions.NODE_TOL):
+                            self.stems.setdefault(f,set()).add(branch)
+        self.parents = {}
+        for f,branches in self.stems.items():
+            for branch in branches:
+                self.parents.setdefault(branch,set()).add(f)
+        # Disable end fades only at actual, matching continuations.
+        # Neither the tile edge nor an unrelated road counts as a join.
+        for f,key in keys.items():
+            if key=='standard':
+                continue
+            ends = rows[f][1][[0,-1],:2]
+            linked = np.zeros(2,bool)
+            for other in straight_of.get(f,()):
+                if other not in keys or keys[other].rstrip('2')!=key.rstrip('2'):
+                    continue
+                p = rows[other][1][[0,-1],:2]
+                linked |= (np.linalg.norm(ends[:,None]-p,axis=2)<=junctions.NODE_TOL*1.5).any(1)
+            self.joined[f] = linked
+
+    def surface_mask(self,tr,straight_of,fid):
+        keep = tr.mask(straight_of,fid,tr.fids!=fid)
+        if fid not in self.priority:
+            return keep
+        # The higher-ranked carriageway runs through. At T junctions the
+        # stem always yields, including two streets of the same class.
+        mask = tr.mask(self.stems,fid,self.levels>=self.priority[fid])
+        if fid in self.parents:
+            for other in self.parents[fid]:
+                mask[tr.index[other]] = True
+        return keep & mask
 
     def material(self,fid,spec,points):
         if not self.tier:
@@ -199,6 +290,12 @@ class Tile:
                 roll = adjusted(self.cc,float(lat),float(lon),roll,outer)
         key = select(spec,raw,quality,self.tier,outer,
                      roll,furniture._h01(source,'repairs'))
+        if self.cc=='TJ' and self.tier>=2:
+            import tjpavement
+            key=tjpavement.select(self.frame,points,spec,source,key,quality,roll)
+        if self.cc=='UZ' and self.tier>=2:
+            import uzpavement
+            key=uzpavement.select(self.frame,points,spec,source,key,quality,roll,raw)
         self.selected[fid] = key
         return key
 
@@ -220,7 +317,8 @@ class Tile:
         if width<2.2 or not np.isfinite(width):
             return None
         length = furniture._arclen(pts)
-        if length[-1]<7:
+        joined = self.joined.get(fid,(False,False))
+        if length[-1]<7 and not (all(joined) and length[-1]>=1.):
             return None
         # Standard asphalt belongs to the base renderer. Keep sites for the
         # small details without laying another translucent road over it.
@@ -234,7 +332,7 @@ class Tile:
         pieces = roads.clip_polyline(np.column_stack((pts[:,:3],length)),x-12,y-12,X+12,Y+12)
         if not pieces:
             return None
-        keep = tr.mask(straight_of,fid,tr.fids!=fid)
+        keep = self.surface_mask(tr,straight_of,fid)
         cuts = roads._RoadCuts(tr,keep,tr.half+.35)
         stone = key in ('setts','cobbles','pavers')
         repeats = max(1,round(width/(4.6 if stone else 6.6)))
@@ -242,7 +340,9 @@ class Tile:
         tl = round(tl,3)
         start = len(self.chunks)
         for piece in pieces:
-            for run in roads.cut_outside(piece,cuts,1.8,5.):
+            for run in roads.cut_outside(piece,cuts,.75,1. if all(joined) else 5.):
+                fade_start = not (joined[0] and run[0,3]<.01)
+                fade_end = not (joined[1] and length[-1]-run[-1,3]<.01)
                 for variant,band in stretches(run,key,tl,fid):
                     if len(band)<2 or band[-1,3]-band[0,3]<.002:
                         continue
@@ -250,7 +350,7 @@ class Tile:
                     ch = roads._chunk(look,width,roads.densify(roads.simplify(band[:,:3])))
                     ch.update(wear=1,tu=repeats,s0=round(float(band[0,3]),3),s1=round(float(band[-1,3]),3),
                               slen=round(float(run[-1,3]-run[0,3]),3),feather=0,
-                              rs_origin=round(float(run[0,3]),3),fends=[1,1],fend_m=6.)
+                              rs_origin=round(float(run[0,3]),3),fends=[int(fade_start),int(fade_end)],fend_m=6.)
                     self.chunks.append(ch)
         if start==len(self.chunks):
             return None
@@ -263,10 +363,14 @@ class Tile:
         return key
 
 
-def faded(ex,key,spec):
+def faded(ex,key,spec,cc=None):
     # Keep native high-contrast separators on through streets. Only distress
     # some centre dashes on worn, lower-speed two-lane roads.
-    if key not in AGED or spec.cls in MAJOR or roads.lane_layout(spec)[1]>2:
+    if cc=='UZ' and key in ('weathered','repaired','poor','poor2'):
+        return [(dict(look,m='bne_rs_worn',layer='mark') if look.get('kind') in ('centre','lane')
+                 and look.get('dash') and look['m']=='line_white' else look,width,pts) for look,width,pts in ex]
+    weathered=cc=='TJ' and key=='weathered' and spec.cls in ('secondary','tertiary')
+    if (key not in AGED and not weathered) or spec.cls in MAJOR or roads.lane_layout(spec)[1]>2:
         return ex
     return [(dict(look,m='bne_rs_worn',layer='mark') if look.get('kind')=='centre' and look.get('dash')
              and look['m']=='line_white' else look,width,pts) for look,width,pts in ex]

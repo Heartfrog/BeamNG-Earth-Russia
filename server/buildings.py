@@ -38,7 +38,10 @@ import pale
 import business
 import bishkek,osh,issyk
 import kyrgyzstan as kg
-import kzindustry,kzculture,almaty,astana,kazakhstan as kz
+import tajikistan as tj
+import uzbekistan as uz,tashkent,silkroad,fergana,aral
+import dushanbe,sughd,pamir
+import tjindustry,kzindustry,kzculture,almaty,astana,kazakhstan as kz
 import azoil,azculture,baku,azerbaijan,amculture,amheritage,armenia,gecoast,geheritage,derelict,arcade,works,heritage,russian,streetkit,ruhomes,belarus,ukraine
 import village
 import parish
@@ -163,7 +166,7 @@ MATERIALS = (FACADE, SHOP, OFFICE, ROOF_FLAT, ROOF_SLATE, ROOF_SHINGLE, SIDING, 
              STONE, MARBLE, BRICK_WALL, CONCRETE, SKY_WALL, LANDMARK_IRON, LANDMARK_STONE, LANDMARK_LAMP,
              LANDMARK_FLOODLIT, LANDMARK_DIAL) + francehouses.MATERIALS + (GLASSHOUSE, ROOF_TILES, LOBBY, ROOF_SLATE_ROUND,
                                                                   ROOF_SLATE_DARK, ROOF_WOOD, STONE_RUBBLE, CINDER,
-                                                                  SKY_WALL_DAY, ROOF_CORRUGATED) + ps5.MATS + (village.MAT,yards.MAT,metro.MAT,pale.MAT,business.MAT,arcade.MAT,works.MAT,heritage.MAT,russian.MAT,streetkit.MAT,ruhomes.MAT,"bne_village_verge","bne_estate",ukraine.FOLK,derelict.MAT,russian.gehomes.MAT,geheritage.MAT,gecoast.MAT,"bne_ge_roads",armenia.MAT,amheritage.MAT,amculture.MAT,"bne_am_street",azerbaijan.MAT,baku.MAT,azculture.MAT,azoil.art.MAT,"bne_az_street",kz.MAT,astana.MAT,almaty.MAT,kzculture.MAT,"bne_kz_highways","bne_kz_street",kg.MAT,bishkek.art.MAT,osh.art.MAT,issyk.art.MAT)
+                                                                  SKY_WALL_DAY, ROOF_CORRUGATED) + ps5.MATS + (village.MAT,yards.MAT,metro.MAT,pale.MAT,business.MAT,arcade.MAT,works.MAT,heritage.MAT,russian.MAT,streetkit.MAT,ruhomes.MAT,"bne_village_verge","bne_estate",ukraine.FOLK,derelict.MAT,russian.gehomes.MAT,geheritage.MAT,gecoast.MAT,"bne_ge_roads",armenia.MAT,amheritage.MAT,amculture.MAT,"bne_am_street",azerbaijan.MAT,baku.MAT,azculture.MAT,azoil.art.MAT,"bne_az_street",kz.MAT,astana.MAT,almaty.MAT,kzculture.MAT,"bne_kz_highways","bne_kz_street",kg.MAT,bishkek.art.MAT,osh.art.MAT,issyk.art.MAT,"bne_kg_highways","bne_kg_street",tj.MAT,dushanbe.art.MAT,sughd.art.MAT,pamir.art.MAT,"bne_tj_highways","bne_tj_street",uz.MAT,uz.ART,tashkent.art.MAT,silkroad.art.MAT,fergana.art.MAT,aral.art.MAT,"bne_uz_highways","bne_uz_street")
 LOOKS = {
     "bne_bridge_steel": (METALWALL, (0.50, 0.52, 0.54)),
     "bne_marble": (MARBLE, (1.0, 1.0, 1.0)),
@@ -890,7 +893,7 @@ class Spec:
     """What is built for one footprint (decided by plan())."""
     __slots__ = ("ring", "floors", "floor_h", "height", "roof", "roof_mat", "facade", "band", "shop", "plain", "min_h", "wall", "door", "windows", "front", "steeple", "stoop",
                  "sign", "porch", "cls", "seed", "deck", "pitch", "portal", "gring", "ship", "fr_house", "across", "hi",
-                 "roof_h", "hf", "holes", "skel", "skel_cap", "tank", "street", "slope_dir", "ml", "eave", "pp", "ps_yard", "historic", "ru_zone", "ru_site", "street_ads", "ru_older", "rural", "estate_entry", "decay", "ge_city", "ge_year", "ge_form", "am_zone", "am_residential", "am_pitch", "am_core", "am_commercial", "am_form", "az_zone", "az_residential", "az_pitch", "az_form", "az_culture", "az_industry", "kz_zone", "kz_residential", "kz_pitch", "kz_rural", "kz_form", "kz_local", "kz_foothill", "kz_culture", "kz_industry", "kg_zone", "kg_residential", "kg_pitch", "kg_rural", "kg_local", "kg_suburb", "kg_lake")
+                 "roof_h", "hf", "holes", "skel", "skel_cap", "tank", "street", "slope_dir", "ml", "eave", "pp", "ps_yard", "historic", "ru_zone", "ru_site", "street_ads", "ru_older", "rural", "estate_entry", "decay", "ge_city", "ge_year", "ge_form", "am_zone", "am_residential", "am_pitch", "am_core", "am_commercial", "am_form", "az_zone", "az_residential", "az_pitch", "az_form", "az_culture", "az_industry", "kz_zone", "kz_residential", "kz_pitch", "kz_rural", "kz_form", "kz_local", "kz_foothill", "kz_culture", "kz_industry", "kg_zone", "kg_residential", "kg_pitch", "kg_rural", "kg_local", "kg_suburb", "kg_lake", "tj_zone", "tj_residential", "tj_pitch", "tj_rural", "tj_mixed", "tj_form", "tj_north", "pam_use", "tj_industry", "uz_zone", "uz_residential", "uz_pitch", "uz_rural", "uz_mixed", "uz_form", "uz_silk", "uz_district", "uz_ramp", "uz_farm", "uz_hall")
 
     def __init__(self, **kw):
         for k in self.__slots__:
@@ -1363,6 +1366,14 @@ def plan(ring, attrs, neighbours=0, lat=None, lon=None, look=None, town=False, d
         elif issyk.east(ky,kx) and (stay:=issyk.use(cls,attrs,ky,kx,area)):
             nf=issyk.floors(stay,area)
             floor_h=3.22
+        else:
+            ty,tx=attrs.get('_tj_xy',(lat,lon))
+            if ty and 38.46<ty<38.69 and tj.zone(ty,tx)=='Dushanbe':
+                nf=dushanbe.floors(cls,area,seed)
+            elif tashkent.inside(*attrs.get('_uz_xy',(lat,lon))):
+                nf=tashkent.floors(cls,area,seed)
+            elif ty and 36.65<ty<39.49 and 70.24<tx<75.18:
+                nf=pamir.infer(cls,attrs,area,ty,tx)
     if h is None and nf is None:
         if shed:
             nf = 1
@@ -1806,7 +1817,22 @@ def plan(ring, attrs, neighbours=0, lat=None, lon=None, look=None, town=False, d
                 skel_cap=skel_cap, slope_dir=_slope_dir(roof, attrs.get("roof_direction")), eave=eave)
     if skel:
         spec.pitch = skel_pitch
+    if ps5.MODE=='russia' and not part and not attrs.get('_parts_drawn') and not ru_site:
+        ty,tx=attrs.get('_tj_xy',(lat,lon))
+        if ty and 39.1<ty<41.2 and 67.2<tx<71.2 and tj.zone(ty,tx) in sughd.ZONES:
+            sughd.assign(spec,attrs,ty,tx,area,oriented_box)
     if ps5.MODE=='russia' and not ru_site and not part and not attrs.get('_parts_drawn') and not church:
+        ty,tx=attrs.get('_tj_xy',(lat,lon))
+        if ty and 38.46<ty<38.69 and tj.zone(ty,tx)=='Dushanbe':
+            dushanbe.assign(spec,attrs,area,oriented_box)
+        if tashkent.inside(*attrs.get('_uz_xy',(lat,lon))):
+            tashkent.assign(spec,attrs,area,oriented_box)
+        silkroad.assign(spec,attrs,area,oriented_box,*attrs.get('_uz_xy',(lat,lon)))
+        fergana.assign(spec,attrs,area,oriented_box,*attrs.get('_uz_xy',(lat,lon)))
+        uy,ux=attrs.get('_uz_xy',(lat,lon))
+        if uy and 36.9<uy<45.7 and 55.9<ux<73.3:
+            import uzindustry
+            uzindustry.assign(spec,attrs,area,oriented_box,uy,ux)
         ky,kx=attrs.get('_kg_xy',(lat,lon))
         if kg.zone(ky,kx) in bishkek.ZONES:
             spec.kg_local=bishkek.assign(spec,attrs,ky,kx,area)
@@ -1832,6 +1858,23 @@ def plan(ring, attrs, neighbours=0, lat=None, lon=None, look=None, town=False, d
                 if azerbaijan.zone(by,bx)=='Baku':
                     baku.assign(spec,attrs,by,bx,area,built)
             if attrs.get('subtype')!='commercial' and not attrs.get('_am_faith'):
+                ty,tx=attrs.get('_tj_xy',(lat,lon))
+                spec.uz_zone=uz.zone(*attrs.get('_uz_xy',(lat,lon)))
+                if spec.uz_zone:
+                    spec.uz_mixed=attrs.get('subtype')=='mixed_use' or cls in ('mixed_use','residential_commercial')
+                    spec.uz_residential=spec.uz_mixed or attrs.get('subtype')=='residential'
+                    if spec.uz_zone=='Fergana' and neighbours>=3 and 57<=area<=248 and spec.floors in (1,2) and not spec.uz_farm and not spec.uz_silk:
+                        spec.uz_residential=True
+                    spec.uz_pitch=not attrs.get('roof_shape') and not attrs.get('height')
+                    spec.uz_rural=not dense and neighbours<3 and (cover is None or cover<.105)
+                    if spec.uz_zone in uz.DESERT and spec.floors in (1,2) and not attrs.get('roof_shape') and not spec.uz_farm and cls in armenia.GENERIC|armenia.HOME_CLASSES and armenia.seed(spec)%6:
+                        spec.roof='flat';spec.skel=spec.eave=None;spec.hf=False
+                spec.tj_zone=tj.zone(ty,tx)
+                if spec.tj_zone:
+                    spec.tj_mixed=attrs.get('subtype')=='mixed_use' or cls in ('mixed_use','residential_commercial')
+                    spec.tj_residential=spec.tj_mixed or attrs.get('subtype')=='residential'
+                    spec.tj_pitch=not attrs.get('roof_shape') and not attrs.get('height')
+                    spec.tj_rural=not dense and neighbours<3 and (cover is None or cover<.105)
                 spec.kg_zone='' if spec.kg_local else kg.zone(ky,kx)
                 if spec.kg_zone:
                     spec.kg_residential=attrs.get('subtype') in ('residential','mixed_use')
@@ -1868,6 +1911,15 @@ def plan(ring, attrs, neighbours=0, lat=None, lon=None, look=None, town=False, d
             spec.az_culture=azculture.select(spec,culture,oriented_box(ring),area,region)
             spec.az_form=spec.az_zone=''
             if spec.az_culture:
+                spec.roof='flat';spec.hf=False;spec.skel=None;spec.eave=None
+    if ps5.MODE=='russia' and not part and not attrs.get('_parts_drawn') and not ru_site and not church:
+        ty,tx=attrs.get('_tj_xy',(lat,lon))
+        if ty and 36.65<ty<39.49 and 70.24<tx<75.18:
+            pamir.assign(spec,attrs,area,ty,tx,oriented_box)
+        if tj.zone(ty,tx):
+            spec.tj_industry=tjindustry.building(spec,attrs,area,oriented_box(ring),ty,tx)
+            if spec.tj_industry:
+                spec.tj_zone=''
                 spec.roof='flat';spec.hf=False;spec.skel=None;spec.eave=None
     if ps5.MODE=='russia' and not part and not attrs.get('_parts_drawn') and kz.zone(lat,lon):
         kzculture.assign(spec,attrs,area,oriented_box,lat,lon)
@@ -3541,13 +3593,55 @@ def build(specs_and_ground, lite=False):
             continue
         z0 = gmin - (SKIRT_LITE_M if lite else SKIRT_M) if mh <= 0.5 else base_z(spec, gmin, gmax) + mh
         z_eave = base_z(spec, gmin, gmax) + mh + spec.height
+        if pamir.active(spec,gmin,gmax):
+            if spec.pam_use=='felt':
+                issyk.art.single(m,spec,oriented_box(spec.ring),z0,gmax,lite,MATERIALS)
+            else:
+                if spec.ps_yard is not None:tj.courtyard(m,spec,gmin,lite,MATERIALS)
+                pamir.art.building(m,spec,ring,oriented_box(ring),gmin,gmax,lite,MATERIALS)
+            continue
+        if fergana.active(spec,gmin,gmax):
+            fergana.art.model(m,spec,oriented_box,gmin,gmax,lite,MATERIALS)
+            continue
+        if silkroad.active(spec,gmin,gmax):
+            if spec.uz_silk in silkroad.STREET:
+                silkroad.art.shops(m,spec,ring,z0,z_eave,lite,MATERIALS)
+                _roof(m,spec,ring,z_eave,mat_idx,lite)
+            else:silkroad.art.model(m,spec,oriented_box,gmin,gmax,lite,MATERIALS)
+            continue
+        if sughd.active(spec,gmin,gmax):
+            if spec.tj_north in sughd.SHOPS:
+                sughd.art.shops(m,spec,ring,z0,z_eave,lite,MATERIALS)
+                _roof(m,spec,ring,z_eave,mat_idx,lite)
+                sughd.art.roof(m,spec,oriented_box(ring),z_eave,lite,MATERIALS)
+            else:sughd.art.model(m,spec,oriented_box,gmin,gmax,lite,MATERIALS)
+            continue
+        if spec.uz_form in tashkent.SITES:
+            tashkent.art.landmark(m,spec,gmin,lite,MATERIALS)
+            continue
+        if tashkent.active(spec,gmin,gmax):
+            tashkent.art.city(m,spec,ring,z0,z_eave-spec.height,lite,MATERIALS)
+            _roof(m,spec,ring,z_eave,mat_idx,lite)
+            tashkent.art.roof(m,spec,oriented_box(ring),z_eave,lite,MATERIALS)
+            continue
+        if spec.tj_form in dushanbe.SITES:
+            dushanbe.art.landmark(m,spec,gmin,lite,MATERIALS)
+            continue
+        if dushanbe.active(spec,gmin,gmax):
+            dushanbe.art.city(m,spec,ring,z0,z_eave-spec.height,lite,MATERIALS)
+            _roof(m,spec,ring,z_eave,mat_idx,lite)
+            dushanbe.art.roof_detail(m,spec,oriented_box(ring),z_eave,lite,MATERIALS)
+            continue
+        if spec.tj_industry and not (spec.portal or spec.holes or spec.min_h):
+            tjindustry.render(m,spec,gmin,gmax,lite,MATERIALS)
+            continue
         if spec.kz_industry and not (spec.portal or spec.holes or spec.min_h):
             kzindustry.render(m,spec,gmin,gmax,lite,MATERIALS)
             continue
         if spec.az_industry and not (spec.portal or spec.holes or spec.min_h):
             azoil.render(m,spec,oriented_box(spec.ring),gmin,gmax,lite,MATERIALS)
             continue
-        if spec.kg_local=='felt' and issyk.active(spec,gmin,gmax):
+        if (spec.kg_local=='felt' and issyk.active(spec,gmin,gmax)) or (spec.pam_use=='felt' and pamir.active(spec,gmin,gmax)):
             issyk.art.single(m,spec,oriented_box(spec.ring),z0,gmax,lite,MATERIALS)
             continue
         if osh.special(spec,gmin,gmax):
@@ -3588,6 +3682,16 @@ def build(specs_and_ground, lite=False):
         if bishkek.active(spec,gmin,gmax):
             bishkek.art.draw(m,spec,ring,z0,z_eave,lite,MATERIALS)
             _roof(m,spec,ring,z_eave,mat_idx,lite)
+            continue
+        if spec.uz_zone and (kind:=uz.choose(spec,gmin,gmax)):
+            if spec.ps_yard is not None:uz.courtyard(m,spec,gmin,lite,MATERIALS)
+            if not uz.draw(m,spec,ring,z0,z_eave,lite,MATERIALS,kind):
+                _roof(m,spec,ring,z_eave,mat_idx,lite)
+            continue
+        if spec.tj_zone and (kind:=tj.choose(spec,gmin,gmax)):
+            if spec.ps_yard is not None:tj.courtyard(m,spec,gmin,lite,MATERIALS)
+            if not tj.draw(m,spec,ring,z0,z_eave,lite,MATERIALS,kind):
+                _roof(m,spec,ring,z_eave,mat_idx,lite)
             continue
         if spec.kg_zone and (kind:=kg.choose(spec,gmin,gmax)):
             if spec.ps_yard is not None:kg.courtyard(m,spec,gmin,lite,MATERIALS)
@@ -3783,7 +3887,7 @@ def collision_mesh(specs_and_ground,stepped=False):
     zero = (0.0, 0.0)
     for spec, gmin, gmax in specs_and_ground:
         if spec.ps_yard is not None:
-            yards.collide(m,spec.ps_yard,gmin,tok,yards.wooden(spec))
+            yards.collide(m,spec.ps_yard,gmin,tok,yards.wooden(spec),uz.wall_height(spec) if spec.uz_zone else tj.wall_height(spec))
         if spec.fr_house:
             import francehouse_mesh
             francehouse_mesh.draw(m, spec, gmin, gmax, _Looks(spec.seed), collision=True)
@@ -3811,13 +3915,31 @@ def collision_mesh(specs_and_ground,stepped=False):
         mh = spec.min_h or 0.0
         z0 = gmin - FOUNDATION_M if mh <= 0.5 else base_z(spec, gmin, gmax) + mh
         z1 = base_z(spec, gmin, gmax) + mh + (spec.floor_h if spec.cls == "ship" else spec.height)  # (a ship: its deck)
+        if fergana.active(spec,gmin,gmax):
+            fergana.art.model(m,spec,oriented_box,gmin,gmax,True,MATERIALS,tok)
+            continue
+        if silkroad.active(spec,gmin,gmax) and spec.uz_silk not in silkroad.STREET:
+            silkroad.art.model(m,spec,oriented_box,gmin,gmax,True,MATERIALS,tok)
+            continue
+        if sughd.active(spec,gmin,gmax) and spec.tj_north not in sughd.SHOPS:
+            sughd.art.model(m,spec,oriented_box,gmin,gmax,True,MATERIALS,tok)
+            continue
+        if spec.uz_form in tashkent.SITES:
+            tashkent.art.landmark(m,spec,gmin,True,MATERIALS,tok)
+            continue
+        if spec.tj_form in dushanbe.SITES:
+            dushanbe.art.landmark(m,spec,gmin,True,MATERIALS,tok)
+            continue
+        if spec.tj_industry and not (spec.portal or spec.holes or spec.min_h):
+            tjindustry.render(m,spec,gmin,gmax,True,MATERIALS,tok)
+            continue
         if spec.kz_industry and not (spec.portal or spec.holes or spec.min_h):
             kzindustry.render(m,spec,gmin,gmax,True,MATERIALS,tok)
             continue
         if spec.az_industry and not (spec.portal or spec.holes or spec.min_h):
             azoil.render(m,spec,oriented_box(spec.ring),gmin,gmax,True,MATERIALS,tok)
             continue
-        if spec.kg_local=='felt' and issyk.active(spec,gmin,gmax):
+        if (spec.kg_local=='felt' and issyk.active(spec,gmin,gmax)) or (spec.pam_use=='felt' and pamir.active(spec,gmin,gmax)):
             issyk.art.single(m,spec,oriented_box(spec.ring),z0,gmax,True,MATERIALS,tok)
             continue
         if osh.special(spec,gmin,gmax):
@@ -6161,8 +6283,20 @@ def tile_buildings(frame, x0, y0, x1, y1, layers, elev, water=None, part_layers=
                 attrs.append(at)
                 looks.append(None)
                 mins.append(mh)
+    def regional_sites(items):
+        if ps5.MODE=='russia' and 43.775<ay<43.798 and 59.012<ax<59.046:
+            return aral.sites(items,frame,(x0,y0,x1,y1),own,elev,plan)
+        if ps5.MODE=='russia' and silkroad.near_city(ay,ax):
+            return silkroad.sites(items,frame,(x0,y0,x1,y1),own,elev,plan)
+        if ps5.MODE=='russia' and 41.28<ay<41.37 and 69.21<ax<69.31:
+            return tashkent.sites(items,frame,(x0,y0,x1,y1),own,elev,plan)
+        if ps5.MODE=='russia' and ((40.20<ay<40.35 and 69.52<ax<69.76) or (39.84<ay<39.98 and 68.89<ax<69.12)):
+            return sughd.sites(items,frame,(x0,y0,x1,y1),own,elev,plan)
+        if ps5.MODE=='russia' and 38.49<ay<38.67 and 68.65<ax<68.9:
+            return dushanbe.sites(items,frame,(x0,y0,x1,y1),own,elev,plan)
+        return items
     if not rings:
-        return []
+        return regional_sites([])
     # a quay structure alongside a moored ship: a low deck (its scanned height is the ship's flank). The ship may be
     # the next tile's: those are looked for only when this tile has water and a long thin candidate
     piers = [k_ for k_, (r, at) in enumerate(zip(rings, attrs)) if not at.get("ship") and not at.get("ml")
@@ -6185,7 +6319,7 @@ def tile_buildings(frame, x0, y0, x1, y1, layers, elev, water=None, part_layers=
                 rings, attrs = [rings[k_] for k_ in keep], [attrs[k_] for k_ in keep]
                 looks, mins = [looks[k_] for k_ in keep], [mins[k_] for k_ in keep]
                 if not rings:
-                    return []
+                    return regional_sites([])
     if len(rings) > 1:                  # the same building mapped twice: one of them (footprint_twins)
         rings, attrs, looks, mins = _drop_twins(rings, attrs, looks, mins)
     if bridges_xy or decks:             # a road bridge through a building: a passage (Tower Bridge's towers and gate)
@@ -6290,8 +6424,8 @@ def tile_buildings(frame, x0, y0, x1, y1, layers, elev, water=None, part_layers=
                       _fr_part=look is not None or mh > .5, _fr_neighbours=int(sh),
                       _fr_residential=bool(house_res[k]) if house_res is not None else False)
         if ps5.MODE=='russia' and 38.32<clat<41.94 and 44.65<clon<50.95 and i1-i0>=6:
-            ay,ax=la_all[i0:i1],lo_all[i0:i1]
-            at=dict(at,_az_xy=((ay.max()+ay.min())*.5,(ax.max()+ax.min())*.5))
+            az_y,az_x=la_all[i0:i1],lo_all[i0:i1]
+            at=dict(at,_az_xy=((az_y.max()+az_y.min())*.5,(az_x.max()+az_x.min())*.5))
         if ps5.MODE=='russia' and 38.32<clat<41.94 and 44.65<clon<50.95 and at.get('class') in azculture.PLAIN+('mosque','tower','monument','hotel'):
             site=azculture.match(la_all[i0:i1],lo_all[i0:i1])
             if site:at=dict(at,_az_site=site)
@@ -6309,6 +6443,20 @@ def tile_buildings(frame, x0, y0, x1, y1, layers, elev, water=None, part_layers=
             if site:at=dict(at,_kz_site=site)
         if ps5.MODE=='russia' and 40.5<clat<45.6 and 58.8<=clon<87.5:
             at=dict(at,_south_xy=(float(la_all[i0:i1].mean()),float(lo_all[i0:i1].mean())))
+        if ps5.MODE=='russia' and 36.85<clat<45.8 and 55.8<clon<73.4:
+            xy=float(la_all[i0:i1].mean()),float(lo_all[i0:i1].mean())
+            if uz.zone(*xy) and not uz.inside(la_all[i0:i1],lo_all[i0:i1]):xy=(None,None)
+            at=dict(at,_uz_xy=xy)
+        if ps5.MODE=='russia' and 36.4<clat<41.3 and 67.1<clon<75.4:
+            xy=float(la_all[i0:i1].mean()),float(lo_all[i0:i1].mean())
+            if tj.zone(*xy) and not tj.inside(la_all[i0:i1],lo_all[i0:i1]):xy=(None,None)
+            at=dict(at,_tj_xy=xy)
+            if look is None and tj.zone(*xy) in sughd.ZONES:
+                tag=sughd.match(la_all[i0:i1],lo_all[i0:i1])
+                if tag:at['_sughd']=tag
+            elif look is None and tj.zone(*xy) in tj.PAMIR:
+                tag=pamir.match(la_all[i0:i1],lo_all[i0:i1])
+                if tag:at['_pam_site']=tag
         if ps5.MODE=='russia' and 39.0<clat<43.4 and 69.0<clon<80.6:
             # Near a border the tile centre can be in another country.
             xy=float(la_all[i0:i1].mean()),float(lo_all[i0:i1].mean())
@@ -6381,7 +6529,7 @@ def tile_buildings(frame, x0, y0, x1, y1, layers, elev, water=None, part_layers=
             passages = (np.ascontiguousarray(np.concatenate(tun_passages[0]), np.float64),
                         np.ascontiguousarray(np.concatenate(tun_passages[1]), np.float64))
         out = road_clearance(out, carriageways, frame, x0, y0, elev, clear_stats, passages=passages)
-    return out
+    return regional_sites(out)
 
 
 # Toll plazas (the user's report at the Golden Gate Bridge, 2026-10-21: "Toll booths need work. west coast has one,
@@ -6501,7 +6649,11 @@ def collider_boxes(items, x0, y0):
     out = []
     for spec, gmin, gmax in items:
         if spec.ps_yard is not None:
-            out.extend(yards.guard_boxes(spec.ps_yard,gmin,x0,y0,yards.wooden(spec)))
+            out.extend(yards.guard_boxes(spec.ps_yard,gmin,x0,y0,yards.wooden(spec),uz.wall_height(spec) if spec.uz_zone else tj.wall_height(spec)))
+        if fergana.active(spec,gmin,gmax):continue
+        if silkroad.active(spec,gmin,gmax) and spec.uz_silk not in silkroad.STREET:
+            # Open passages and courtyards must not suppress the tile collision mesh.
+            continue
         if deck_plan(spec, gmin, gmax) is not None:     # an open parking deck: driven into on purpose
             continue
         if spec.ru_site and ps5.MODE=="russia" and spec.cls in ("crane","gantry_crane","port_crane") and russian.choose(spec,gmin,gmax)=="crane":continue
@@ -6510,7 +6662,7 @@ def collider_boxes(items, x0, y0):
         r = spec.ring
         out.append([round(float(r[:, 0].min() + x0), 2), round(float(r[:, 1].min() + y0), 2),
                     round(gmin - FOUNDATION_M, 2), round(float(r[:, 0].max() + x0), 2),
-                    round(float(r[:, 1].max() + y0), 2), round(gmax + (max(spec.height+6,kzindustry.SIZES[spec.kz_industry][2]+3 if spec.kz_industry else 0,70 if spec.kz_culture or spec.kg_local in osh.art.SPECIAL else 0,75 if spec.az_culture else 0,amculture.HEIGHTS.get(spec.am_form,0),{'compound':20.,'cathedral':51.,'monastery':32.,'stone_mosque':24.,'timber_mosque':24.}.get(spec.ge_form,0.))), 2)])
+                    round(float(r[:, 1].max() + y0), 2), round(gmax + (max(spec.height+6,tjindustry.SIZES[spec.tj_industry][2]+3 if spec.tj_industry else 0,kzindustry.SIZES[spec.kz_industry][2]+3 if spec.kz_industry else 0,70 if spec.kz_culture or spec.kg_local in osh.art.SPECIAL else 0,75 if spec.az_culture else 0,amculture.HEIGHTS.get(spec.am_form,0),{'compound':20.,'cathedral':51.,'monastery':32.,'stone_mosque':24.,'timber_mosque':24.}.get(spec.ge_form,0.))), 2)])
     return out
 
 
@@ -6544,6 +6696,9 @@ def write(path, mesh, collision_only=False):
     A list of meshes (build_parts' without lite meshes: a far tile's, a pack's, a skyline's): one shape, each mesh its
     own object (cdae.encode's parts: under the engine's 16-bit indices each)."""
     import cdae
+    if ps5.MODE=='russia' and not collision_only:
+        import nightwindows
+        mesh=nightwindows.select(mesh)
     if isinstance(mesh, list):
         if len(mesh) > 1:
             if collision_only or any(len(m) > 6 and m[6] is not None for m in mesh):
@@ -6638,7 +6793,7 @@ DRIVEWAY_W = 3.2            # m
 DRIVEWAY = {"m": "road_asphalt_2lane", "tl": 11.0, "p": 19}     # a road tile chunk's look (roads.LOOK)
 
 
-def doors(items, lines, x0, y0, drives=None, infer_fences=True, bands=None, ps_frame=None, ps_box=None):
+def doors(items, lines, x0, y0, drives=None, infer_fences=True, bands=None, ps_frame=None, ps_box=None, uz_neighbours=(), uz_walks=()):
     """Prop rows (trees.lua rows, group "door") of a front door per house: on the wall whose middle is
     nearest a road and faces it, a row house's to one side, others' in the middle. lines: [(centreline
     (k, 2) in the anchor frame, half width[, class, urban])]. A building close to an urban main street gets
@@ -6691,7 +6846,7 @@ def doors(items, lines, x0, y0, drives=None, infer_fences=True, bands=None, ps_f
         small = village.choose(spec,gmin,gmax) if ps_active else None
         garage_row = ps_active and yards.is_garage(spec,gmin,gmax)
         fitted = garage_row or small is not None or (ps_active and (ps5.eligible(spec,gmin,gmax) or pale.choose(spec,gmin,gmax) is not None or business.choose(spec,gmin,gmax) is not None or arcade.choose(spec,gmin,gmax) is not None or works.choose(spec,gmin,gmax) is not None or heritage.choose(spec,gmin,gmax) or russian.choose(spec,gmin,gmax)))
-        if spec.kz_industry or spec.az_industry or osh.special(spec,gmin,gmax) or kzculture.eligible(spec,gmin,gmax) or amculture.eligible(spec,gmin,gmax):continue
+        if spec.tj_industry or spec.kz_industry or spec.az_industry or osh.special(spec,gmin,gmax) or kzculture.eligible(spec,gmin,gmax) or amculture.eligible(spec,gmin,gmax):continue
         if azculture.eligible(spec,gmin,gmax):
             if spec.az_culture in azculture.INNS:
                 c,u,w,h=oriented_box(spec.ring)
@@ -6704,10 +6859,21 @@ def doors(items, lines, x0, y0, drives=None, infer_fences=True, bands=None, ps_f
             continue
         am_home=spec.am_zone and (amheritage.choose(spec,gmin,gmax) or armenia.choose(spec,gmin,gmax))
         az_home=(spec.az_form and baku.style(spec,gmin,gmax)) or (spec.az_zone and azerbaijan.choose(spec,gmin,gmax))
-        if astana.active(spec,gmin,gmax):continue
+        if astana.active(spec,gmin,gmax) or dushanbe.active(spec,gmin,gmax) or tashkent.active(spec,gmin,gmax):continue
+        if fergana.active(spec,gmin,gmax):continue
+        silk_shop=silkroad.active(spec,gmin,gmax) and spec.uz_silk in silkroad.STREET
+        if silkroad.active(spec,gmin,gmax) and not silk_shop:continue
+        north_shop=silk_shop or (sughd.active(spec,gmin,gmax) and spec.tj_north in sughd.SHOPS)
+        if sughd.active(spec,gmin,gmax) and not north_shop:continue
+        if pamir.active(spec,gmin,gmax) and spec.pam_use not in ('chid','white'):
+            if spec.pam_use=='felt':continue
+            north_shop=True
+        if north_shop:storefront=True
+        uz_home=spec.uz_zone and uz.choose(spec,gmin,gmax)
+        tj_home=spec.tj_zone and tj.choose(spec,gmin,gmax)
         kg_home=spec.kg_zone and kg.choose(spec,gmin,gmax)
         kz_home=spec.kz_zone and kz.choose(spec,gmin,gmax)
-        if no_door and not storefront and not fitted and not am_home and not az_home and not kz_home and not kg_home and not issyk.active(spec,gmin,gmax) and not osh.shop(spec,gmin,gmax) and not bishkek.active(spec,gmin,gmax) and not almaty.active(spec,gmin,gmax):
+        if no_door and not storefront and not fitted and not am_home and not az_home and not kz_home and not kg_home and not tj_home and not uz_home and not issyk.active(spec,gmin,gmax) and not osh.shop(spec,gmin,gmax) and not bishkek.active(spec,gmin,gmax) and not almaty.active(spec,gmin,gmax):
             continue
         ring = drawn_ring(spec) + np.array([x0, y0])
         best = None
@@ -6752,16 +6918,19 @@ def doors(items, lines, x0, y0, drives=None, infer_fences=True, bands=None, ps_f
             continue
         _, a, d, Le, out, edge, on_main, kseg = best
         regional_home=ps_active and russian.choose(spec,gmin,gmax)=='home'
-        if issyk.active(spec,gmin,gmax) or osh.shop(spec,gmin,gmax) or bishkek.active(spec,gmin,gmax) or almaty.active(spec,gmin,gmax):
+        if north_shop or issyk.active(spec,gmin,gmax) or osh.shop(spec,gmin,gmax) or bishkek.active(spec,gmin,gmax) or almaty.active(spec,gmin,gmax):
             spec.front=edge
             continue
-        if az_home or kz_home or kg_home:
+        if uz_home:
             spec.front=edge
-            if ((kg_home in kg.HOUSES or kz_home in kz.HOUSES or (not spec.az_form and az_home in azerbaijan.HOUSES)) and infer_fences and ps_frame is not None and not spec.shop
+            continue
+        if az_home or kz_home or kg_home or tj_home:
+            spec.front=edge
+            if ((tj_home in tj.HOUSES or kg_home in kg.HOUSES or kz_home in kz.HOUSES or (not spec.az_form and az_home in azerbaijan.HOUSES)) and infer_fences and ps_frame is not None and not spec.shop
                     and not on_main and not SMAJOR[kseg] and not SMINOR[kseg] and gmax-gmin<1.1):
                 origin=np.array([x0,y0])
                 yards.place(spec,a,d,Le,kseg,A,B,D,L2,SHALF,origin,others,used_yards,bands,fast._ef,False)
-                if spec.ps_yard and not azerbaijan.in_country(ps_frame,origin,spec.ps_yard,'KG' if kg_home else 'KZ' if kz_home else 'AZ'):
+                if spec.ps_yard and not azerbaijan.in_country(ps_frame,origin,spec.ps_yard,'TJ' if tj_home else 'KG' if kg_home else 'KZ' if kz_home else 'AZ'):
                     spec.ps_yard=None
                     used_yards.pop()
             continue
@@ -6834,6 +7003,11 @@ def doors(items, lines, x0, y0, drives=None, infer_fences=True, bands=None, ps_f
         rows.append([G_DOOR, round(float(p[0]), 2), round(float(p[1]), 2), round(base, 2),
                      round(math.degrees(dmath.atan2(d[1], d[0])) % 360.0, 1), 1.0, 2.2,
                      round(_hash01(spec.seed, "dv"), 3)])
+    if infer_fences and ps_frame is not None and any(s.uz_zone for s,_,_ in items):
+        import mahalla
+        streets=np.array([r is not None for r in rural_segments])&~SMAJOR&~SMINOR
+        mahalla.plan(items,ps_frame,np.array([x0,y0]),ps_box,A,B,D,L2,SHALF,streets,bands,
+                     fast._ef,uz_neighbours,drives,uz_walks)
     return rows
 
 
@@ -7513,7 +7687,7 @@ def tile_models(frame, tx, ty, cache_dir):
     return custom
 
 
-def near_rings(frame, tx, ty, md, margin=2.0, skip=frozenset(), city_classes=None):
+def near_rings(frame, tx, ty, md, margin=2.0, skip=frozenset(), city_classes=None, lots=None):
     """The outer rings (k, 2) in the anchor frame of every building of the map within margin m of road tile (tx, ty):
     its own and its neighbours' (road_tile_items has only the ones whose centre is in it). skip: ids left out.
     city_classes selects mapped urban facades on both sides of a geotile boundary."""
@@ -7550,6 +7724,15 @@ def near_rings(frame, tx, ty, md, margin=2.0, skip=frozenset(), city_classes=Non
             for part in f.parts(i):
                 if len(part) and len(part[0]) >= 3:
                     rings.append(part[0])
+                    if lots is not None:
+                        def field(key):
+                            col=f.attrs.get(key)
+                            return col[i] if col is not None else None
+                        residential=field('class') in armenia.GENERIC|armenia.HOME_CLASSES
+                        try:low=float(field('num_floors') or 0)
+                        except (TypeError,ValueError):low=0.
+                        lots.append(residential and field('subtype') in (None,'','residential','unknown')
+                                    and (not np.isfinite(low) or low<=2))
         if rings:
             out += mapgeom.enu_rings(f, frame, rings)
     return out
@@ -7930,8 +8113,8 @@ def road_tile(
         items = _suppress_under_models(items, radii, x0, y0)
     if props is not None and lines:
         props.extend(doors(items, lines, x0, y0, ps_frame=frame,ps_box=(x0,y0,x1,y1)))
-    if ps5.MODE=='russia' and any((s.kz_zone or s.kg_zone) and s.ps_yard for s,_,_ in items):
-        yards.elevations([item for item in items if item[0].kz_zone or item[0].kg_zone],frame,x0,y0,ground)
+    if ps5.MODE=='russia' and any((s.kz_zone or s.kg_zone or s.tj_zone or s.uz_zone) and s.ps_yard for s,_,_ in items):
+        yards.elevations([item for item in items if item[0].kz_zone or item[0].kg_zone or item[0].tj_zone or item[0].uz_zone],frame,x0,y0,ground)
     if ps5.MODE=='russia' and any(s.az_zone and s.ps_yard for s,_,_ in items):
         yards.elevations([item for item in items if item[0].az_zone],frame,x0,y0,ground,gardens_on=False)
     active = ps5.enabled(frame,x0,y0,(x0,y0,x1,y1))
@@ -7954,10 +8137,12 @@ def road_tile(
                 ps5.logging.getLogger("earthd.ps8").info("PS8: %d enclosed yards, %d churches on %s,%s",enclosed,churches,tx,ty)
             if nf or ng: ps5.logging.getLogger('earthd.ps7').info('PS7 yards: %d fences, %d garage footprints on %s,%s',nf,ng,tx,ty)
         plates=None
-        import azguides,kzguides
+        import azguides,kzguides,kgguides,tjguides,uzguides
+        # Shared traffic pictograms, matching the signstream exclusions.
+        kg_signs=ps5.MODE=='russia' and (kgguides.interior(frame,(x0,y0,x1,y1)) or tjguides.interior(frame,(x0,y0,x1,y1)) or uzguides.interior(frame,(x0,y0,x1,y1)))
         kz_signs=ps5.MODE=='russia' and kzguides.interior(frame,(x0,y0,x1,y1))
         az_signs=ps5.MODE=='russia' and azguides.interior(frame,(x0,y0,x1,y1))
-        if items and hasattr(md,'cache_dir') and (kz_signs or az_signs or (active and ps5.MODE=='russia' and streetkit.inside(frame,(x0,y0,x1,y1)))):
+        if items and hasattr(md,'cache_dir') and (kg_signs or kz_signs or az_signs or (active and ps5.MODE=='russia' and streetkit.inside(frame,(x0,y0,x1,y1)))):
             try:
                 import ruplates
                 plates=ruplates.Batch(md,frame,(x0,y0,x1,y1))
@@ -8013,7 +8198,7 @@ def road_tile(
     if ps5.MODE=='russia' and scenery is not None and not active:
         import amguides
         am_signs=amguides.interior(frame,(x0,y0,x1,y1))
-    if (active or am_signs or az_signs or kz_signs) and scenery is not None:
+    if (active or am_signs or az_signs or kz_signs or kg_signs) and scenery is not None:
         if ps5.MODE=='russia' and russian.tile_country(frame,(x0,y0,x1,y1))=='GE':
             import gelaundry
             washing=gelaundry.mesh(items,scenery,(x0,y0,x1,y1),Mesh,MATERIALS)
@@ -8021,7 +8206,7 @@ def road_tile(
         if sign_inputs is not None and md is not None and scenery[0]:
             import rusigns
             try:
-                signs=rusigns.tile(md,frame,roads.tile_bbox(tx,ty),ground,*sign_inputs,scenery[4],scenery[3],scenery[2],am=am_signs,az=az_signs,kz=kz_signs)
+                signs=rusigns.tile(md,frame,roads.tile_bbox(tx,ty),ground,*sign_inputs,scenery[4],scenery[3],scenery[2],am=am_signs,az=az_signs,kz=kz_signs,kg=kg_signs)
                 if signs is not None:
                     sign_mesh,positions=signs
                     meshes.append(sign_mesh)
@@ -8326,10 +8511,36 @@ def _sky_mesh(items, day=False):
     starts = []                 # each building's first vertex (the cuts between meshes: _cut_buildings)
     for spec, gmin, gmax in items:
         starts.append(m.n)
+        if fergana.active(spec,gmin,gmax):
+            fergana.art.model(m,spec,oriented_box,gmin,gmax,True,MATERIALS)
+            continue
+        if silkroad.active(spec,gmin,gmax) and spec.uz_silk not in silkroad.STREET:
+            silkroad.art.model(m,spec,oriented_box,gmin,gmax,True,MATERIALS)
+            continue
+        if sughd.active(spec,gmin,gmax) and spec.tj_north not in sughd.SHOPS:
+            sughd.art.model(m,spec,oriented_box,gmin,gmax,True,MATERIALS)
+            continue
+        if spec.pam_use!='felt' and pamir.active(spec,gmin,gmax):
+            a=pamir.art.Kit(True)
+            pamir.art.rooftop(a,spec,spec.ring,oriented_box(spec.ring),gmax+spec.height,spec.pam_use,armenia.seed(spec))
+            a.flush(m,MATERIALS)
+        if spec.uz_form in tashkent.SITES:
+            tashkent.art.landmark(m,spec,gmin,True,MATERIALS)
+            continue
+        if tashkent.active(spec,gmin,gmax):
+            tashkent.art.roof(m,spec,oriented_box(spec.ring),base_z(spec,gmin,gmax)+spec.height,True,MATERIALS)
+        if spec.tj_form in dushanbe.SITES:
+            dushanbe.art.landmark(m,spec,gmin,True,MATERIALS)
+            continue
+        if dushanbe.active(spec,gmin,gmax):
+            dushanbe.art.roof_detail(m,spec,oriented_box(spec.ring),base_z(spec,gmin,gmax)+spec.height,True,MATERIALS)
+        if spec.tj_industry:
+            tjindustry.render(m,spec,gmin,gmax,True,MATERIALS)
+            continue
         if spec.kz_industry:
             kzindustry.render(m,spec,gmin,gmax,True,MATERIALS)
             continue
-        if spec.kg_local=='felt' and issyk.active(spec,gmin,gmax):
+        if (spec.kg_local=='felt' and issyk.active(spec,gmin,gmax)) or (spec.pam_use=='felt' and pamir.active(spec,gmin,gmax)):
             issyk.art.single(m,spec,oriented_box(spec.ring),gmin-SKIRT_LITE_M,gmax,True,MATERIALS)
             continue
         if osh.special(spec,gmin,gmax):
@@ -8461,7 +8672,7 @@ def _sky_simplify(items, copy=False):
         if copy:
             spec = copymod.copy(spec)
         ring = np.asarray(spec.ring, np.float64)
-        if spec.kz_industry or spec.kz_culture or spec.kz_form or spec.az_culture or spec.az_form in baku.SITES:
+        if spec.uz_farm or spec.uz_silk or spec.uz_form or spec.tj_industry or spec.pam_use or spec.tj_north or spec.tj_form or spec.kz_industry or spec.kz_culture or spec.kz_form or spec.az_culture or spec.az_form in baku.SITES:
             out.append((spec,gmin,gmax))
             continue
         if len(ring) > 4 and abs(_area2(ring)) / 2 < SKY_BOX_AREA_M2:

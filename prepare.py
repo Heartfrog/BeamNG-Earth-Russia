@@ -7,6 +7,23 @@ RUN=ROOT/'.runtime'
 BASE='BeamNG.Earth-1.11.5-beta'
 SHA='a53f1684bae436d473dc218a38cf926d2fd031548525641bb7adf7ca30bf8f35'
 
+def stock_sign_hook(path):
+    """Allow the streaming layer to leave reviewed sign types to the regional mesh."""
+    text=path.read_text('utf8')
+    if '# Regional sign ownership v66' in text:
+        return
+    signature = 'def build_tile(md, frame, tx, ty, elev, context, decks=(), left_hand=False, mph=True, country=None):'
+    anchor = '    signs = supported(signs, sys_row)'
+    if text.count(signature)!=1 or text.count(anchor)!=1:
+        raise RuntimeError('Unexpected 1.11.5 road sign hooks')
+    text=text.replace(signature,signature[:-2]+', regional_rules=()):')
+    text=text.replace(anchor,"""    if regional_rules:
+        sys_row = dict(sys_row, off=set(sys_row.get("off",())) | set(regional_rules))
+"""+anchor)
+    compile(text,str(path),'exec')
+    path.write_bytes((text.rstrip()+'\n# Regional sign ownership v66\n').encode())
+
+
 def build():
     marker=RUN/'base-version'
     if not marker.exists() or marker.read_text()!=SHA:
@@ -54,6 +71,15 @@ def build():
     if "AS name_kk" not in localized:
         localized=(localized.replace("names.common['az'] AS name_az,", "names.common['az'] AS name_az, names.common['kk'] AS name_kk, names.common['ru'] AS name_ru,")
                    .replace('"name_az", "src_dataset"', '"name_az", "name_kk", "name_ru", "src_dataset"'))
+    if "AS name_ky" not in localized:
+        localized=(localized.replace("names.common['kk'] AS name_kk,", "names.common['kk'] AS name_kk, names.common['ky'] AS name_ky,")
+                   .replace('"name_kk", "name_ru", "src_dataset"', '"name_kk", "name_ky", "name_ru", "src_dataset"'))
+    if "AS name_tg" not in localized:
+        localized=(localized.replace("names.common['ky'] AS name_ky,", "names.common['ky'] AS name_ky, names.common['tg'] AS name_tg,")
+                   .replace('"name_ky", "name_ru", "src_dataset"', '"name_ky", "name_tg", "name_ru", "src_dataset"'))
+    if "AS name_uz" not in localized:
+        localized=(localized.replace("names.common['tg'] AS name_tg,", "names.common['tg'] AS name_tg, names.common['uz'] AS name_uz, names.common['kaa'] AS name_kaa,")
+                   .replace('"name_tg", "name_ru", "src_dataset"', '"name_tg", "name_uz", "name_kaa", "name_ru", "src_dataset"'))
     if localized!=source:data.write_text(localized,'utf8')
     # Town entry and exit plates share the base game's pole, shape and exit slash.
     entry=RUN/'server/townentry.py'
@@ -162,6 +188,150 @@ def build():
     if have and max(have)>=len(names):
         names=list(GROUPS[:max(have)+1])''')
         vegetation.write_text(patched,'utf8')
+    original=vegetation.read_text('utf8')
+    if 'kgland.landscape(' not in original:
+        patched=original
+        def kg_hook(old,new):
+            nonlocal patched
+            if patched.count(old)!=1:raise RuntimeError('Unsupported Kyrgyz vegetation hook '+old[:48])
+            patched=patched.replace(old,new)
+        kg_hook('azland=1,kzland=1)', 'azland=1,kzland=1,kgland=1)')
+        kg_hook('        near_water = np.zeros(h.shape, bool) if kz_region or', '''        kg_region=(lon1>69.1 and lon0<80.4 and lat1>39.1 and lat0<43.3
+                   and os.environ.get('BNE_PS_FLATS')=='russia')
+        near_water = np.zeros(h.shape, bool) if kg_region or kz_region or''')
+        # Both canopy hooks need the original pixel indices. KG only adjusts species and size.
+        anchor='        if kz_region:\n            import kzland'
+        kg_hook(anchor,'''        if kg_region:
+            import kgland
+            kg_heights=self._heights if self.dem is not None else None
+            kgland.canopy(tree,lcls,code,near_water[jj,ii],kg_heights)
+'''+anchor)
+        anchor='        if natural.VEG_ON:              # (the sources, natural.S_*'
+        kg_hook(anchor,'''        if kg_region:
+            planted,hedges=kgland.landscape(
+                bounds,None if getattr(self._tl,'short',False) else lu,chm,blocked,paved,road,orchard,vines,lc,
+                tree,scatter,edge,planted,hedges,rows,bales,kg_heights,near_water)
+'''+anchor)
+        anchor='        sandy = np.flatnonzero(free & (u < pr + pb)'
+        kg_hook(anchor,'''        if (lon1>69.1 and lon0<80.4 and lat1>39.1 and lat0<43.3
+                and os.environ.get('BNE_PS_FLATS')=='russia'):
+            import kgland
+            kgland.scatter_rates(lon,lat,cls,free,u,pb,pr)
+'''+anchor)
+        compile(patched,str(vegetation),'exec')
+        vegetation.write_text(patched,'utf8')
+    original=vegetation.read_text('utf8')
+    if 'pamirland.sparse(' not in original:
+        anchor='        if natural.VEG_ON:              # (the sources, natural.S_*'
+        if original.count(anchor)!=1:raise RuntimeError('Unsupported vegetation layer hook')
+        patched=original.replace('kzland=1,kgland=1)', 'kzland=1,kgland=1,pamir=1)')
+        patched=patched.replace(anchor,'''        if (lon1>70.24 and lon0<75.18 and lat1>36.65 and lat0<39.49
+                and os.environ.get('BNE_PS_FLATS')=='russia'):
+            import pamirland
+            scatter=pamirland.sparse(scatter,751)
+            edge=pamirland.sparse(edge,752)
+'''+anchor)
+        compile(patched,str(vegetation),'exec')
+        vegetation.write_text(patched,'utf8')
+    original=vegetation.read_text('utf8')
+    if 'tjland.landscape(' not in original:
+        patched=original
+        def tj_hook(old,new):
+            nonlocal patched
+            if patched.count(old)!=1:raise RuntimeError('Unsupported Tajik vegetation hook '+old[:48])
+            patched=patched.replace(old,new)
+        tj_hook('kgland=1,pamir=1)','kgland=1,pamir=1,tjland=1)')
+        anchor='        road_cells = []\n        clump_roads = []'
+        tj_hook(anchor,'''        tj_region=(lon1>67.2 and lon0<75.3 and lat1>36.5 and lat0<41.2
+                   and os.environ.get('BNE_PS_FLATS')=='russia')
+        if tj_region:
+            tj_water=np.zeros(h.shape,bool)
+            tj_stream=np.zeros(h.shape,bool)
+'''+anchor)
+        anchor='                road_cells.append(c2.layers.get("roads"))'
+        tj_hook(anchor,'''                if tj_region:
+                    _mask_near(c2.layers.get("water"),tj_water,chm,43.)
+                    _mask_near(c2.layers.get("water"),tj_stream,chm,2.)
+'''+anchor)
+        anchor='        if kg_region:\n            import kgland'
+        tj_hook(anchor,'''        if tj_region:
+            import tjland
+            tj_heights=self._heights if self.dem is not None else None
+            tjland.canopy(tree,lcls,code,tj_water[jj,ii],tj_heights)
+'''+anchor)
+        anchor='        if natural.VEG_ON:              # (the sources, natural.S_*'
+        tj_hook(anchor,'''        if tj_region:
+            planted=tjland.landscape(bounds,lu,chm,blocked|tj_stream,paved,road,orchard,vines,lc,
+                tree,scatter,edge,planted,hedges,rows,bales,
+                None if getattr(self._tl,'short',False) else tj_heights,tj_water,clump_roads,extra)
+'''+anchor)
+        compile(patched,str(vegetation),'exec')
+        vegetation.write_text(patched,'utf8')
+    original=vegetation.read_text('utf8')
+    if 'fergana.orchards(' not in original:
+        anchor='        if natural.VEG_ON:              # (the sources, natural.S_*'
+        if original.count(anchor)!=1 or original.count('pamir=1,tjland=1)')!=1:
+            raise RuntimeError('Unsupported Uzbek orchard hook')
+        patched=original.replace('pamir=1,tjland=1)','pamir=1,tjland=1,uzland=1)')
+        patched=patched.replace(anchor,'''        if lon1>55.9 and lon0<73.25 and lat1>37 and lat0<45.7 and os.environ.get('BNE_PS_FLATS')=='russia':
+            import fergana
+            fergana.orchards(planted,lu,rows)
+'''+anchor)
+        compile(patched,str(vegetation),'exec')
+        vegetation.write_text(patched,'utf8')
+    original=vegetation.read_text('utf8')
+    if 'uzland.landscape(' not in original:
+        patched=original
+        def uz_hook(old,new):
+            nonlocal patched
+            if patched.count(old)!=1:raise RuntimeError('Unsupported Uzbekistan vegetation hook '+old[:48])
+            patched=patched.replace(old,new)
+        if 'aral.thin(' in patched:
+            uz_hook('''            if lon0<67 and lat1>40:
+                import aral
+                scatter=aral.thin(scatter,861)
+                edge=aral.thin(edge,862)''','')
+            uz_hook('tjland=1,uzland=1,aral=1)','tjland=1,uzland=1)')
+        uz_hook('tjland=1,uzland=1)','tjland=1,uzland=2,aral=1)')
+        anchor='        road_cells = []\n        clump_roads = []'
+        uz_hook(anchor,'''        uz_region=(lon1>55.9 and lon0<73.25 and lat1>37. and lat0<45.7
+                   and os.environ.get('BNE_PS_FLATS')=='russia')
+        if uz_region:
+            uz_water=np.zeros(h.shape,bool)
+            uz_stream=np.zeros(h.shape,bool)
+'''+anchor)
+        anchor='                road_cells.append(c2.layers.get("roads"))'
+        uz_hook(anchor,'''                if uz_region:
+                    _mask_near(c2.layers.get("water"),uz_water,chm,39.)
+                    _mask_near(c2.layers.get("water"),uz_stream,chm,3.)
+'''+anchor)
+        anchor='        if tj_region:\n            import tjland'
+        uz_hook(anchor,'''        if uz_region:
+            import uzland
+            uz_heights=self._heights if self.dem is not None else None
+            uzland.canopy(tree,lcls,code,uz_water[jj,ii],uz_heights)
+'''+anchor)
+        anchor='            fergana.orchards(planted,lu,rows)'
+        uz_hook(anchor,anchor+'''
+            planted,rows,scatter,edge,bales=uzland.landscape(
+                bounds,lu,chm,blocked|uz_stream,paved,road,orchard,vines,lc,
+                tree,scatter,edge,planted,hedges,rows,bales,
+                None if getattr(self._tl,'short',False) else uz_heights,uz_water,clump_roads,extra)''')
+        compile(patched,str(vegetation),'exec')
+        vegetation.write_text(patched,'utf8')
+    original=vegetation.read_text('utf8')
+    if 'uzland.scatter_rates(' not in original:
+        anchor='            kgland.scatter_rates(lon,lat,cls,free,u,pb,pr)'
+        farm='            fergana.orchards(planted,lu,rows)'
+        if original.count(anchor)!=1 or original.count(farm)!=1:
+            raise RuntimeError('Unsupported Uzbek field and shrub hook')
+        patched=original.replace(anchor,anchor+'''
+        if lon1>55.9 and lon0<67 and lat1>40 and lat0<45.7 and os.environ.get('BNE_PS_FLATS')=='russia':
+            import uzland
+            uzland.scatter_rates(lon,lat,cls,free,u,pb,pr)''')
+        patched=patched.replace(farm,farm+'\n            hedges=uzland.field_edges(hedges)')
+        compile(patched,str(vegetation),'exec')
+        vegetation.write_text(patched,'utf8')
     import paintpatch
     paintpatch.patch(RUN/'server')
     import pavementpatch
@@ -172,6 +342,11 @@ def build():
     detailpatch.patch(RUN/'server/roads.py')
     import continuitypatch
     continuitypatch.patch(RUN/'server')
+    import junctionpatch
+    junctionpatch.patch(RUN/'server')
+    pavementpatch.connect(RUN/'server/roads.py')
+    pavementpatch.uz_widths(RUN/'server/roads.py')
+    stock_sign_hook(RUN/'server/roadsigns.py')
     for src in (ROOT/'server').rglob('*'):
         if src.is_file() and src.suffix in ('.py','.bin','.json'):
             dst=RUN/src.relative_to(ROOT)

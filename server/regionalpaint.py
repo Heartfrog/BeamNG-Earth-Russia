@@ -33,6 +33,8 @@ PROFILES = {
     'AZ': Profile('1.17'),
     'KZ': Profile('1.17', 'yellow', True),
     'KG': Profile('1.17'),
+    'UZ': Profile(''),
+    'TJ': Profile(''),  # No inferred bus markings or coloured crossings.
 }
 STREETS = {'primary','secondary','tertiary','unclassified','residential','living_street'}
 COMBINED = {frozenset(v.split()): i for i,v in enumerate(
@@ -43,7 +45,14 @@ COMBINED = {frozenset(v.split()): i for i,v in enumerate(
 def data():
     raw = json.loads(gzip.decompress((Path(__file__).parent/'data/roadpaint.bin').read_bytes()))
     points = raw['crossings']
-    return raw['cities'], raw['ways'], np.array([p[0] for p in points]), points
+    cities=raw['cities']
+    if not any(r[0]=='TJ' for r in cities):
+        cities.extend([['TJ','Dushanbe',38.573,68.779,'centre'],['TJ','Khujand',40.284,69.624,'city'],
+                       ['TJ','Khorog',37.49,71.55,'town'],['TJ','Kulob',37.91,69.78,'town']])
+    if not any(r[0]=='UZ' for r in cities):
+        cities.extend([['UZ','Tashkent',41.311,69.276,'centre'],['UZ','Samarkand',39.6554,66.9776,'city'],
+                       ['UZ','Nukus',42.46,59.61,'city'],['UZ','Bukhara',39.775,64.416,'city']])
+    return cities, raw['ways'], np.array([p[0] for p in points]), points
 
 
 def region(frame, box):
@@ -177,7 +186,9 @@ def mapped_lanes(spec,tags,drive,lanes):
             or spec.mountain or tags.get('mixed') or unmarked(tags) or lanes<2 or drive/lanes<2.6):
         return False
     explicit = tags.get('lane_markings') in ('yes','true','1')
-    return explicit or (spec.lanes==lanes and (spec.oneway or lanes>=3))
+    connector = (spec.cls=='unclassified' and spec.urban and drive>=6.
+                 and (spec.kmh or 0)>=40)
+    return explicit or (spec.lanes==lanes and (spec.oneway or lanes>=3 or connector))
 
 
 class Plan:
@@ -289,6 +300,9 @@ class Plan:
 
     def lines(self,ex,fid,spec,pts):
         import roads
+        if self.cc=='UZ':
+            import uzpavement
+            ex=uzpavement.paint(ex,spec,self.tags.get(fid,{}))
         if unmarked(self.tags.get(fid,{})):
             return [e for e in ex if e[0].get('kind') not in ('centre','lane')]
         for side in (-1,1):

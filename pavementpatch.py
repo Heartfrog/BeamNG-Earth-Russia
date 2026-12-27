@@ -36,3 +36,44 @@ def patch(path):
          'aisles=lot_aisles, skip=set(jinternal)|paving.skip_wear, leaves=leaves,')
     compile(src,str(path),'exec')
     path.write_bytes((src.rstrip()+'\n'+STAMP).encode())
+
+
+def connect(path):
+    """Apply after v64, including when upgrading a previously prepared runtime."""
+    stamp = '# Regional junction surfaces v65'
+    src = path.read_text('utf8')
+    if stamp in src:
+        return
+    anchor = '        straight_of, stems_of, going_of = _pairs_of(straight), _pairs_of(stems), _pairs_of(going_on)'
+    gate = 'if (paving.tier and fid not in jinternal and fid not in lot_aisles and fid not in ring_dir'
+    if src.count(anchor)!=1 or src.count(gate)!=1:
+        raise RuntimeError('Unexpected roads.py junction surface hooks')
+    src = src.replace(anchor,anchor+"""
+        if paving.tier:
+            excluded = (set(jinternal)-whole) | set(lot_aisles) | set(ring_dir)
+            if v3_on:
+                excluded.update(f for f,s,_,_ in roads if s.cls in roadsurf3.V3_CLASSES)
+            paving.connect(roads,straight_of,stems_of,excluded)""")
+    src = src.replace(gate,'if (paving.tier and fid not in excluded')
+    compile(src,str(path),'exec')
+    path.write_bytes((src.rstrip()+'\n'+stamp+'\n').encode())
+
+def uz_widths(path):
+    """Apply before the measured-width stage so all downstream geometry uses the same spec."""
+    src=path.read_text('utf8')
+    if 'uzpavement.neighborhood' in src:return
+    for anchor,tail in [
+        (' + roadsurf.layer_tags(feats)\n        cid = _fact_cell(feats.__dict__)',None),
+        ('        out = _eu_street_pass(feats, out, d["frontage"], surveyed, urban_fn)',"""
+    if not left_hand and os.environ.get('BNE_PS_FLATS')=='russia':
+        import uzpavement
+        out=uzpavement.neighborhood(feats,out,inp['cols'])""")]:
+        if src.count(anchor)!=1:raise RuntimeError('Unknown road specification hook')
+        if tail is None:
+            replacement=anchor.replace('\n        cid',"""
+        if os.environ.get('BNE_PS_FLATS')=='russia':extra+=('uz88',)
+        cid""")
+        else:replacement=anchor+tail
+        src=src.replace(anchor,replacement)
+    compile(src,str(path),'exec')
+    path.write_bytes(src.encode())

@@ -87,7 +87,7 @@ def pair(g,x,y,name,w,h,color='white',english=''):
 def board(out,vfs,style,kind,rows):
     from PIL import Image,ImageDraw
     import numpy as np,imagery
-    lines=[(int(turn),refs if i==0 else [],name,en,dist if style.get('kz') else dist.replace(' м',' m'))
+    lines=[(int(turn),refs if i==0 else [],name,en,dist if style.get('tj') or style.get('kz') or style.get('kg') else dist.replace(' м',' m'))
            for turn,refs,dests in rows for i,(name,en,dist) in enumerate(dests)]
     regional_pair=pair
     if style.get('am'):
@@ -99,7 +99,16 @@ def board(out,vfs,style,kind,rows):
     if style.get('kz'):
         import kzguides
         regional_pair=kzguides.pair
-    key=('bne_dir_kz_' if style.get('kz') else 'bne_dir_az_' if style.get('az') else 'bne_dir_am_' if style.get('am') else 'bne_dir_ge_')+hashlib.sha1(json.dumps([kind,lines,2]).encode()).hexdigest()[:15]
+    if style.get('kg'):
+        import kgguides
+        regional_pair=kgguides.pair
+    if style.get('tj'):
+        import tjguides
+        regional_pair=tjguides.pair
+    if style.get('uz'):
+        import uzguides
+        regional_pair=uzguides.local_pair if style.get('kaa') else uzguides.pair
+    key=('bne_dir_kaa_' if style.get('kaa') else 'bne_dir_uz_' if style.get('uz') else 'bne_dir_tj_' if style.get('tj') else 'bne_dir_kg_' if style.get('kg') else 'bne_dir_kz_' if style.get('kz') else 'bne_dir_az_' if style.get('az') else 'bne_dir_am_' if style.get('am') else 'bne_dir_ge_')+hashlib.sha1(json.dumps([kind,lines,2]).encode()).hexdigest()[:15]
     path=Path(out)/(key+'.dds')
     h=220*len(lines)+32
     if not path.exists():
@@ -110,7 +119,12 @@ def board(out,vfs,style,kind,rows):
             y=126+220*i
             if i:g.line((24,y-110,1000,y-110),ink,3)
             text(g,(87,y),{-1:'←',0:'↑',1:'→'}.get(turn,'↑'),115,122,ink)
-            for j,(mark,ref) in enumerate(refs[:2]):
+            if (style.get('kg') or style.get('tj') or style.get('uz')) and len(refs)==3:
+                for j,(mark,ref) in enumerate(refs):
+                    cy=y+(j-1)*65
+                    g.rounded_rectangle((162,cy-29,348,cy+29),8,tuple(style['plates'][mark][1]),'white',4)
+                    text(g,(255,cy-2),ref,162,45)
+            for j,(mark,ref) in enumerate([] if (style.get('kg') or style.get('tj') or style.get('uz')) and len(refs)==3 else refs[:2]):
                 cy=y+(j*96-48 if len(refs)>1 else 0)
                 col=style['plates'][mark][1]
                 if kind=='freeway' and mark=='ge':col=style['plates']['e'][1]

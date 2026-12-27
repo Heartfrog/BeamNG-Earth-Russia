@@ -26,10 +26,17 @@ def tile(k):
         y = 0 if k==6 else 34
         pts = [(x,y+r.randint(0,9)) for x in range(12,373,6)]
         pts += [(x,352+r.randint(-6,7)) for x in range(372,11,-6)]
-        d.polygon(pts,(68,67,65,205 if k!=6 else 148))
-        d.line(pts+[pts[0]],(38,35,33,190),5)
+        # A cast cover sits directly in the street. Fade a narrow, irregular
+        # collar into the host material instead of stamping a rectangular cut.
         if k==0:
-            for rad,col in [(95,'#373636'),(90,'#81807a'),(82,'#242628'),(76,'#525352')]:
+            yy,xx = np.indices((N,N))-192
+            angle = np.arctan2(yy,xx)
+            radius = np.hypot(xx,yy)+2*np.sin(7*angle)+np.cos(19*angle)
+            opacity = np.rint(93*clamp((119-radius)/23)**2).astype('uint8')
+            im = Image.new('RGBA',(N,N),(100,98,94,0))
+            im.putalpha(Image.fromarray(opacity))
+            d = ImageDraw.Draw(im)
+            for rad,col in [(95,'#626260'),(91,'#888882'),(82,'#393a3b'),(78,'#595a59')]:
                 d.ellipse((192-rad,192-rad,192+rad,192+rad),col)
             for x in range(-65,66,13):
                 h = int(math.sqrt(69**2-x*x))
@@ -40,6 +47,9 @@ def tile(k):
                 x,y = 192+86*math.sin(t),192+86*math.cos(t)
                 d.ellipse((x-2,y-2,x+2,y+2),'#202120')
         else:
+            # Utility cuts keep a faint asphalt seam, with no heavy frame.
+            d.polygon(pts,(77,76,74,150 if k!=6 else 112))
+            d.line(pts+[pts[0]],(67,65,62,130),3)
             for base in ([85,277] if k==1 else [190]):
                 path = [(x,base+int(6*math.sin(x/26))+r.randint(-4,4)) for x in range(6,379,5)]
                 d.line(path,(28,26,24,218),5)
@@ -104,6 +114,12 @@ def generate():
     # Generate cells on the original design grid, then export a power-of-two
     # sheet. The renderer addresses each cell by normalized coordinates.
     atlas = atlas.resize((2048,2048),Image.Resampling.LANCZOS)
+    # Keep transparent texels near asphalt grey through mip generation.
+    # Filtering toward transparent black would draw a halo at a distance.
+    pixels = np.array(atlas)
+    empty = pixels[:,:,3]==0
+    pixels[empty,:3] = [103,103,100]
+    atlas = Image.fromarray(pixels)
     joint = Image.new('RGBA',(1024,128),(59,57,54,218))
     d = ImageDraw.Draw(joint)
     for y in (12,42,83,114):
@@ -124,6 +140,10 @@ def generate():
         mat = json.loads(json.dumps(mats['bne_rs_worn']))
         mat.update(name=key,mapTo=key,persistentId=str(uuid.uuid5(uuid.NAMESPACE_URL,key)))
         mat['Stages'][0].update(baseColorMap=ASSETS+key+'.color.png',baseColorFactor=[1,1,1,1])
+        # BeamNG's road decals sample opacity from a separate linear data map.
+        mask = key+'_o.data.png'
+        im.getchannel('A').convert('RGB').save(ROOT/'textures'/mask)
+        mat['Stages'][0]['opacityMap'] = ASSETS+mask
         mats[key] = mat
     MATS.write_bytes((json.dumps(mats,indent=2,ensure_ascii=False)+'\n').encode())
 

@@ -61,7 +61,7 @@ def prepare(frame,box,lines,roads_near,rings,props,park,drives,ground,bands,well
         return True
     def inside(points):
         a,b,_=frame.enu_to_geodetic(*points.T,0.)
-        return all(v==('AZ' if profile is None else 'KZ') for v in russian.borders().codes_at(np.column_stack((a,b))))
+        return all(v==('AZ' if profile is None else getattr(profile,'CC','KZ')) for v in russian.borders().codes_at(np.column_stack((a,b))))
     for row,c,dry in zip(rows,centers,land):
         la,lo,kind,source,yaw,length=row
         if not dry or not furniture._owns(box,*c):continue
@@ -69,7 +69,7 @@ def prepare(frame,box,lines,roads_near,rings,props,park,drives,ground,bands,well
         seed=int(round(la*1e6))*17+int(round(lo*1e6))
         if length:
             pts=c+np.linspace(-length/2,length/2,max(3,math.ceil(length/1.6)+1))[:,None]*u
-            margin=1.1
+            margin=getattr(profile,"WIDTH",{}).get(kind,.9)+.2
         else:
             A,B,_=model.SIZES[kind]
             margin=math.hypot(A,B)+1.
@@ -142,6 +142,9 @@ def attach(bld,jobs,box,wells,obstacles,profile=None):
     for job in jobs:
         kind,c,u,g,k,length,dz=job
         A,B,H=model.SIZES.get(kind,(length*.5,.5,2.6))
+        if kind in getattr(profile,'WIDTH',{}):A,B=length*.5,profile.WIDTH[kind]
+        if kind=='pylon':B,H=max(B,4.2*length/35.8),length*1.04
+        elif kind=='dam':A=length*.5
         if not blocked.clear(c,None,math.hypot(A,B)+.6):continue
         if kind=='jack' and os.environ.get('BNE_AZ_PUMP_ANIMATION','1')!='0':
             wells.append([round(float(c[0]),2),round(float(c[1]),2),round(g,2),round(math.degrees(math.atan2(u[1],u[0]))-90,1)])

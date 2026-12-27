@@ -6,7 +6,7 @@ import geroadart as art
 from geroadart import Job
 from rudetail import roll
 
-def covers(cells,wanted):
+def covers(cells,wanted,explicit=False):
     # Only whole single ground lines can use the source feature's fractions.
     # A tunnel, bridge or multipart split makes those fractions ambiguous.
     by_id={}
@@ -22,6 +22,7 @@ def covers(cells,wanted):
             if fid not in wanted:continue
             if v in ('is_bridge','is_tunnel'):
                 excluded.add(fid);continue
+            if explicit and v!="avalanche_protector":continue
             a,b=float(start),float(end)
             if 0<=a<b<=1:by_id.setdefault(fid,set()).add((a,b))
     return {k:sorted(v) for k,v in by_id.items() if k not in excluded}
@@ -42,8 +43,11 @@ def portals(chunks,box):
             d=d/np.linalg.norm(d)
             yield Job('portal',mid[i]+d*.36,np.array([-d[1],d[0]]),z[i],w,height=ch.get('tunnel_h') or roadmesh.TUNNEL_H)
 
-def plan(frame,box,lines,cells,chunks,props,barriers,obstacles,rings,walls,ground,bands=None,am=False,az=False):
-    if az:
+def plan(frame,box,lines,cells,chunks,props,barriers,obstacles,rings,walls,ground,bands=None,am=False,az=False,kg=False,profile=None):
+    if kg:
+        import kghighways
+        if not (profile or kghighways).interior(frame,box):return []
+    elif az:
         import azguides
         if not azguides.interior(frame,box):return []
     elif am:
@@ -52,11 +56,11 @@ def plan(frame,box,lines,cells,chunks,props,barriers,obstacles,rings,walls,groun
     elif russian.tile_country(frame,box)!='GE' or not russian.interior(frame,box):return []
     x,y,X,Y=box
     lat,lon,_=frame.enu_to_geodetic((x+X)*.5,(y+Y)*.5,0.)
-    high=not (am or az) and russian.zone(float(lat),float(lon))=='GE_Highland'
+    high=not (am or az or kg) and russian.zone(float(lat),float(lon))=='GE_Highland'
     jobs=[p._replace(kind='az_portal') if az else p._replace(kind='am_portal') if am else p for p in portals(chunks,box)]
     circles=islands.ring_fids(lines)
     eligible=[(fid,sp,p) for fid,sp,p,_ in lines if not sp.link and not sp.urban and
-              sp.cls in ('motorway','trunk','primary','secondary','tertiary') and sp.kind=='paved'
+              sp.cls in ('motorway','trunk','primary','secondary','tertiary') and (sp.kind=='paved' or profile and sp.kind in ('gravel','dirt'))
               and 4.3<=sp.width<=23 and fid not in circles and len(p)>1]
     if not eligible:return jobs
     pavement=fast.Others([(fid,sp.width/2,line) for fid,sp,line,_ in lines])
@@ -72,7 +76,8 @@ def plan(frame,box,lines,cells,chunks,props,barriers,obstacles,rings,walls,groun
             and not np.any(((objs-q)**2).sum(1)<(r+.55)**2))
     from collections import Counter
     counts=Counter(fid for fid,_,_,_ in lines)
-    covered=covers(cells,{fid for fid in counts if counts[fid]==1})
+    covered=covers(cells,{fid for fid in counts if counts[fid]==1},explicit=kg)
+    sheds=(profile or kghighways).galleries(frame,box) if kg else ()
     sites=[];stops=[]
     for fid,sp,p in eligible:
         length=furniture._arclen(p)[-1]
@@ -104,6 +109,9 @@ def plan(frame,box,lines,cells,chunks,props,barriers,obstacles,rings,walls,groun
             turn=math.atan2(a[0]*b[1]-a[1]*b[0],a@b)
             if abs(turn)>1.53:continue
             cover=any(l*length<=s-2.5 and s+2.5<=r*length for l,r in covered.get(fid,()))
+            if sheds and not cover:
+                cover=any(roads._off_line(C[i],line)<4 and roads._off_line(A[i],line)<4
+                          and roads._off_line(B[i],line)<4 for line in sheds)
             if not cover and min(s,length-s)<9:continue
             for side in (1,-1):
                 if cover and side==-1:continue
@@ -119,7 +127,7 @@ def plan(frame,box,lines,cells,chunks,props,barriers,obstacles,rings,walls,groun
              C-2.5*U,C+2.5*U,C-(Q-C)-4*N,Q+2.2*N,Q+5.8*N]
     # Look for occasional elevated shelves well behind the uphill shoulder.
     ridge=Q+24*N
-    hill_ids=[] if am or az else [i for i,(fid,sp,j,c,q,u,n,turn,cover) in enumerate(sites)
+    hill_ids=[] if am or az or kg else [i for i,(fid,sp,j,c,q,u,n,turn,cover) in enumerate(sites)
               if not cover and sp.cls!='motorway' and furniture._owns(box,*ridge[i])
               and j%4==0 and roll((fid,j,int(n[0]*10),int(n[1]*10)),'hill-cross')==0]
     levels=np.asarray(ground(np.vstack(samples)),float).reshape(len(samples),-1)
@@ -140,9 +148,9 @@ def plan(frame,box,lines,cells,chunks,props,barriers,obstacles,rings,walls,groun
         if len(jobs)>=120:break
         z=levels[:,i]
         if skip[i] or not np.isfinite(z).all():continue
-        mountain=high or sp.mountain or z[0]>770 or abs(z[5]-z[0])>4
+        mountain=high or sp.mountain or z[0]>(1450 if kg else 770) or abs(z[5]-z[0])>4
         if cover:
-            if mountain and abs(z[8]-z[9])<1.2:
+            if (mountain or kg) and abs(z[8]-z[9])<1.2:
                 sign=1 if z[4]>z[10] else -1
                 jobs.append(Job('gallery',c,u*sign,z[0],5.,(z[9]-z[8])*sign,sp.width/2+1.52))
             continue
@@ -169,24 +177,24 @@ def plan(frame,box,lines,cells,chunks,props,barriers,obstacles,rings,walls,groun
         pos=q+4*n
         view=mountain and z[5]<z[0]-2.9 and mark<3
         if view:obj='lookout'
-        elif am or az:continue
+        elif am or az or kg:continue
         elif mark==0 and mountain:obj='shrine' if k%2 else 'cross'
         elif mark==1 or (mark==2 and not mountain):obj=('honey','fruit','water')[roll((fid,j),'wares')%3]
         else:continue
         if np.ptp(z[[4,6,7,11,12]])>(.61 if view else .4):continue
         if not furniture._owns(box,*pos) or not free(pos,3.85 if view else 2.22) or (bands is not None and bands.points(pos[None,:],2.2)[0]):continue
-        if kind and kind!='drain':continue
+        if kind and (kg or kind!='drain'):continue
         jobs.append(Job(obj,pos,u,max(z[4],z[6],z[7]),6.6 if view else 3.7,seed=k))
         stops.append(c)
     return jobs
 
-def attach(bld,jobs,box):
+def attach(bld,jobs,box,kit=art):
     if not jobs:return bld
     import buildings as b
     pieces,boxes,collision=bld or ([],[],None)
     origin=np.array(box[:2])
-    close=art.mesh(b,jobs,origin)
-    far=art.mesh(b,jobs,origin,lite=True)
+    close=kit.mesh(b,jobs,origin)
+    far=kit.mesh(b,jobs,origin,lite=True)
     if close is None or len(close[0])>56000:return bld
     parts=list(pieces)
     if len(parts)<roads.BLD_PARTS_MAX:parts.append(close+(far,))
@@ -194,19 +202,26 @@ def attach(bld,jobs,box):
         # The tile has already consumed all shape slots. Merge into a compatible part.
         def combine(m,extra):
             mats=list(m[4])
-            idx=mats.index(art.MAT)
+            idx=mats.index(kit.MAT)
             return b._concat([m[:6],(*extra[:3],np.full_like(extra[3],idx),mats,extra[5])])
         for i,m in enumerate(parts):
-            if len(m)<7 or m[6] is None or art.MAT not in m[4] or art.MAT not in m[6][4]:continue
+            if len(m)<7 or m[6] is None or kit.MAT not in m[4] or kit.MAT not in m[6][4]:continue
             if max(len(m[0])+len(close[0]),len(m[6][0])+len(far[0]))>56000:continue
             parts[i]=combine(m,close)+(combine(m[6],far),)
             break
         else:return bld
-    solid=art.mesh(b,jobs,origin,solid=True)
+    solid=kit.mesh(b,jobs,origin,solid=True)
     guards=[]
     if solid is not None:
         collision=b._concat([collision,solid]) if collision is not None else solid
         for j in jobs:
+            if kit is not art:
+                if j.kind in kit.LIGHT:continue
+                _,depth,height=kit.SIZE[j.kind]
+                if j.kind=='gallery':depth=j.height+.7
+                r=abs(j.u)*(j.width/2+.15)+abs(j.u[::-1])*(depth+.2)
+                guards.append([*(j.c-r),j.z-2.,*(j.c+r),j.z+height+1.])
+                continue
             if j.kind.startswith('kz_'):continue
             if j.kind.startswith('az_') and j.kind not in ('az_wall','az_block'):continue
             if j.kind in ('drain','portal','am_portal','channel'):continue
