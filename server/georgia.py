@@ -89,7 +89,12 @@ def board(out,vfs,style,kind,rows):
     import numpy as np,imagery
     lines=[(int(turn),refs if i==0 else [],name,en,dist if style.get('tj') or style.get('kz') or style.get('kg') else dist.replace(' м',' m'))
            for turn,refs,dests in rows for i,(name,en,dist) in enumerate(dests)]
+    if style.get('md'):
+        import mdguides
+        east=style.get('east')
+        lines=[(t,r,mdguides.local(n,east),en,d.replace(' km',' км').replace(' m',' м') if east else d) for t,r,n,en,d in lines]
     regional_pair=pair
+    if style.get('md'):regional_pair=mdguides.pair
     if style.get('am'):
         import amguides
         regional_pair=amguides.pair
@@ -108,7 +113,10 @@ def board(out,vfs,style,kind,rows):
     if style.get('uz'):
         import uzguides
         regional_pair=uzguides.local_pair if style.get('kaa') else uzguides.pair
-    key=('bne_dir_kaa_' if style.get('kaa') else 'bne_dir_uz_' if style.get('uz') else 'bne_dir_tj_' if style.get('tj') else 'bne_dir_kg_' if style.get('kg') else 'bne_dir_kz_' if style.get('kz') else 'bne_dir_az_' if style.get('az') else 'bne_dir_am_' if style.get('am') else 'bne_dir_ge_')+hashlib.sha1(json.dumps([kind,lines,2]).encode()).hexdigest()[:15]
+    if style.get('tm'):
+        import tmguides
+        regional_pair=tmguides.pair
+    key=('bne_dir_md_' if style.get('md') else 'bne_dir_tm_' if style.get('tm') else 'bne_dir_kaa_' if style.get('kaa') else 'bne_dir_uz_' if style.get('uz') else 'bne_dir_tj_' if style.get('tj') else 'bne_dir_kg_' if style.get('kg') else 'bne_dir_kz_' if style.get('kz') else 'bne_dir_az_' if style.get('az') else 'bne_dir_am_' if style.get('am') else 'bne_dir_ge_')+hashlib.sha1(json.dumps([kind,lines,mdguides.SHIELD_REV if style.get('md') else 2]).encode()).hexdigest()[:15]
     path=Path(out)/(key+'.dds')
     h=220*len(lines)+32
     if not path.exists():
@@ -119,18 +127,22 @@ def board(out,vfs,style,kind,rows):
             y=126+220*i
             if i:g.line((24,y-110,1000,y-110),ink,3)
             text(g,(87,y),{-1:'←',0:'↑',1:'→'}.get(turn,'↑'),115,122,ink)
-            if (style.get('kg') or style.get('tj') or style.get('uz')) and len(refs)==3:
+            a=370 if refs else 154
+            if style.get('md'):
+                a=mdguides.route_column(g,y,refs,style)
+            elif (style.get('kg') or style.get('tj') or style.get('uz') or style.get('tm')) and len(refs)==3:
                 for j,(mark,ref) in enumerate(refs):
                     cy=y+(j-1)*65
                     g.rounded_rectangle((162,cy-29,348,cy+29),8,tuple(style['plates'][mark][1]),'white',4)
                     text(g,(255,cy-2),ref,162,45)
-            for j,(mark,ref) in enumerate([] if (style.get('kg') or style.get('tj') or style.get('uz')) and len(refs)==3 else refs[:2]):
-                cy=y+(j*96-48 if len(refs)>1 else 0)
-                col=style['plates'][mark][1]
-                if kind=='freeway' and mark=='ge':col=style['plates']['e'][1]
-                g.rounded_rectangle((160,cy-43,350,cy+43),10,tuple(col),'white',5)
-                text(g,(255,cy-3),ref,164,60)
-            a=370 if refs else 154;b=828 if dist else 991
+            else:
+                for j,(mark,ref) in enumerate(refs[:2]):
+                    cy=y+(j*96-48 if len(refs)>1 else 0)
+                    col=style['plates'][mark][1]
+                    if kind=='freeway' and mark=='ge':col=style['plates']['e'][1]
+                    g.rounded_rectangle((160,cy-43,350,cy+43),10,tuple(col),'white',5)
+                    text(g,(255,cy-3),ref,164,60)
+            b=828 if dist else 991
             if name:regional_pair(g,(a+b)//2,y,name,b-a,175,ink,en)
             if dist:text(g,(915,y),dist,152,64,ink)
         im=im.resize((1024,2**round(np.log2(h))),Image.Resampling.LANCZOS)

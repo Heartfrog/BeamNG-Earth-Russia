@@ -70,6 +70,59 @@ local function windows()
   registered = lights
 end
 
+-- Darvaza. Earth owns the anchor. Re-resolve the coordinates after a rebase.
+local fireIDs,fireX,fireY,fireZ={},nil,nil,nil
+local function clearFire()
+  for _,id in ipairs(fireIDs) do
+    local obj=scenetree.findObjectById(id)
+    if obj then obj:delete() end
+  end
+  fireIDs,fireX,fireY,fireZ={},nil,nil,nil
+end
+
+local function fireObject(kind,x,y,z,fields)
+  local obj=createObject(kind)
+  if not obj then return end
+  obj.canSave=false
+  for key,v in pairs(fields) do obj:setField(key,0,v) end
+  obj:registerObject('')
+  fireIDs[#fireIDs+1]=obj:getID()
+  if scenetree.MissionGroup then scenetree.MissionGroup:addObject(obj) end
+  obj:setPosRot(x,y,z,0,0,0,1)
+  obj:postApply()
+end
+
+local function darvaza(api,pos)
+  if not pos or not api.toGame or not api.groundHeight or
+    ((pos.lat-40.252536)*111100)^2+((pos.lon-58.439604)*85100)^2>475^2 then
+    if fireX then clearFire() end
+    return
+  end
+  local x,y=api.toGame(40.252536,58.439604)
+  if not x or not y then clearFire() return end
+  local z=api.groundHeight(x,y)
+  local rim=api.groundHeight(x+39,y)
+  if not z or not rim or rim-z<9 then clearFire() return end
+  if fireX and math.abs(x-fireX)+math.abs(y-fireY)+math.abs(z-fireZ)<.6 then return end
+  clearFire()
+  fireX,fireY,fireZ=x,y,z
+  for j=0,18 do
+    local a,r=j*2*math.pi/19,4+17*((j*7)%19)/19
+    local u,v=x+r*math.cos(a),y+r*math.sin(a)
+    local h=api.groundHeight(u,v)
+    if h then
+      fireObject('ParticleEmitterNode',u,v,h+.21,{
+        dataBlock='lightExampleEmitterNodeData1',emitter=(j%4==0 and 'BNGP_29' or 'BNGP_27'),
+        velocity='0.7',active='1'})
+    end
+  end
+  for j=0,2 do
+    local a=j*2*math.pi/3
+    fireObject('PointLight',x+10*math.cos(a),y+10*math.sin(a),z+10,
+      {color='1 0.26 0.035 1',radius='33',intensity='31000',castShadows='0',isEnabled='1'})
+  end
+end
+
 local function update(dt)
   elapsed=elapsed+dt
   if elapsed<.65 then return end
@@ -77,6 +130,8 @@ local function update(dt)
   windows()
   local api=rawget(_G,'beamngEarth_api')
   local pos=api and api.ready() and api.pose()
+  local ok=pcall(darvaza,api,pos)
+  if not ok then clearFire() end
   if not pos then pending=nil; return end
   local r=lookup(pos.lon,pos.lat)
   if not r or (last and last[5]==r[5]) then pending=nil; return end
@@ -93,6 +148,7 @@ local function update(dt)
 end
 function M.onUpdate(dtReal) update(dtReal) end
 function M.onClientEndMission()
+  clearFire()
   if last then be:executeJS(render.."('','');") end
   last,pending,cell,rows,cache=nil,nil,nil,nil,nil
 end

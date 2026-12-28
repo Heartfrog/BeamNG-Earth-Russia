@@ -104,6 +104,32 @@ def uzbek_windows():
     NAMES['bne_uz_homes']=dict(src,grid=8,cells=sorted(cells),maps=targets)
 
 
+def ashgabat_windows():
+    s=Sheet('tm_city',138,1.,office=True)
+    for t in range(6):
+        if t<4:s.panes(t,4,4,.76,.58)
+        else:
+            for x in range(6,506,125):
+                for y in range(6,506,125):
+                    if s.random.random()<.55:s.room(t,(x+24,y+13,x+101,y+101),3,(y+38,))
+    s.room(6,(69,73,443,496),7,(250,410),arch=True)
+    # Continuous gold light strips, lit signs and blue-green glass reveals.
+    for t in (0,1,2,3,4,5,10,11,12,13):
+        s.cells.add(t)
+        y,x=divmod(t,4)
+        cell=s.maps[:,256*y:256*y+256,256*x:256*x+256]
+        for frame,level in zip(cell,(1.,.68,.36)):
+            gold=np.array([240,185,86])*level
+            if t==11:frame[:]=gold
+            elif t==10:frame[:]=gold*.38
+            else:
+                frame[4:8]=gold
+                frame[-8:-4]=gold
+                frame[:,4:7]=frame[:,-7:-4]=gold if t>=4 else np.array([60,185,215])*level
+                if t in (12,13):frame[10:-10,10:-10]=gold*.24
+    s.save()
+
+
 def build():
     NAMES.clear()
     s=Sheet('ps5_flats',122,.55,8)
@@ -189,9 +215,15 @@ def build():
     s.panes(4,8,4,.94,.45)
     s.save()
     uzbek_windows()
+    # Same window UVs. Reuse all three night masks without copying textures.
+    NAMES['bne_tm_homes']=NAMES['bne_uz_homes']
+    NAMES['bne_md_homes']=NAMES['bne_uz_homes']
+    NAMES['bne_md_east']=NAMES['bne_md_homes']
+    NAMES['bne_md_north']=NAMES['bne_md_homes']
     s=Sheet('uz_tashkent',88,.64,office=True)
     for t in range(6):s.panes(t,4,4,.8,.45)
     s.save()
+    ashgabat_windows()
     CONFIG.write_text(json.dumps(NAMES,indent=2)+'\n','utf8')
     print(len(NAMES),'window materials')
 

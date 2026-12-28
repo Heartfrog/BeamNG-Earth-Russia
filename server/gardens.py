@@ -4,8 +4,11 @@ import numpy as np
 import village
 
 def layout(s):
+    if getattr(s,"md_zone",None):
+        import moldova
+        return moldova.layout(s)
     c,u,width,offset,angle,seed,profile,sides=s.ps_yard[:8]
-    if not sides or (getattr(s,"uz_zone",None) and len(sides)<3):return []
+    if not sides or ((getattr(s,"uz_zone",None) or getattr(s,"tm_zone",None)) and len(sides)<3):return []
     rng=random.Random(seed^0xDA4A)
     ge=(getattr(s,'ru_zone',None) or '').startswith('GE_')
     if rng.random()<(.035 if ge else .13):return []
@@ -14,6 +17,9 @@ def layout(s):
     gap=depth-max((s.ring-c)@n)
     available=gap-.90
     if available<.76:return []
+    if getattr(s,'tm_zone',None):
+        import turkmenistan
+        return turkmenistan.outbuildings(s,c,u,n,width,depth,available,seed)
     if getattr(s,'uz_zone',None) or getattr(s,'tj_zone',None):
         import tajikistan
         return tajikistan.outbuildings(s,c,u,n,width,depth,available,seed)

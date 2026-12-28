@@ -155,6 +155,8 @@ def limit(tile,plan,fid,spec,tags):
 
 
 def add(tile,plan,chunks,tr,rails,drive,decks,box):
+    # A pavement-only profile has no regional paint controls or wear details.
+    if plan is None:return
     # The native spots depend on the render tile. Use the stable per-way utility
     # sites below instead, so terrain jobs can locate every physical cover too.
     chunks[:] = [c for c in chunks if c['m']!='bne_spot_manhole']
@@ -219,6 +221,15 @@ def sites(tile,plan,tr,rails,drive,box,terrain=False):
         value = None if terrain else limit(tile,plan,fid,spec,tags)
         if value and total>=85 and 5.8<=width<=11 and ft._h01(fid,'roundel')<.28:
             events.extend([(24.,'speed',(1,value)),(total-24.,'speed',(-1,value))])
+        if (not terrain and plan.cc=='MD' and key in ('broken','broken2','slabs','concrete')
+                and spec.cls in ('service','unclassified','residential') and 3.5<=width<=10):
+            import mdpavement
+            for j in nearby(line,box,length):
+                s=j*24.+12.
+                if ft._h01(fid,j,'md-lorry')>.54 or s>total-9:continue
+                q=ft._at(line,np.array([s]))[0][0,:2]
+                if mdpavement.industrial(*plan.frame.enu_to_geodetic(*q,0.)[:2]):
+                    events.append((s,'lorry',1 if j%2 else -1))
         if key in ASPHALT or key=='concrete':
             for j in nearby(line,box,length):
                 s = j*24.+12.
@@ -229,6 +240,8 @@ def sites(tile,plan,tr,rails,drive,box,terrain=False):
                 elif not spec.urban and key not in ('new','concrete') and r<.34:
                     if not terrain:
                         events.append((s,'stones',1 if j%2 else -1))
+                elif plan.cc=='MD' and key=='new' and spec.urban and width>=5.4 and spec.cls not in ('motorway','trunk') and r<.055:
+                    events.append((s,'cover',1 if j%2 else -1))
                 elif spec.urban and key!='new' and width>=5.4 and .73<r<.94:
                     events.append((s,'cover',1 if j%2 else -1))
                 elif not terrain and key in ('repaired','weathered','poor','poor2'):
@@ -289,6 +302,9 @@ def sites(tile,plan,tr,rails,drive,box,terrain=False):
             elif kind=='rumble':
                 for side in ([roads._travel(spec)] if spec.oneway else [1,-1]):
                     yield _site(5,p,side*t,.38,23.8,-width*.5+.42)
+            elif kind=='lorry':
+                if bend>.996 and s>9:
+                    yield _site(2,p,data*t,2.47,13.5,0. if width<5.8 or spec.oneway else -lane)
             elif kind=='brake':
                 yield _site(2,p,data*t,2.15,8.,0. if spec.oneway and spec.lanes==1 else -lane)
             elif kind=='stones':

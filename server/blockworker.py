@@ -902,6 +902,9 @@ def ground(frame, la, lo, z, grader=None, yards=True, airports=True):
         z = _level_yards_of(st, z, la, lo)
     if st.sea is not None:
         z = st.sea.carve(la, lo, z)
+    if os.environ.get('BNE_PS_FLATS')=='russia':
+        import karakum
+        z=karakum.relief(la,lo,z,grader)
     return z
 
 
@@ -1180,6 +1183,10 @@ def _build(aid, lat, lon, hm_zoom, q, cx, cy, size, out_dir, name, ter_name=None
             idx=tjland.paint(idx,keep,frame)
             import uzland
             idx=uzland.paint(idx,keep,frame)
+            import tmland
+            idx=tmland.paint(idx,keep,frame)
+            import mdland
+            idx=mdland.paint(idx,keep)
         if (natural.GROUND or natural.CLIFFS) and hasattr(_s.surface, "natural_land"):
             land = _s.surface.natural_land(keep["lat"], keep["lon"])   # (mapped rock, sand, ice ...: natural.py)
             if land:
@@ -1194,6 +1201,9 @@ def _build(aid, lat, lon, hm_zoom, q, cx, cy, size, out_dir, name, ter_name=None
             idx = surfacemod.paint_roads(idx, keep["lat"], keep["lon"], road_feats, heightmap.SQUARE,
                                          _s.surface.urban, None if provisional else _s.widths, _open_tunnels(g, keep),
                                          quick=provisional, v3=(frame, _s.surface))
+            if os.environ.get('BNE_PS_FLATS')=='russia':
+                import tmpavement
+                idx=tmpavement.traction(idx,before,keep)
             if not (idx != before).any():   # (drawn roads over it, none painted: Discord's gravel mountain roads)
                 import roads as roadsmod
                 la0, la1 = float(np.min(keep["lat"])), float(np.max(keep["lat"]))
@@ -1746,7 +1756,7 @@ def _plate_key(frame,box,cache_dir=None):
     if os.environ.get('BNE_PS_FLATS')!='russia':return None
     import ruaddressdata
     speed='static' if os.environ.get('BNE_AZ_PUMP_ANIMATION')=='0' else 'animated'
-    return 'ru-by-ua-ge-am-az-kz-kg-tj-uz92-night63-'+_pavement_key()+'-'+speed,ruaddressdata.stamp(cache_dir or getattr(getattr(_s,'md',None),'cache_dir',None),frame,box)
+    return 'ru-by-ua-ge-am-az-kz-kg-tj-uz-tm-md109-night63-'+_pavement_key()+'-'+speed,ruaddressdata.stamp(cache_dir or getattr(getattr(_s,'md',None),'cache_dir',None),frame,box)
 
 def _nyc_key(frame, box, cache_dir=None):
     """New York's shard datasets' identities (nycmassing's setbacks, nyctanks' tanks) for the key of a tile that draws
@@ -2135,8 +2145,8 @@ def _tile_parts(mark, frame, tile, zoom, g, buildings, left_hand, mph, gas_stati
     box = roadsmod.tile_bbox(tx, ty)
     if buildings and os.environ.get('BNE_PS_FLATS')=='russia':
         import runetwork,streetkit
-        import azguides,kzguides,tjguides,uzguides
-        if streetkit.inside(frame,box) or azguides.interior(frame,box) or kzguides.interior(frame,box) or tjguides.interior(frame,box) or uzguides.interior(frame,box):wires=runetwork.Network()
+        import azguides,kzguides,tjguides,uzguides,tmguides,mdguides
+        if mdguides.interior(frame,box) or streetkit.inside(frame,box) or azguides.interior(frame,box) or kzguides.interior(frame,box) or tjguides.interior(frame,box) or uzguides.interior(frame,box) or tmguides.interior(frame,box):wires=runetwork.Network()
     frontage_country = streetfront.country_at_tile(frame, box) if buildings else None
     if frontage_country == "FR" and signs is None:
         signs = []
@@ -2308,7 +2318,7 @@ def _tile_parts(mark, frame, tile, zoom, g, buildings, left_hand, mph, gas_stati
         if natural.TREES:               # (nor a made-up one by a mapped tree, natural.py)
             props[:] = natural.off_mapped(props, frame, tx, ty, _s.md, (furniture.G_STREET_TREE,))
         uz_neighbours=()
-        uz_frontage=any(s.uz_zone for s,_,_ in items)
+        uz_frontage=any(s.uz_zone or s.tm_zone or s.md_zone for s,_,_ in items)
         if uz_frontage:
             # Reserve parking ramps before mahalla walls can bridge a gap.
             drives.extend(buildingsmod.garage_drives(items, lines, x0, y0))
@@ -2357,6 +2367,13 @@ def _tile_parts(mark, frame, tile, zoom, g, buildings, left_hand, mph, gas_stati
             except Exception:
                 log.exception('Kyrgyz shoulder and pull-off pass skipped')
             cy,cx,_=frame.enu_to_geodetic((box[0]+box[2])/2,(box[1]+box[3])/2,0.)
+            if 45.35<cy<48.6 and 26.48<cx<30.28:
+                try:
+                    import mdroads
+                    drives.extend(mdroads.surfaces(frame,box,near_roads,chunks,rings,props,drives,
+                        lambda xy:roadmeshmod.drawn_ground(frame,drawn,xy,q),bands,getattr(_s,'sea',None)))
+                except Exception:
+                    log.exception('Moldovan shoulders and parking skipped')
             if 36.5<cy<41.2 and 67.2<cx<75.3:
                 try:
                     import tjhighways
@@ -2364,6 +2381,9 @@ def _tile_parts(mark, frame, tile, zoom, g, buildings, left_hand, mph, gas_stati
                         lambda xy:roadmeshmod.drawn_ground(frame,drawn,xy,q),bands,getattr(_s,'sea',None)))
                 except Exception:
                     log.exception('Tajik shoulder pass skipped')
+            if 38.6<cy<41.7 and 53<cx<63.4:
+                import karakum
+                karakum.shoulders(frame,chunks,near_roads)
             if 37<cy<45.7 and 55.9<cx<73.3:
                 try:
                     import uzhighways
@@ -2408,6 +2428,11 @@ def _tile_parts(mark, frame, tile, zoom, g, buildings, left_hand, mph, gas_stati
         buildingsmod.brick_walks(walks, items, centre[0], centre[1], side)
         if walks_raw is not None:
             buildingsmod.brick_walks(walks_raw, items, centre[0], centre[1], side)
+        if os.environ.get('BNE_PS_FLATS')=='russia':
+            import arkadag
+            if arkadag.tile(frame,box):
+                arkadag.walks(frame,walks)
+                if walks_raw is not None:arkadag.walks(frame,walks_raw)
     if roadsmod._sw_v2():
         import townwalk
         frontage_walks = walks if walks_raw is None else walks_raw
@@ -2741,6 +2766,17 @@ def _tile_parts(mark, frame, tile, zoom, g, buildings, left_hand, mph, gas_stati
             except Exception:
                 log.exception('Almaty avenue details skipped')
         kg_jobs=[]
+        md_jobs=[]
+        if items is not None and 45.35<cy<48.6 and 26.48<cx<30.28:
+            try:
+                import mdindustry
+                access=drives+rail_decks+guardrail_decks+[dict(n=r['pts'],w=r['w']) for r in
+                        ((walks if walks_raw is None else walks_raw) or ()) if len(r.get('pts',()))>1]
+                bld=mdindustry.apply(bld,frame,box,lines,near_roads,rings,props,park,access,
+                    lambda xy:roadmeshmod.drawn_ground(frame,drawn,xy,q),bands,oil_wells,
+                    getattr(_s,'sea',None),wires,turbine_rows,fuel=fuel,items=items)
+            except Exception:
+                log.exception('Moldovan industrial sites skipped')
         kg_base_boxes=len(bld[1]) if bld else 0
         if items is not None and 36.5<cy<41.2 and 67.2<cx<75.3:
             try:
@@ -2906,6 +2942,134 @@ def _tile_parts(mark, frame, tile, zoom, g, buildings, left_hand, mph, gas_stati
                     lambda xy:roadmeshmod.drawn_ground(frame,drawn,xy,q))
             except Exception:
                 log.exception('Registan paving skipped')
+        tm_jobs=[]
+        if items is not None and 37.24<cy<39.1 and 58.31<cx<63.64:
+            try:
+                import tmroads
+                access=drives+[dict(n=r[0],w=2*r[1]) for r in lines
+                               if len(r)>2 and r[2] in ('service','track','driveway')]
+                bld=tmroads.apply(bld,frame,box,near_roads,props,park,
+                    access+rail_decks+guardrail_decks,rings,bands,
+                    lambda xy:roadmeshmod.drawn_ground(frame,drawn,xy,q),getattr(_s,'sea',None),fuel,placed=tm_jobs)
+            except Exception:
+                log.exception('Turkmen motorway scenery skipped')
+        if items is not None and 37.5<cy<42.2 and 52.3<cx<65.95:
+            try:
+                import karakum
+                access=drives+[dict(n=r[0],w=2*r[1]) for r in lines
+                               if len(r)>2 and r[2] in ('service','track','driveway')]
+                bld=karakum.apply(bld,frame,box,near_roads,props,park,
+                    access+rail_decks+guardrail_decks,rings,bands,
+                    lambda xy:roadmeshmod.drawn_ground(frame,drawn,xy,q),getattr(_s,'sea',None),fuel,wires,placed=tm_jobs)
+            except Exception:
+                log.exception('Karakum scenery skipped')
+        if items is not None and 39.92<cy<40.04 and 52.79<cx<53.06:
+            try:
+                import tmcoast
+                access=drives+[dict(n=r[0],w=2*r[1]) for r in lines
+                               if len(r)>2 and r[2] in ('service','track','driveway')]
+                bld=tmcoast.apply(bld,frame,box,near_roads,props,park,
+                    access+rail_decks+guardrail_decks,rings,bands,
+                    lambda xy:roadmeshmod.drawn_ground(frame,drawn,xy,q),getattr(_s,'sea',None))
+            except Exception:
+                log.exception('Caspian details skipped')
+        if items is not None and 38.01<cy<38.104 and 58.01<cx<58.128:
+            try:
+                import arkadag
+                access=drives+[dict(n=r[0],w=2*r[1]) for r in lines
+                               if len(r)>2 and r[2] in ('service','track','driveway')]
+                bld,trees=arkadag.apply(bld,frame,box,near_roads,walks if walks_raw is None else walks_raw,
+                    props,park,access,rail_decks+guardrail_decks,rings,rwalls,guardrail_rows,bands,
+                    lambda xy:roadmeshmod.drawn_ground(frame,drawn,xy,q),items,getattr(_s,'sea',None),placed=tm_jobs)
+                if trees and natural.TREES:
+                    trees=natural.off_mapped(trees,frame,tx,ty,_s.md,(furniture.G_STREET_TREE,))
+                props.extend(trees)
+            except Exception:
+                log.exception('Arkadag details skipped')
+        if items is not None and 45.35<cy<48.6 and 26.48<cx<30.28:
+            try:
+                import mdmemorial
+                access=drives+[dict(n=r[0],w=2*r[1]) for r in lines
+                               if len(r)>2 and r[2] in ('service','track','driveway','footway','path','steps')]
+                bld=mdmemorial.apply(bld,frame,box,near_roads,walks if walks_raw is None else walks_raw,
+                    props,park,access,rail_decks+guardrail_decks,rings,rwalls,guardrail_rows,bands,
+                    lambda xy:roadmeshmod.drawn_ground(frame,drawn,xy,q),items,getattr(_s,'sea',None))
+            except Exception:
+                log.exception('Moldovan wayside crosses and cemetery plots skipped')
+        if items is not None and 45.35<cy<48.6 and 26.48<cx<30.28:
+            try:
+                import mdroads
+                access=drives+[dict(n=r[0],w=2*r[1]) for r in lines
+                               if len(r)>2 and r[2] in ('service','track','driveway','footway','path','steps')]
+                def md_trees(rows):
+                    if natural.TREES:
+                        return natural.off_mapped(rows,frame,tx,ty,_s.md,(furniture.G_STREET_TREE,))
+                    return rows
+                bld=mdroads.apply(bld,frame,box,near_roads,props,park,access,rail_decks+guardrail_decks,
+                    rings,rwalls,guardrail_rows,bands,lambda xy:roadmeshmod.drawn_ground(frame,drawn,xy,q),
+                    getattr(_s,'sea',None),fuel,gas_stations,filter_trees=md_trees,placed=md_jobs)
+            except Exception:
+                log.exception('Moldovan highway details skipped')
+            try:
+                import mdsun,mdroads
+                if near_roads and _s.md is not None and mdroads.interior(frame,box) and mdsun.near(frame,box):
+                    farmland=(_s.md.cell(key,layers=('land_use',),kind='demand').layers.get('land_use')
+                              for key in roadsmod.cells_of_tile(frame,tx,ty,margin=0))
+                    access=drives+[dict(n=r[0],w=2*r[1]) for r in lines
+                                   if len(r)>2 and r[2] in ('service','track','driveway','footway','path')]
+                    bld=mdsun.apply(bld,frame,box,near_roads,walks if walks_raw is None else walks_raw,
+                        props,park,access,rail_decks+guardrail_decks,rings,rwalls,guardrail_rows,bands,
+                        lambda xy:roadmeshmod.drawn_ground(frame,drawn,xy,q),items,getattr(_s,'sea',None),farmland)
+            except Exception:
+                log.exception('Moldovan sunflower rows skipped')
+        if items is not None and 47.57<cy<48.55 and 26.55<cx<29.24:
+            try:
+                import mdnorth
+                access=drives+[dict(n=r[0],w=2*r[1]) for r in lines
+                               if len(r)>2 and r[2] in ('service','track','driveway')]
+                if mdnorth.inside(cy,cx):
+                    bld=mdnorth.overhead(bld,frame,box,near_roads,walks if walks_raw is None else walks_raw,
+                        props,park,access,rail_decks+guardrail_decks,rings,rwalls,guardrail_rows,bands,
+                        lambda xy:roadmeshmod.drawn_ground(frame,drawn,xy,q),items,getattr(_s,'sea',None))
+            except Exception:
+                log.exception('Northern Moldova street details skipped')
+        if items is not None and 46.54<cy<48.19 and 28.48<cx<29.99:
+            try:
+                import dniester,dniesterstreet
+                if dniester.inside(cy,cx) or (28.9<cx<29.61 and len(dniesterstreet.near(frame,box,dniester.data()[1]))):
+                    access=drives+[dict(n=r[0],w=2*r[1]) for r in lines
+                                   if len(r)>2 and r[2] in ('service','track','driveway')]
+                    bld=dniesterstreet.apply(bld,frame,box,near_roads,walks if walks_raw is None else walks_raw,
+                        props,park,access,rail_decks+guardrail_decks,rings,rwalls,guardrail_rows,bands,
+                        lambda xy:roadmeshmod.drawn_ground(frame,drawn,xy,q),items,getattr(_s,'sea',None))
+            except Exception:
+                log.exception('Dniester regional details skipped')
+        if items is not None and 46.95<cy<47.085 and 28.75<cx<28.94:
+            try:
+                import mdboulevard
+                access=drives+[dict(n=r[0],w=2*r[1]) for r in lines
+                               if len(r)>2 and r[2] in ('service','track','driveway')]
+                bld,trees=mdboulevard.apply(bld,frame,box,near_roads,walks if walks_raw is None else walks_raw,
+                    props,park,access,rail_decks+guardrail_decks,rings,rwalls,guardrail_rows,bands,
+                    lambda xy:roadmeshmod.drawn_ground(frame,drawn,xy,q),items,getattr(_s,'sea',None))
+                if trees and natural.TREES:
+                    trees=natural.off_mapped(trees,frame,tx,ty,_s.md,(furniture.G_STREET_TREE,))
+                props.extend(trees)
+            except Exception:
+                log.exception('Chișinău details skipped')
+        if items is not None and 37.84<cy<38.01 and 58.21<cx<58.49:
+            try:
+                import ashgabat
+                access=drives+[dict(n=r[0],w=2*r[1]) for r in lines
+                               if len(r)>2 and r[2] in ('service','track','driveway')]
+                bld,trees=ashgabat.apply(bld,frame,box,near_roads,walks if walks_raw is None else walks_raw,
+                    props,park,access,rail_decks+guardrail_decks,rings,rwalls,guardrail_rows,bands,
+                    lambda xy:roadmeshmod.drawn_ground(frame,drawn,xy,q),items,getattr(_s,'sea',None))
+                if trees and natural.TREES:
+                    trees=natural.off_mapped(trees,frame,tx,ty,_s.md,(furniture.G_STREET_TREE,))
+                props.extend(trees)
+            except Exception:
+                log.exception('Ashgabat details skipped')
         if items is not None and 41.2<cy<41.42 and 69.12<cx<69.43:
             try:
                 import tashkent
@@ -3022,7 +3186,7 @@ def _tile_parts(mark, frame, tile, zoom, g, buildings, left_hand, mph, gas_stati
                     lambda xy:roadmeshmod.drawn_ground(frame,drawn,xy,q),bands,getattr(_s,'sea',None),kz_details)
             except Exception:
                 log.exception('Kazakhstan street furniture skipped')
-        import kgguides,tjguides,uzguides
+        import kgguides,tjguides,uzguides,tmguides
         if items is not None and tjguides.interior(frame,box):
             try:
                 import gestreet
@@ -3040,6 +3204,44 @@ def _tile_parts(mark, frame, tile, zoom, g, buildings, left_hand, mph, gas_stati
                     tj_jobs,fuel,walks if walks_raw is None else walks_raw,gas_stations,base_boxes=kg_base_boxes)
             except Exception:
                 log.exception('Tajik street furniture skipped')
+        if items is not None and tmguides.interior(frame,box):
+            try:
+                import tmindustry
+                access=drives+rail_decks+guardrail_decks+[dict(n=r['pts'],w=r['w']) for r in
+                        ((walks if walks_raw is None else walks_raw) or ()) if len(r.get('pts',()))>1]
+                bld=tmindustry.apply(bld,frame,box,lines,near_roads,rings,props,park,access,
+                    lambda xy:roadmeshmod.drawn_ground(frame,drawn,xy,q),bands,oil_wells,
+                    getattr(_s,'sea',None),wires,turbine_rows,fuel=fuel,items=items)
+            except Exception:
+                log.exception('Turkmen industry and irrigation skipped')
+            try:
+                if near_roads and _s.md is not None:
+                    import tmland
+                    farmland=(_s.md.cell(key,layers=('land_use',),kind='demand').layers.get('land_use')
+                              for key in roadsmod.cells_of_tile(frame,tx,ty,margin=0))
+                    access=drives+[dict(n=r[0],w=2*r[1]) for r in lines
+                                   if len(r)>2 and r[2] in ('service','track','driveway')]
+                    bld=tmland.apply(bld,frame,box,near_roads,walks if walks_raw is None else walks_raw,
+                        props,park,access,rail_decks+guardrail_decks,rings,rwalls,guardrail_rows,bands,
+                        lambda xy:roadmeshmod.drawn_ground(frame,drawn,xy,q),items,getattr(_s,'sea',None),farmland)
+            except Exception:
+                log.exception('Turkmen field rows skipped')
+            try:
+                import gestreet
+                runetwork.repair(wires,props,box,rings,rail_decks+guardrail_decks,frame,elev,bands)
+                gestreet.cables(wires,frame,elev,tm=True)
+            except Exception:
+                log.exception('Turkmen utility bundles skipped')
+            wires=list(wires)
+            try:
+                import tmstreet
+                access=drives+rail_decks+guardrail_decks+[dict(n=r[0],w=2*r[1]) for r in lines
+                    if len(r)>2 and r[2] in ('service','track','driveway')]
+                bld=tmstreet.apply(bld,frame,box,near_roads,items,rings,props,park,access,guardrail_rows,
+                    lambda xy:roadmeshmod.drawn_ground(frame,drawn,xy,q),bands,getattr(_s,'sea',None),
+                    tm_jobs,fuel,walks if walks_raw is None else walks_raw,gas_stations,base_boxes=kg_base_boxes)
+            except Exception:
+                log.exception('Turkmen street furniture skipped')
         if items is not None and uzguides.interior(frame,box):
             try:
                 import gestreet
@@ -3067,7 +3269,27 @@ def _tile_parts(mark, frame, tile, zoom, g, buildings, left_hand, mph, gas_stati
                     kg_jobs,fuel,walks if walks_raw is None else walks_raw,gas_stations,base_boxes=kg_base_boxes)
             except Exception:
                 log.exception('Kyrgyz street furniture skipped')
-        if rutransit.st.inside(frame,box) or azguides.interior(frame,box) or kzguides.interior(frame,box) or kgguides.interior(frame,box) or tjguides.interior(frame,box) or uzguides.interior(frame,box):
+        import mdguides
+        if items is not None and mdguides.interior(frame,box):
+            if isinstance(wires,runetwork.Network):
+                try:
+                    import gestreet
+                    runetwork.repair(wires,props,box,rings,rail_decks+guardrail_decks,frame,elev,bands)
+                    gestreet.cables(wires,frame,elev,md=True)
+                except Exception:
+                    log.exception('Moldovan distribution spans skipped')
+                wires=list(wires)
+            try:
+                import mdstreet
+                access=drives+rail_decks+guardrail_decks+[dict(n=r[0],w=2*r[1]) for r in lines
+                    if len(r)>2 and r[2] in ('service','track','driveway','footway','path','steps')]
+                access.extend(dict(n=r['base'],w=1.) for r in rwalls if len(r.get('base',()))>=2)
+                bld=mdstreet.apply(bld,frame,box,near_roads,items,rings,props,park,access,guardrail_rows,
+                    lambda xy:roadmeshmod.drawn_ground(frame,drawn,xy,q),bands,getattr(_s,'sea',None),
+                    md_jobs,fuel,walks if walks_raw is None else walks_raw,gas_stations,base_boxes=kg_base_boxes)
+            except Exception:
+                log.exception('Moldovan street furniture skipped')
+        if mdguides.interior(frame,box) or rutransit.st.inside(frame,box) or azguides.interior(frame,box) or kzguides.interior(frame,box) or kgguides.interior(frame,box) or tjguides.interior(frame,box) or uzguides.interior(frame,box) or tmguides.interior(frame,box):
             try:
                 import highwaydetail
                 marker_props=list(props)+[('barrier',*j.c) for j in kz_details] if kz_details else props
@@ -5684,6 +5906,11 @@ def _base_photo(lat, lon, x0, y0, size, px, tex, buildings, rock_zoom, path, cac
     import surface as surfacemod
 
     def prepare(rgb):
+        if os.environ.get('BNE_PS_FLATS')=='russia':
+            import tmland
+            rgb=tmland.tint(rgb,frame,x0,y0,size)
+            import mdland
+            rgb=mdland.tint(rgb,frame,x0,y0,size)
         if buildings and _s.md is not None:
             try:
                 mask = buildingsmod.photo_mask(frame, x0, y0, size, px, _s.md)

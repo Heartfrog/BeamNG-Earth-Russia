@@ -74,13 +74,13 @@ def build():
     save('guides',towns=towns,sites=sites,guides=guides,terminals=terminals)
     save('paths',cells=paths)
 
-def route_graph(roads,towns,kg,inside,metro_radius=5500):
+def route_graph(roads,towns,kg,inside,metro_radius=5500,allow_international=False):
     links=defaultdict(list)
     for way in roads:
         t=way['tags']
         if t.get('access') in ('no','private') or t.get('motor_vehicle')=='no':continue
         for ref in kg.routes(t['ref']):
-            if not ref.startswith(('E','AH')):links[ref].append(way)
+            if allow_international or not ref.startswith(('E','AH')):links[ref].append(way)
     paths=defaultdict(list);guides=[]
     for ref,ways in sorted(links.items()):
         # Use node IDs to avoid joining grade-separated roads at coincident coordinates.

@@ -195,9 +195,9 @@ def entrance(a,run,h,k):
 
 def draw(m,s,r,z0,top,lite,mats,kind):
     import sys
-    return tj.draw(m,s,r,z0,top,lite,mats,kind,uz=sys.modules[__name__])
+    return tj.draw(m,s,r,z0,top,lite,mats,kind,profile=sys.modules[__name__],region=s.uz_zone,pitch=s.uz_pitch)
 
 
 def courtyard(m,s,g,lite,mats):
     import sys
-    return tj.courtyard(m,s,g,lite,mats,uz=sys.modules[__name__])
+    return tj.courtyard(m,s,g,lite,mats,profile=sys.modules[__name__],region=s.uz_zone)

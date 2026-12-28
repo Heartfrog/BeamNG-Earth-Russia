@@ -41,7 +41,12 @@ def signals():
         for f in cells[:2]:
             f.attrs[railtags.lane_attr('lanes:forward')] = np.array(['3'])
         chunks = roads.build_tile(frame,0,0,cells,elev,urban,walks=[],wear=2,country=cc,drive=drive)
-        assert not any(c['w']>18 for c in layers(chunks))
+        wide=[c for c in layers(chunks) if c['w']>18]
+        if cc in ('UZ','TJ','TM'):
+            # The two six-lane approaches receive continuous fresh asphalt.
+            assert len(wide)==2 and all(c['m']=='bne_wear_var_rs_new' for c in wide)
+            assert sorted(c['fends'] for c in wide)==[[0,1],[1,0]]
+        else:assert not wide
         lines = [np.array(c['n']) for c in chunks if c['m']=='line_white']
         through = [p for p in lines if np.ptp(p[:,0])>2. and abs(p[0,1]-128)<10.]
         assert through and all(p[:,0].max()<119 or p[:,0].min()>137 for p in through),cc
@@ -51,7 +56,7 @@ def signals():
         assert len(crossings)==2,(cc,len(crossings))
         p,t,uv,*_ = roadmesh.build(frame,chunks,elev,(0.,0.,0.),clip=box)
         assert len(t) and np.isfinite(p).all() and np.isfinite(uv).all()
-    print('Crossings, directional stop bars, clear junctions and road meshes passed in all eight countries')
+    print('Crossings, directional stop bars, clear junctions and road meshes passed in all registered countries')
 
 
 def continuity():

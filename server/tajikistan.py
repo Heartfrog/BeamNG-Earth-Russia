@@ -137,10 +137,11 @@ def screen(a,x,X,z,Z,k):
         a.box(p-.045,p+.045,.28,.36,z,Z,7,2)
 
 
-def draw(m,s,r,z0,top,lite,mats,kind,uz=None):
+def draw(m,s,r,z0,top,lite,mats,kind,profile=None,region=None,pitch=False):
     a=Kit(lite)
     k=shared.seed(s)
-    colors=uz.palette(s.uz_zone,kind,k) if uz else palette(s.tj_zone,kind,k)
+    colors=profile.palette(region,kind,k) if profile else palette(s.tj_zone,kind,k)
+    turkmen=bool(getattr(s,'tm_zone',None))
     home=kind in HOUSES
     n=s.floors
     base=top-s.height+.16
@@ -151,7 +152,7 @@ def draw(m,s,r,z0,top,lite,mats,kind,uz=None):
     porch=kind in ('veranda','manor','terrace')
     gold=kind in ('gold','court')
     shop=not home and (kind=='shop' or s.shop or s.tj_mixed)
-    tile={'mud':27,'stone':28,'brick':29,'panel':3,'glazed':3,'manor':1,'gold':1,'frame':7}.get(kind,7)
+    tile={'mud':27,'stone':28,'limestone':28,'brick':29,'panel':3,'glazed':3,'manor':1,'gold':1,'frame':7}.get(kind,7)
     motif=ART[k//127%4]
     for ring in [r]+list(s.holes or ()):
         for j,vec in enumerate(np.roll(ring,-1,axis=0)-ring):
@@ -165,8 +166,8 @@ def draw(m,s,r,z0,top,lite,mats,kind,uz=None):
             entry=bays//2 if bays<4 or porch else (1 if k%2 else bays-2)
             a.panel(0,L,0,z0,base,28,7)
             a.box(0,L,0,.14,top-.15,top+.015,7,5 if home else 1)
-            if uz and end and uz.mural(a,L,base,top,h,kind,k,j,s.uz_zone):continue
-            if main and gold and L>9:
+            if profile and end and profile.mural(a,L,base,top,h,kind,k,j,region):continue
+            if main and gold and not turkmen and L>9:
                 # A framed central bay extends above the roofline on newer blocks.
                 width=min(L*.30,7.4)
                 x=(L-width)/2
@@ -178,7 +179,7 @@ def draw(m,s,r,z0,top,lite,mats,kind,uz=None):
                 if main and porch:veranda(a,L,base,h,kind,k)
             if gold or kind=='manor':
                 a.box(0,L,.008,.23,top-.33,top-.16,7,2)
-            if kind in ('panel','glazed','frame','gold','manor','court','shop'):
+            if kind in ('panel','glazed','frame','gold','manor','court','shop','green'):
                 for f in range(1,n):
                     z=base+f*h
                     if kind=='frame' or f==1 or (not lite and (not gold or f%3==0)):
@@ -200,7 +201,7 @@ def draw(m,s,r,z0,top,lite,mats,kind,uz=None):
                     if kind=='color':
                         col=(0,1,1,0,13,0)[(i//2+j+k//37+f//4)%6]
                     if kind=='pastel' and (i+k//11)%6==2:col=2
-                    if uz and s.uz_zone in uz.DESERT and kind=='panel':worn=v%5<3
+                    if profile and region in profile.DESERT and kind=='panel':worn=v%5<3
                     if worn:
                         wear=(15,32,33,34)[(key//3+v//5+f)%4]
                         a.panel(x,X,0,z,Z,wear,col)
@@ -212,11 +213,11 @@ def draw(m,s,r,z0,top,lite,mats,kind,uz=None):
                             a.panel(x+.18,X-.17,.05,z+.13,z+.36+(v%4)*.38,29,10)
                         continue
                     if not home and not (store or door) and w>2.05:
-                        if not uz and end and i==bays//2 and (kind in ('rosette','screen','court') or k%4==0):
+                        if not profile and end and i==bays//2 and (kind in ('rosette','screen','court') or k%4==0):
                             a.panel(x+.17,X-.17,.19,z+.08,Z-.18,motif,4)
                             continue
-                        if uz and s.uz_zone=='Tashkent' and kind in ('screen','rosette','panel') and f and not end and (i+k//61)%5 in (1,2):
-                            uz.lattice(a,x+.09,X-.09,z+.06,Z-.08,k)
+                        if profile and region=='Tashkent' and kind in ('screen','rosette','panel') and f and not end and (i+k//61)%5 in (1,2):
+                            profile.lattice(a,x+.09,X-.09,z+.06,Z-.08,k)
                             continue
                         if kind=='screen' and (i+k//67)%4==1:
                             screen(a,x+.17,X-.17,z+.075,Z-.18,key)
@@ -226,7 +227,7 @@ def draw(m,s,r,z0,top,lite,mats,kind,uz=None):
                         rhythm=(i+k//41)%4
                         if kind=='glazed' and rhythm!=3:mode='enclosed'
                         elif kind=='color' and rhythm in (1,2):mode='glass' if key%2 else 'enclosed'
-                        elif gold and rhythm in (1,2):mode='bay' if key%2 else 'glass'
+                        elif (gold or kind=='green') and rhythm in (1,2):mode='bay' if key%2 else 'glass'
                         elif rhythm==0 or (kind=='panel' and rhythm==1):
                             mode=('enclosed','solid','enclosed','iron')[v%4]
                     if mode:
@@ -258,22 +259,31 @@ def draw(m,s,r,z0,top,lite,mats,kind,uz=None):
                                 a.box(c-span-.1,c+span+.1,.02,.16,cap,cap+.13,7,1)
                             if kind=='aged' and v%3==0:
                                 for z_ in (sill+.1,cap-.27):a.panel(c-span,c+span,.082,z_,z_+.18,0,6)
-                        if not lite and f and not home and not mode and w>2.6 and v%(8 if uz else 14)==1:
+                        if not lite and f and not home and not mode and w>2.6 and v%(8 if profile else 14)==1:
                             a.box(c+span-.24,c+span+.29,.07,.34,sill-.4,sill-.06,11,2,True)
-    flat=uz.parapet(s,kind,k) if uz else s.tj_zone in PAMIR
+                            if turkmen:
+                                # Grille and compressor bracket on existing clear window bays.
+                                for row in range(3):
+                                    low=sill-.335+.075*row
+                                    a.panel(c+span-.18,c+span+.13,.346,low,low+.035,7,3)
+                                a.box(c+span-.26,c+span+.31,0,.35,sill-.44,sill-.4,7,7,True)
+    flat=profile.parapet(s,kind,k) if profile else s.tj_zone in PAMIR
     pitched=home and len(r)==4 and min(lengths)>3 and (s.roof in ('hipped','gabled') or
-        ((s.uz_pitch if uz else s.tj_pitch) and s.roof=='flat' and not flat and
+        ((pitch if profile else s.tj_pitch) and s.roof=='flat' and not flat and
          max(abs((edges*np.roll(edges,1,axis=0)).sum(1)/(lengths*np.roll(lengths,1))))<.08))
+    if (turkmen and kind=='green' and pitch and s.roof=='flat' and not s.holes and len(r)==4
+            and min(lengths)>5 and max(abs((edges*np.roll(edges,1,axis=0)).sum(1)/(lengths*np.roll(lengths,1))))<.09):
+        pitched=True
     if pitched:
-        hip=s.roof=='hipped' or (s.roof=='flat' and (kind=='manor' or k//19%3!=0))
+        hip=s.roof=='hipped' or (s.roof=='flat' and (kind in ('manor','green') or k//19%3!=0))
         russian.pitched(a,r,top,hip,11,tile,0,s.tj_zone=='Rasht' and not hip,roof_col=5)
     elif home and s.roof=='flat' and flat:
         for p,v,L in zip(r,edges,lengths):
             a.wall(p,v/L)
             a.box(0,L,-.17,.02,top+.02,top+.32,tile,0,True)
-    if uz:uz.rooftop(a,s,r,edges,lengths,top,k,kind)
-    if uz:uz.flush_murals(a,m,mats)
-    a.flush(m,mats,colors,uz.MAT if uz else MAT)
+    if profile and not (turkmen and pitched):profile.rooftop(a,s,r,edges,lengths,top,k,kind)
+    if profile:profile.flush_murals(a,m,mats)
+    a.flush(m,mats,colors,profile.MAT if profile else MAT)
     return pitched
 
 
@@ -325,17 +335,20 @@ def kitchen(a,c,u,w,d,k,z):
         a.panel(-x+.72,x-.13,-y+.16,z+1.,z+1.41,31,4)
 
 
-def courtyard(m,s,g,lite,mats,uz=None):
+def courtyard(m,s,g,lite,mats,profile=None,region=None):
     yard=s.ps_yard
     k=yard[5]
-    h=uz.wall_height(s) if uz else wall_height(s)
-    tex,gate,wall=uz.finish(s.uz_zone,k) if uz else finish(s.tj_zone,k)
-    colors=uz.palette(s.uz_zone,'lime',k) if uz else palette(s.tj_zone,'lime',k)
-    material=uz.MAT if uz else MAT
+    h=profile.wall_height(s) if profile else wall_height(s)
+    tex,gate,wall=profile.finish(region,k) if profile else finish(s.tj_zone,k)
+    colors=profile.palette(region,'lime',k) if profile else palette(s.tj_zone,'lime',k)
+    material=profile.MAT if profile else MAT
     colors[0]=wall
     colors.append('f4bc22')  # Above-ground gas line
     colors[1]=('96634a','b78554','754333','bb9679')[k//97%4]
     colors[3]=('21565a','512532','25394c','324a41')[k//137%4]
+    if getattr(s,'tm_zone',None):
+        colors[1]=('d6bc92','d6b578','e6cd9e','eddfbd')[k//97%4]
+        colors[3]='164a3c'
     for index,run in enumerate([yard[:7],*yard[7]]):
         a=Kit(lite)
         _,_,w,offset,angle,_,_=run
@@ -379,12 +392,12 @@ def courtyard(m,s,g,lite,mats,uz=None):
                                     h*.69-.24,h*.69+.24,ART[k//17%4],4)
                 a.wall((0.,0.),(1.,0.))
             # Raise the pipe over the opening. Supports stay on the masonry piers.
-            if uz:uz.entrance(a,run,h,k)
-            if (uz or s.tj_zone not in PAMIR) and k//31%5<3 and abs(offset)+gap+(.52 if uz else .22)<w/2:
-                if uz:gap+=.26  # Clear the full arch and keep the double gate open.
-                z=h-.31;H=max(4.82,max(h+.48,3.18)+.57*gap+.25) if uz else 4.68
+            if profile:profile.entrance(a,run,h,k)
+            if (profile or s.tj_zone not in PAMIR) and k//31%5<3 and abs(offset)+gap+(.52 if profile else .22)<w/2:
+                if profile:gap+=.26  # Clear the full arch and keep the double gate open.
+                z=h-.31;H=max(4.82,max(h+.48,3.18)+.57*gap+.25) if profile else 4.68
                 def pipe(x,X,b,t):
-                    a.box(x,X,.228 if uz else .198,.354 if uz else .324,b,t,7,16,True)
+                    a.box(x,X,.228 if profile else .198,.354 if profile else .324,b,t,7,16,True)
                 pipe(offset-gap-.064,offset+gap+.064,H,H+.128)
                 for side in (-1,1):
                     x=offset+side*gap
@@ -399,14 +412,17 @@ def courtyard(m,s,g,lite,mats,uz=None):
         points=yards.transform(np.asarray([face[0] for face in a.faces],float),run,g)
         a.faces=[(p,t,col) for p,(_,t,col) in zip(points,a.faces)]
         a.flush(m,mats,colors,material)
-    if not uz and s.tj_zone in ('Sughd','Zeravshan') and k//37%5<3:
+    if not profile and s.tj_zone in ('Sughd','Zeravshan') and k//37%5<3:
         import sughdart
         sughdart.gate(m,mats,yard[:7],g,k,h,lite)
     if len(yard)>8:
         import oshart
         for kind,*args in yard[8]:
             a=Kit(lite)
-            if kind=='vine':
+            if kind in ('shed','tm_yurt') and getattr(s,'tm_zone',None):
+                profile.annex(a,kind,*args)
+                a.flush(m,mats,colors,material)
+            elif kind=='vine':
                 oshart.vine(a,*args)
                 a.flush(m,mats,oshart.COLORS,material)
             else:

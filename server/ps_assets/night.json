@@ -703,5 +703,124 @@
       "bne_n63_uz_tashkent_late.color.png",
       "bne_n63_uz_tashkent_dawn.color.png"
     ]
+  },
+  "bne_tm_homes": {
+    "grid": 8,
+    "cells": [
+      16,
+      17,
+      18,
+      24,
+      25,
+      26,
+      32,
+      33,
+      34,
+      40,
+      41,
+      42
+    ],
+    "rate": 0.53,
+    "nits": 110,
+    "maps": [
+      "bne_n63_uz_homes_evening.color.png",
+      "bne_n63_uz_homes_late.color.png",
+      "bne_n63_uz_homes_dawn.color.png"
+    ]
+  },
+  "bne_tm_city": {
+    "grid": 4,
+    "cells": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      10,
+      11,
+      12,
+      13
+    ],
+    "rate": 1.0,
+    "nits": 138,
+    "maps": [
+      "bne_n63_tm_city_evening.color.png",
+      "bne_n63_tm_city_late.color.png",
+      "bne_n63_tm_city_dawn.color.png"
+    ]
+  },
+  "bne_md_homes": {
+    "grid": 8,
+    "cells": [
+      16,
+      17,
+      18,
+      24,
+      25,
+      26,
+      32,
+      33,
+      34,
+      40,
+      41,
+      42
+    ],
+    "rate": 0.53,
+    "nits": 110,
+    "maps": [
+      "bne_n63_uz_homes_evening.color.png",
+      "bne_n63_uz_homes_late.color.png",
+      "bne_n63_uz_homes_dawn.color.png"
+    ]
+  },
+  "bne_md_east": {
+    "grid": 8,
+    "cells": [
+      16,
+      17,
+      18,
+      24,
+      25,
+      26,
+      32,
+      33,
+      34,
+      40,
+      41,
+      42
+    ],
+    "rate": 0.53,
+    "nits": 110,
+    "maps": [
+      "bne_n63_uz_homes_evening.color.png",
+      "bne_n63_uz_homes_late.color.png",
+      "bne_n63_uz_homes_dawn.color.png"
+    ]
+  },
+  "bne_md_north": {
+    "grid": 8,
+    "cells": [
+      16,
+      17,
+      18,
+      24,
+      25,
+      26,
+      32,
+      33,
+      34,
+      40,
+      41,
+      42
+    ],
+    "rate": 0.53,
+    "nits": 110,
+    "maps": [
+      "bne_n63_uz_homes_evening.color.png",
+      "bne_n63_uz_homes_late.color.png",
+      "bne_n63_uz_homes_dawn.color.png"
+    ]
   }
 }

@@ -10,7 +10,7 @@ MAT='bne_kilometres'
 @lru_cache(1)
 def index():
     cells={}
-    for filename in ('ru_by_km.bin','ua_km.bin','az_km.bin','kz_km.bin','kg_km.bin','tj_km.bin','uz_km.bin'):
+    for filename in ('ru_by_km.bin','ua_km.bin','az_km.bin','kz_km.bin','kg_km.bin','tj_km.bin','uz_km.bin','tm_km.bin','md_km.bin'):
         with gzip.open(Path(__file__).parent/'data'/filename,'rt',encoding='utf8') as src:
             for key,rows in json.load(src)['cells'].items():
                 cells.setdefault(key,[]).extend(rows)
@@ -29,7 +29,7 @@ def nearby(frame,box):
 def candidates(frame,box,roads,cc):
     seen=[]
     for lat,lon,number,node in nearby(frame,box):
-        if (russian.borders().at(lat,lon) if cc in ("AZ","KZ","KG","TJ","UZ") else russian.country(lat,lon))!=cc:continue
+        if (russian.borders().at(lat,lon) if cc in ("AZ","KZ","KG","TJ","UZ","TM","MD") else russian.country(lat,lon))!=cc:continue
         p=np.array(frame.geodetic_to_enu(lat,lon,0.)[:2])
         best=None
         for fid,sp,line,_ in roads:
@@ -45,7 +45,7 @@ def candidates(frame,box,roads,cc):
                 best=dist[i],fid,sp,q[i],v[i]/np.sqrt(ll[i])
         if best is None:continue
         _,fid,sp,q,d=best
-        if sp.cls=='tertiary' or sp.link or sp.urban or sp.kind!='paved':continue
+        if (sp.cls=='tertiary' and cc!='MD') or sp.link or sp.urban or sp.kind!='paved':continue
         if sp.oneway:
             if not sp.dir:continue
             d=d*sp.dir
@@ -53,7 +53,8 @@ def candidates(frame,box,roads,cc):
             side=(p-q)@np.array([d[1],-d[0]])
             if side<-.35 or (abs(side)<=.35 and tuple(d)<(0.,0.)):d=-d
         xy=q+np.array([d[1],-d[0]])*(sp.width/2+2.15)
-        if cc=='UZ':
+        if cc=='TM' and (sp.cls!='motorway' or not sp.oneway):continue
+        if cc in ('UZ','TM','MD'):
             # Opposite carriageways may both map a marker. Keep one per approach.
             if any(n==number and np.linalg.norm(xy-a)<45 and d@b>.8 for n,a,b in seen):continue
             seen.append((number,xy,d))

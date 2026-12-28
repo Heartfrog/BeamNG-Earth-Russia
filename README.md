@@ -1,12 +1,488 @@
 # BeamNG.Earth Regional Scenery
 
-**The add-on currently supports Russia, Belarus, Ukraine, Georgia, Armenia, Azerbaijan, Kazakhstan, Kyrgyzstan, Tajikistan and Uzbekistan.**
+**The add-on currently supports Russia, Belarus, Ukraine, Georgia, Armenia, Azerbaijan, Kazakhstan, Kyrgyzstan, Tajikistan, Uzbekistan, Turkmenistan and Moldova.**
 
 The goal is to bring local scenery to **every country in BeamNG.Earth**, one country at a time. Each region gets buildings, road signs, street furniture and highway details that reflect its architecture, language and roads.
 
-This unofficial add-on works with **BeamNG.Earth 1.11.5 beta** on Windows. Use **Start Russia.cmd** for all ten countries. The original client stays installed.
+This unofficial add-on works with **BeamNG.Earth 1.11.5 beta** on Windows. Use **Start Russia.cmd** for all twelve countries. The original client stays installed.
 
 [Download the latest ZIP](https://github.com/Heartfrog/BeamNG-Earth-Russia/archive/refs/heads/main.zip) · [Installation instructions](#play) · [Updating an existing copy](#update-or-contribute)
+
+## Chișinău’s historic center • v120
+
+[View the street study and six individual models](docs/md-oldtown.jpg)
+
+Seven modular façades now fill more of the gaps along Ștefan cel Mare and the parallel streets in Centru. Look for limestone arches, pastel townhouses, brick shops and tenements, balcony apartments, pedimented villas and merchant houses with Romanian signs. Large, low buildings can receive windows even when the base generator would give them blank walls.
+
+Restart the add-on and reload central Chișinău. Try **47.02264, 28.83444** and follow the boulevard toward the Triumphal Arch. The façades are procedural interpretations. Building outlines and available tags affect the mix.
+
+## Moldova’s highway shields • v119
+
+[Preview the updated sign textures](docs/md-signs.jpg)
+
+Moldovan directions, gantries and roundabout diagrams now use scalloped red M shields, pointed blue R shields and green European route plates. On shared roads the European number appears to the left of the domestic route. Two European numbers stack in that column. Local G and L markers keep their existing styles. The [national road administration’s M5 project description](https://www.andsa.md/storage/topic/thumbs/files/1.%2006-15_439.%20Volumul%201.%20Memoriu%20explicativ.pdf#page=5) explains the older M14 designation seen in some reference signs.
+
+Restart the launcher and reload the area with directions enabled. No manual cache removal is required. Try 47.102897, 28.846221 near Durlești for M1 with E58 and E581, or 47.106926, 28.862816 for R6 with E584. These locations are offline replay targets.
+
+## Moldova’s border crossings • v118
+
+[Preview the drive-through stations and signs](docs/md-border.png)
+
+Enable **Buildings** for 24 Moldovan road checkpoint locations. At the seven crossings with Romania, the overhead signs use Romanian and identify the towns on both sides. The 17 Ukraine-facing approaches have Romanian and Ukrainian country, border control and customs signs. The booths use blue, yellow and red trim. Raised barriers keep the lanes clear. Internal checkpoints around Transnistria stay separate.
+
+| Crossing | Approximate position on the Moldovan approach |
+| --- | --- |
+| Leușeni – Albița | 46.794130, 28.161961 |
+| Sculeni – Sculeni | 47.320444, 27.610874 |
+| Giurgiulești – Galați | 45.473167, 28.198155 |
+| Palanca | 46.412854, 30.122469 |
+| Otaci | 48.442813, 27.787919 |
+| Giurgiulești – Reni | 45.480263, 28.222185 |
+
+These are test coordinates from an offline road replay. Clearances, slope and loaded road geometry can move or suppress a station. The models are game scenery. The signals do not indicate current border status.
+
+Road positions and identifiers © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL 1.0, via [Geofabrik Moldova](https://download.geofabrik.de/europe/moldova.html). Station names were checked against the [Moldovan Customs Service directory](https://customs.gov.md/en/articles/posturi-vamale-1080-ro) and [Border Police crossing information](https://www.border.gov.md/planifica-din-timp-calatoreste-mai-usor).
+
+## Moldova’s vegetation and landscapes • v117
+
+[View the illustrated landscape preview](docs/md-land.jpg)
+
+Enable vegetation for trees, orchards and vineyards. Keep **Buildings** enabled for the detailed sunflower rows beside roads. The existing terrain provides the rolling hills. Vineyard rows use the slope, and the new trees avoid steep banks, buildings, roads and mapped water. In Gagauzia, longer gaps in the poplar rows leave more open views across the dry grassland.
+
+| Area | Approximate test location | Look for |
+| --- | --- | --- |
+| Chișinău | 46.989000, 28.840000 | Park lawns and mature broadleaf trees |
+| Northern Moldova | 47.770402, 27.882069 | Rows of fruit trees near Bălți |
+| Codrii | 47.081437, 28.334655 | Oak and mixed deciduous woodland |
+| Central Moldova | 47.097471, 28.750000 | Vineyard rows |
+| Dniester Valley | 47.342367, 29.064138 | Pale rock on mapped cliff lines |
+| Prut Valley | 47.231782, 27.755000 | Floodplain vegetation |
+| Southern Moldova | 45.549218, 28.418401 | Roadside sunflower fields |
+| Gagauzia | 46.315000, 28.675862 | Open dry grassland |
+
+The coordinates are offline test targets. Placement depends on the loaded map, tree cover, elevation and clearance. The field colors and sunflower distribution are illustrative. Unknown crops get a stable choice per parcel, with more sunflowers in the south. The plants are decorative and have no collision. The stream and valley widths are estimates. This update preserves Bălți’s depot model for ordinary northern warehouses.
+
+Land data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL 1.0, via [Geofabrik Moldova](https://download.geofabrik.de/europe/moldova.html).
+
+## Moldova’s farms, factories and port • v116
+
+[Preview the industrial models](docs/md-industry.jpg)
+
+With **Buildings** enabled, look for wineries with metal fermentation tanks, fruit canneries, sugar factories, grain elevators, machinery sheds and agricultural compounds. Freight platforms follow mapped yards. Industrial areas can have Soviet workshops, warehouses, abandoned shells and substations. Larger power facilities include thermal stations and hydroelectric halls. Lattice pylons and bundled conductors follow compatible existing high-voltage spans. At mapped limestone quarries, look for cut stone and crushers. Quarry benches, sluice gates and loading machinery are static scenery.
+
+Giurgiulești combines grain handling, tank storage, cranes and container yards. The [port operator’s overview](https://gifp.md/en/wp-content/files_mf/17375322282025JanuaryGIFPOverview.pdf#page=6) informed the types of equipment. Individual structures are procedural approximations. These coordinates come from a flat-terrain replay. Actual placement depends on road geometry, loaded buildings, clearance and terrain.
+
+| Approximate coordinates | Look for |
+| --- | --- |
+| 45.471656, 28.205310 | Giurgiulești grain terminal |
+| 45.469361, 28.212547 | Giurgiulești cargo crane |
+| 46.893903, 29.288603 | Winery |
+| 46.858448, 29.625388 | Grain elevator |
+| 47.226084, 27.801576 | Fruit cannery |
+| 47.790100, 27.503636 | Sugar processing |
+| 47.029032, 28.892935 | Thermal station |
+| 47.278596, 29.125582 | Dubăsari turbine hall |
+| 47.081035, 28.748402 | Limestone quarry |
+
+## Moldova’s street furniture • v115
+
+[Preview the shelters, storefronts and roadside details](docs/md-street.jpg)
+
+Look for four shelter designs, from concrete village stops and illustrated Soviet mosaics to glass shelters around Chișinău. The new storefronts and billboards use Romanian, with Russian artwork in the Transnistrian region. Southern wine tourism and northern agricultural campaigns appear more often in their respective regions. Tricolor banners, flowers, communal bins, painted village wells, short yellow gas runs and overhead distribution wires fill out local streets.
+
+Shops, pharmacies, bakeries, produce stands, markets, restaurants and repair workshops use mapped locations and available space. A tenant inside a building can get a sign instead of a second building. Compatible petrol station canopies get new trim. The base game controls interactive refueling. Extra freestanding stations are scenery.
+
+Enable **Buildings** and keep petrol stations enabled to see the full set. Start a fresh session with **Start Russia.cmd**. These are approximate locations from an offline replay using flat terrain. Actual placement depends on the loaded roads, terrain, buildings and available space.
+
+| Location | What to look for |
+| --- | --- |
+| 47.024444, 28.829152 | Chișinău mosaic shelter |
+| 47.016672, 28.847495 | Glass shelter near a fruit stand |
+| 47.002422, 28.815673 | Covered produce market |
+| 47.037260, 28.759650 | Repair workshop |
+| 46.838334, 29.609642 | Concrete shelter in Tiraspol |
+
+## Moldova’s road signs • v114
+
+[Preview the sign faces and plaques](docs/md-signs.jpg)
+
+Moldovan direction boards use Romanian, with Russian in the Transnistrian scenery region including Tiraspol and Bender. When a Russian translation is missing, a board can retain the mapped Romanian name. Look for M, R, G, local L and European E shields, overhead signs, roundabout diagrams, brown visitor and winery boards, airport and service symbols, kilometer posts and local traffic signs. Buildings can carry street names and mapped house numbers.
+
+Try the following approaches with direction signs, road signs and buildings enabled. These are offline test locations. Sign visibility depends on which direction you face, available space and the live road geometry.
+
+| Approximate location | Approach | Expected destination |
+| --- | --- | --- |
+| 47.0000785, 28.6996363 | M1 / E581 | CHIȘINĂU 10 km |
+| 47.2014398, 28.4301607 | R1 / E58 | CĂLĂRAȘI 10 km |
+| 46.9268737, 29.582769 | M4 | ТИРАСПОЛЬ 10 км |
+
+Distances are estimates along a mapped route to a point near the destination. The generator omits unsupported distances. Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL, via [Geofabrik Moldova](https://download.geofabrik.de/europe/moldova.html).
+
+## Moldova’s roads and highway scenery • v113
+
+[Preview the roadside models](docs/md_roads.jpg)
+
+Try **47.0246, 28.8323** for central Chișinău and **46.48814, 29.87358** for the R30. Downtown through streets favor dark asphalt and opaque white markings. Residential streets have more patches and sunken covers. Look for worn regional roads, chipped industrial concrete and grass between the wheel tracks on dirt farm roads. Actual surfaces, road condition tags and clearance affect what appears.
+
+On rural highways, look for gravel pull-offs, black-and-white posts, steel rails, concrete barriers, whitewashed tree trunks, ditches and driveway culverts. Mapped stops and roadside services can receive local models. Existing fuel triggers stay with the base game. Extra fuel canopies are scenery only.
+
+Keep **Buildings** on for the roadside models and use full road wear for the surface variants. **Start Russia.cmd** uses the normal physical road damage setting. **Start Mild Roads.cmd** reduces it and **Start Smooth Roads.cmd** switches off the add-on’s terrain changes. Restart the server after updating.
+
+## Moldova’s churches, monasteries and cultural halls • v112
+
+[View the model sheet](docs/culture.jpg)
+
+The Curchi, Căpriana and Hîncu monasteries now have individual churches and adjoining wings. Look for the open gatehouse over the service road at Curchi. Across Moldova, mapped Orthodox churches have varied bell towers, roof colors and cupolas. Soviet-era Houses of Culture have glazed façades, columns and geometric sunbursts.
+
+Roadside crosses depend on mapped points and clearance from the generated road. Cemetery rows use local ground heights and leave aisles between plots. Explicitly Orthodox sites receive cross markers. The generic version uses plain headstones.
+
+| Viewing target | Latitude, longitude |
+| --- | --- |
+| Curchi gatehouse | 47.33399, 28.65409 |
+| Căpriana monastery | 47.11612, 28.51014 |
+| Hîncu cathedral | 47.07817, 28.32264 |
+| Village church of Saint Nicholas | 47.37608, 28.57625 |
+| Gherman House of Culture | 47.36439, 27.60606 |
+| L336.1 roadside cross | 47.33123, 28.59407 |
+| Orthodox cemetery | 47.33977, 28.76431 |
+
+Spawn on a nearby road. These coordinates mark the scenery itself. The preview shows stylized exterior models on flat test terrain.
+
+## Gagauzia, Cahul and southern Moldova • v111
+
+[View the buildings, vineyard layouts and dry grass test](docs/south.jpg)
+
+Look for courtyard homes with peach and ochre plaster, painted wooden verandas and clay roofs. Southern courtyards have more vine pergolas and cellar entrances. Mapped production sites can receive arched wine cellars and press halls with fermentation tanks. Farmyards mix equipment sheds, brick barns and grain storage.
+
+On open grassland, straw-colored patches break up the green surface. Extra grape rows fill gaps on mapped vineyard parcels where terrain data is available. The placement preview uses simulated road and building obstacles. Actual rows depend on map coverage and terrain.
+
+| Area | Latitude, longitude | What to look for |
+| --- | --- | --- |
+| Comrat | 46.30171, 28.67497 | Winery buildings |
+| North of Comrat | 46.31973, 28.68356 | Vineyard rows |
+| Comrat farm district | 46.32816, 28.67345 | Machinery sheds, barns and grain storage |
+| Cahul | 45.91250, 28.21304 | Winery compound |
+| North of Cahul | 45.93021, 28.21131 | Vineyard rows |
+
+These are viewing targets. Spawn on a nearby road. Relaunch through **Start Russia.cmd** to apply the vineyard update to an existing installation.
+
+## Orhei, Soroca and central Moldova • v110
+
+[View the model previews](docs/orhei.jpg)
+
+Look for limestone houses, painted galleries and capped gateposts around Orhei and in the Codrii countryside. Soroca’s hillside neighborhood mixes turreted villas and columned mansions with the existing houses. Soroca Fortress has an open courtyard and a collision mesh that leaves the gate clear.
+
+| Area | Latitude, longitude | What to look for |
+| --- | --- | --- |
+| Soroca riverfront | 48.16133, 28.30527 | Circular fortress and square gatehouse |
+| Soroca hillside | 48.15910, 28.29270 | Ornate villas and balconies |
+| Butuceni | 47.30240, 28.96560 | Limestone village houses |
+| Peștera | 47.30293, 28.96788 | Belfry and cliff façade |
+| Saint Mary’s Church | 47.30137, 28.97115 | Domed church and nearby citadel remains |
+| Boșie | 47.30137, 28.97944 | Rock gallery and monastic cells |
+
+Coordinates are viewing targets. Use a nearby road for vehicle spawning. The cave monasteries are exterior models. The underlying terrain stays intact, so the visible rock faces depend on the local elevation mesh.
+
+## Bălți and northern Moldova • v109
+
+[View the buildings and orchard placement test](docs/balti.jpg)
+
+Bălți combines older mills, workshops, concrete industrial walls, Soviet shopping galleries, Romanian enamel signs, tiled apartment end walls and overhead trolleybus wires. Look for whitewashed houses with painted bases, patterned timber galleries and shutters in the north. House styles vary within each settlement.
+
+| Area | Latitude, longitude | What to look for |
+| --- | --- | --- |
+| Central Bălți | 47.76063, 27.92673 | Department stores and commercial streets |
+| Industrial Bălți | 47.74990, 27.90190 | Factory halls, loading doors and chimneys |
+| Road west toward Glodeni | 47.76821, 27.88422 | Orchard rows north of the road |
+| Edineț area | 48.15800, 27.30000 | Painted houses and decorated porches |
+
+Use a nearby street to spawn. These are approximate areas to explore. The industrial and commercial modules follow footprint and land-use evidence. They do not reproduce individual businesses. The orchard pass supplements existing vegetation when there is clear space, mapped agricultural land and terrain data.
+
+## Tiraspol, Bender and the Dniester region • v108
+
+[View the models](docs/dniester.jpg)
+
+This scenery profile sits within Moldova. Look for Soviet apartment blocks, shops with Russian signs, civic buildings, monuments, older trolleybus wires and concrete industrial fences. Smaller settlements keep Moldova’s village houses and courtyards.
+
+| Area | Latitude, longitude | What to look for |
+| --- | --- | --- |
+| Bender | 46.83810, 29.48735 | Fortress inner citadel and southern gate |
+| Bender | 46.82090, 29.48880 | Tkachenko Palace of Culture |
+| Tiraspol | 46.83663, 29.60658 | Supreme Council and granite monument |
+| Tiraspol | 46.83551, 29.60887 | Memorial of Glory |
+| Tiraspol | 46.83668, 29.61104 | Suvorov monument and square |
+| Tiraspol | 46.83740, 29.62811 | House of Soviets |
+
+Coordinates identify scenery centres. Use a nearby street for your vehicle. The local checkpoints use separate scenery with raised arms and roadside booths. They do not trigger an international crossing or change the country label. Placement depends on the available map data and clear space. The scenery is stylized and does not indicate real-world access or checkpoint status.
+
+## Chișinău • v107
+
+[See the landmark and neighborhood models](docs/chisinau.jpg)
+
+Start at **46.97523, 28.87351** on Bulevardul Dacia and drive northwest toward the city. The two stepped apartment buildings rise on either side of the boulevard. The centre adds limestone civic buildings, historic commercial façades, Soviet modernist halls and contemporary office, apartment and retail developments. Existing detached houses and yards remain in the mix.
+
+| Landmark | Latitude, longitude |
+| --- | --- |
+| Gates of the City, between the two wings | 46.97670, 28.87102 |
+| Romanița Tower | 46.99076, 28.83742 |
+| State Circus | 47.03734, 28.84918 |
+| Triumphal Arch | 47.02473, 28.83260 |
+| Nativity Cathedral and bell tower | 47.02606, 28.83453 |
+| Presidential Palace | 47.02844, 28.82813 |
+| Hotel Cosmos | 47.01447, 28.85326 |
+| Parliament | 47.02715, 28.82631 |
+
+These are stylized exterior models. Eligible city avenues get tree rows where space permits. Overhead wire pairs follow streets explicitly marked with trolley wires in the included map extract. Supports and wire heights are approximate. The overhead system is visual scenery only.
+
+## Moldova homes and courtyards • v106
+
+[View the housing and courtyard model sheet](docs/moldova-homes.jpg)
+
+Moldova's first release covers homes, apartment buildings and residential yards. Whitewash, pastel plaster, brick and limestone façades mix with metal and clay-tile roofs. Porches, columns, window surrounds, shutters and chimneys vary by footprint and seed. Look for painted double gates, low walls, ironwork, wells and grapevines along residential streets. A clear rear plot can have a summer kitchen, shed or wine cellar entrance.
+
+Apartment blocks range from weathered walk-ups to taller enclosed balconies, renovated developments, modern towers and occasional unfinished frames. Ground-floor shops use Romanian signs. Windows use the existing evening, late-night and dawn lighting. Named sites, road signs and other nationwide scenery layers are outside this housing release.
+
+| Area to explore | Coordinates | Likely mix |
+| --- | --- | --- |
+| Chișinău | 46.986, 28.860 | Modern apartments and Soviet blocks |
+| Bălți | 47.761, 27.930 | Panel apartments and brick homes |
+| Orhei area | 47.308, 28.972 | Stone houses and painted verandas |
+| Comrat | 46.300, 28.650 | Enclosed yards and pastel village homes |
+| Cahul | 45.905, 28.196 | Whitewash and pitched roofs |
+
+The street layout and available space determine where gates, wells and outbuildings fit. Wells are decorative scenery. Cellar doors represent underground storage without excavating terrain. Open gates allow vehicle access. Closed gates and courtyard walls have collision.
+
+## Fresh asphalt lane markings • v105
+
+White centerlines, lane dividers and edge lines on fresh regional asphalt now use opaque paint with extra clearance above the surface. Existing intersection gaps, roads tagged as unmarked, snow-covered paint and road physics keep their own rules.
+
+Exit BeamNG.drive and stop the previous add-on server before starting **Start Russia.cmd** again. This loads the new material and rebuilds road tiles. No manual cache clearing or changes to experimental settings are needed. To check the result, try Akhan şaýoly in Arkadag at **38.06841, 58.06388**.
+
+## Turkmenistan border crossings • v104
+
+[Preview the checkpoint models and all four bilingual sign sets](docs/tm-border.png)
+
+Green and white canopies, gold trim and carpet-patterned booths mark 13 road checkpoints on the Turkmen side. Both approaches have Turkmen and neighboring-language country names and border control signs. The barriers stay raised. Booths and islands have collision, with the driving lanes kept clear.
+
+| Border | Sites | Second language | Example | Map coordinates |
+| --- | ---: | --- | --- | --- |
+| Kazakhstan | 1 | Kazakh | Garabogaz | 41.90070, 52.65321 |
+| Uzbekistan | 6 | Uzbek | Farap | 39.21124, 63.71096 |
+| Afghanistan | 2 | Dari | Serhetabat | 35.26237, 62.29411 |
+| Iran | 4 | Persian | Howdan | 37.62957, 58.40561 |
+
+The generator looks for a straight, clear stretch of road near each [mapped checkpoint](server/data/tm_crossings.json). It can skip a location if terrain, road widths or nearby buildings leave too little room. Existing Kazakh and Uzbek stations retain their own signs. Scenery does not indicate real-world travel or border status.
+
+Checkpoint coordinates and node IDs © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL, via [Geofabrik](https://download.geofabrik.de/asia/turkmenistan.html).
+
+## Turkmenistan vegetation and agriculture • v103
+
+[See the offline landscape illustrations](docs/tm-land.jpg)
+
+The Karakum Canal now has narrow green banks along its mapped open sections. Poplars and mixed trees follow the water through otherwise dry terrain. Culverts and tunnels stay unplanted. The game still supplies the water surface. The add-on uses approximate bank widths and leaves room for the road and channel.
+
+Ashgabat has ornamental planting and lawns. The Mary Oasis, Amu Darya Valley and Daşoguz have irrigated plots, fruit trees, poplar windbreaks and cotton rows. Explicit crop tags take priority. Fields without a known crop use a stable regional mix. The Karakum keeps sparse saxaul and sand, the Kopet Dag gets seasonal grass and junipers, and the Balkan Mountains stay rocky. Awaza gets landscaped parks and palms alongside the dry Caspian scrub.
+
+| Area to try | Coordinates | What to look for |
+| --- | --- | --- |
+| M37 crossing | 39.250020, 55.613999 | Karakum Canal and dry surrounding terrain |
+| M37 near Mary | 37.606489, 61.916638 | Canal banks in the oasis |
+| Ashgabat | 37.940622, 58.390462 | Lawns and broadleaf trees |
+| Mary | 37.582607, 61.833580 | Mapped orchard |
+| Daşoguz area | 41.789032, 59.900645 | Irrigation corridor |
+| Awaza | 39.951796, 52.856840 | Coastal park planting |
+
+The preview uses simulated elevation and ground cover. The live game checks terrain, roads, buildings, water and existing trees before placing vegetation. Allow the terrain and vegetation tiles to finish streaming.
+
+## Turkmenistan industry and agriculture • v102
+
+[Preview 18 industrial and agricultural scenes](docs/tm-industry.jpg)
+
+Western oil fields get pumpjacks and tank yards. Eastern gas sites get wellheads, valves, compressor halls and gas treatment equipment. Refineries, chemical and fertilizer plants, flare stacks and Soviet workshops use a mix of existing building footprints and equipment fitted inside mapped plots.
+
+Cotton districts get ginning halls, bales and textile mills. Farmyards can include livestock sheds, machinery bays and silos. Irrigation pumps and small concrete channels follow mapped sites and canals. Above-ground pipelines follow mapped surface routes. Lattice towers and paired conductors use the existing transmission network.
+
+| Area | Coordinates | Look for |
+| --- | --- | --- |
+| Goturdepe | 39.454701, 53.640092 | Western pumpjacks and tank yards |
+| Galkynyş | 37.029921, 62.423105 | Gas processing towers and pipework |
+| Tejen | 37.340921, 60.483733 | Fertilizer works |
+| Cotton district | 37.289156, 62.361221 | Cotton processing and machinery sheds |
+| Irrigated farmland | 37.515749, 62.418715 | Concrete irrigation channel |
+
+These are starting points from a flat-ground replay. Equipment layouts are procedural. Slopes, waterways, roads, buildings and native game assets can change the final placement. New pumpjack meshes are static. Existing game wells keep their original behavior.
+
+## Turkmenistan street furniture • v101
+
+[Preview the models and Turkmen signs](docs/tm-street.jpg)
+
+Look for green-and-white glass shelters in the cities and older concrete or carpet-patterned stops elsewhere. Main avenues get flags, decorative banners and a selection of 24 billboard designs, including public notices, ceremonial displays and carpet advertisements. The central Karakum keeps its open stretches.
+
+Mapped shops and markets can receive a tea house, bakery, pharmacy, convenience store, covered bazaar or roadside produce stall. Tight sites can get just a sign. The petrol station option controls the new forecourt scenery. Existing game pumps retain their refueling areas. Freestanding scenery adds no new refueling triggers.
+
+Residential streets get decorated gates and walls, yellow gas pipes, concrete poles with overhead lines, rooftop tanks, dishes and AC equipment. Where space allows, look for apartment playgrounds and shaded communal seating.
+
+| Area to try | Coordinates | What appeared in the offline map check |
+| --- | --- | --- |
+| Ashgabat | 37.909926, 58.397349 | Billboard, banners, playground and nearby modern shelter |
+| Türkmenabat | 39.049611, 63.588483 | Patterned wing shelter |
+| Kerki area | 37.825559, 65.214804 | Covered bazaar and nearby melon stall |
+
+The check used flat ground. Terrain, traffic infrastructure, buildings and parking can change which objects fit in game.
+
+## Turkmenistan road signs • v100
+
+[Preview the generated signs and street plaques](docs/tm-signs.jpg)
+
+Turkmen names appear first, with Russian underneath when a translation is available. Direction boards use mapped national, Asian Highway and European road references. The named Aşgabat–Türkmenabat motorway gets green gantries without a made-up route number. Three- and four-arm roundabouts can show diagrams on major approaches. The diagram in the preview illustrates a sample junction.
+
+The regional generator uses road distances along connected map segments. Treat distances as estimates to the closest route approach or city access point. Where a reliable distance is unavailable the generator can omit it. The motorway's kilometre plates count eastward from the mapped western end on both carriageways. These positions are calculated and may differ from official posts.
+
+Look for aircraft panels near passenger terminals, service pictograms, brown visitor signs and occasional camel or livestock warnings near desert or farm roads. House numbers require a matched street and an unambiguous address inside the building footprint. Four enamel plaque styles support Ä, Ç, Ž, Ň, Ö, Ş, Ü and Ý. Objects can be omitted where geometry, terrain or existing scenery conflicts.
+
+| Approximate location | Latitude, longitude | What to look for |
+| --- | --- | --- |
+| M37 toward Aşgabat | 38.048641, 58.193838 | Bilingual 20 km board with E60 and AH5 |
+| Eastbound motorway toward Tejen | 38.148428, 58.468512 | Green overhead board facing eastbound traffic |
+| Motorway kilometre 25 | 38.084486, 58.651263 | Estimated kilometre post |
+| Köne Nusaý | 37.951453, 58.211024 | Historic site near the visitor approach |
+| Central Aşgabat | 37.940662, 58.378863 | Görogly köçesi and mapped street addresses |
+
+The positions are test targets. Use the direction sign option for route boards and diagrams. Motorway posts and address plates use the scenery and building passes. Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL 1.0, via [Geofabrik](https://download.geofabrik.de/asia/turkmenistan.html). Corridor references include the [UN Asian Highway agreement](https://www.unescap.org/sites/default/files/AH%20Agreement%20with%20Amended%20Annex%20I-%202018_En.pdf#page=14) and the [UNECE Turkmenistan E-road overview](https://unece.org/sites/default/files/2022-10/ECE-TRANS-SC1-Presentation-2022-1e.pdf#page=11). The artwork is a regional game approximation.
+
+## Turkmenistan roads and motorway • v99
+
+[Preview the motorway models and road samples](docs/tmroads.jpg)
+
+Fresh asphalt now carries brighter white lines across the supported regions. Wide enough two-lane residential streets with a mapped lane count can also receive a centre line on fresh asphalt. Explicitly unmarked streets stay clear.
+
+Look for smooth dark pavement in central Ashgabat and Arkadag, bleached and patched highways in the Karakum, and mixed asphalt and worn slabs in provincial towns. Villages and mountain roads get more repairs. Remote tracks can have shallow ruts, corrugations and sand drifts. The generator uses mapped surface and condition data where available. Local wear and drift positions are procedural.
+
+| Area | Latitude, longitude | What to look for |
+| --- | --- | --- |
+| Central Ashgabat | 37.9130, 58.3780 | Fresh paint on dark asphalt |
+| Arkadag | 38.0590, 58.0700 | Clean residential pavement |
+| Motorway northeast of Ashgabat | 38.163293, 58.399673 | Toll canopy spanning both approaches |
+| Service area | 38.074741, 58.700086 | Rest pavilion |
+| Eastern motorway | 38.141122, 62.829217 | Modern filling station |
+| Karakum | 39.269230, 58.566381 | Weathered highway and dusty margins |
+
+The [official motorway description](https://uk.tmembassy.gov.tm/en/news/159622) describes three lanes in each direction. The generator uses mapped carriageways and fills missing counts on matching one-way sections. Nine mapped toll plazas, service stops and planted interchange areas are subject to terrain and clearance checks. Toll payment is scenery only. Motorway data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL 1.0.
+
+For full detail use the regional road surface and relief options. The native renderer still controls roads it takes over. Sand uses the game's ground material on eligible dirt patches when relief is enabled. Actual grip depends on the client and vehicle.
+
+## Rural Turkmenistan and the Karakum • v98
+
+[Preview the desert models and Darvaza terrain](docs/karakum.jpg)
+
+In the central Karakum, low dunes break up the sand beyond the highway. Look for pale dry beds, patches of gravel, saxaul, small shrubs, weathered concrete, half-buried posts and slatted wind fences. Roadside features come in short groups several kilometres apart. Isolated camps, farmsteads and services use mapped locations where possible. Camel groups and crossing warnings are illustrative. The animals are stationary scenery.
+
+| Area | Latitude, longitude | What to look for |
+| --- | --- | --- |
+| Darvaza | 40.252793, 58.439963 | Approach beside the northeast rim. The center is a physical depression. |
+| Southern camp | 40.250057, 58.443304 | Felt yurts and tracks |
+| Desert highway | 39.269230, 58.566381 | Camel warning and roadside herd where clear |
+| Highway services | 39.311400, 58.587200 | Fuel and nearby cafés |
+| Sand fences | 39.210318, 58.546573 | Slatted screens beside the road |
+
+At Darvaza, the [gas crater](https://geology.com/oil-and-gas/darvaza-gas-crater/) is interpreted as a roughly 71 m wide bowl. The ground drops by up to 23 m relative to the incoming elevation data. The model includes a dark rim and glowing vents. The client adds fire particles and orange lights once the nearby terrain has loaded. Visit after dark to see the lighting. The still preview shows the mesh only. The crater is a stylized interpretation, with no live gas or fire data.
+
+Details depend on available space, terrain slope and streamed map data. Placement data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL 1.0.
+
+## Turkmenistan’s historic and cultural buildings • v97
+
+[View the 15-model preview](docs/tmheritage.jpg)
+
+Explore the ribbed walls of Greater and Lesser Kyz Kala, the brick galleries of Sultan Sanjar’s mausoleum, the tapering Kutlug Timur Minaret and Old Nisa’s excavated halls. These are low-poly interpretations of selected features from [Ancient Merv](https://whc.unesco.org/en/list/886/), [Kunya-Urgench](https://whc.unesco.org/en/list/1199/) and [the Parthian Fortresses of Nisa](https://whc.unesco.org/en/list/1242/).
+
+| Area | Latitude, longitude | Look for |
+| --- | --- | --- |
+| Ancient Merv | 37.664224, 62.163779 | Sultan Sanjar Mausoleum |
+| Kyz Kala | 37.655086, 62.152556 | Greater fort, with the Lesser fort to the south |
+| Kunya-Urgench | 42.308649, 59.141867 | Kutlug Timur Minaret |
+| Kunya-Urgench | 42.311212, 59.137087 | Turabek Khanum Mausoleum |
+| Old Nisa | 37.951485, 58.211141 | Square Hall, Round Temple and ramparts |
+| Dayahatyn | 40.074614, 62.398748 | Caravanserai with an open courtyard |
+| Ashgabat | 37.853404, 58.385141 | Yanardag horse monument |
+
+Across Turkmenistan, look for village mosques, turquoise and gold domes, family burial enclosures, Soviet-style cultural centers and memorials. An original Akhal-Teke design appears on monument bases and civic facades. The cemetery layouts, ornaments and sculptures are procedural. Placement data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL 1.0.
+
+## Türkmenbaşy and the Caspian coast • v96
+
+[Preview the hotel studies, apartment blocks, port equipment and beach furniture](docs/tmcoast.jpg)
+
+Awaza gets four modular hotel designs with blue glass, curved balcony bands, stepped terraces and rooftop pavilions. The generator fits each building to the available outline. It can match 29 hotel sites by location and footprint size, including buildings with generic map tags. A matched hotel gets its local name and a mapped floor count where available. The designs are interpretations of the [resort architecture](https://www.construction.gov.tm/media/magazine_files/2020/10/20/5.pdf#page=34).
+
+In Türkmenbaşy, look for pastel apartment blocks with enclosed balconies, waterfront benches, lamps and planters. The port has a passenger terminal, sheds, silos, cargo stacks and two crane designs inspired by the [container](https://port.it.net.tm/?dil=en&maglumatoka=96) and [general cargo](https://port.com.tm/?lang=en&page_id=447) terminals.
+
+| Area | Map center | What to look for |
+| --- | --- | --- |
+| Awaza hotel strip | 39.95090, 52.85283 | Serdar, Awaza and Nebitçi hotel studies |
+| Northern resort strip | 39.97487, 52.82745 | Beach furniture and hotels |
+| Türkmenbaşy | 40.00348, 52.95742 | Coastal apartments |
+| Waterfront | 39.99382, 52.99022 | Promenade seating and lighting |
+| Passenger terminal | 40.00467, 53.01814 | Glass terminal and turquoise dome |
+| Container terminal | 40.00263, 53.02850 | Gantry cranes and stacked containers |
+| General cargo terminal | 40.00339, 53.04165 | Lifting cranes and warehouses |
+
+Use these coordinates to center the map and spawn on a nearby road. Open spaces, map coverage and terrain affect placement. Beach and port props are static scenery. The preview uses software renders with mapped hotel footprints and illustrative arrangements for the other models. Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/).
+
+## Arkadag • v95
+
+[Preview matching apartment rows, villas, public buildings and street furniture](docs/arkadag.jpg)
+
+In Arkadag, neighboring homes share green roof finishes, white cladding, glazing and balcony layouts. Styles change across approximate avenue boundaries. Buildings keep their individual footprints, including L-shaped corners. The generator uses seven floors for suitable apartments where the map has no height or floor count. The residential style draws on [photographs of Arkadag at its opening](https://www.abc.net.au/news/2023-06-29/turkmenistan-unveils-7-5-billion-city-in-honour-of-national-lead/102544282).
+
+| Area | Map center | Look for |
+| --- | --- | --- |
+| Residential rows | 38.05827, 58.07251 | Repeated apartment slabs and enclosed balconies |
+| Corner apartments | 38.05989, 58.05618 | Folded roofs on L-shaped footprints |
+| Villas | 38.04827, 58.06240 | Low white houses with matching green roofs |
+| Civic district | 38.06985, 58.06750 | Glass facades and white porticos |
+| Western roundabout | 38.05519, 58.03632 | Fountain and formal planting |
+| Southern roundabout | 38.04147, 58.05594 | Landscaped island |
+
+Spawn on a road near each map center. The full road-wear setting enables fresh asphalt on eligible paved streets. Measured widths, mapped lanes, explicit surfaces and poor-condition tags take priority. Wider carriageways apply only to suitable roads with inferred dimensions. Sidewalk tiles use the newer sidewalk system. Young trees need trees enabled. Lamps, roundabout gardens and shelter replacements depend on available clearance, mapped features and the corresponding base scenery settings.
+
+The preview shows software renders of the actual models. Street and building samples © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/).
+
+## Ashgabat • v94
+
+[Preview the landmark models, architecture, street details and evening lighting](docs/ashgabat.jpg)
+
+The three landmarks have fixed map locations. Use the coordinates below as map centers and spawn on a nearby road.
+
+| Place | Latitude, longitude | What to look for |
+| --- | --- | --- |
+| Monument of Neutrality | 37.882108, 58.333331 | White tripod, observation decks and a gold figure |
+| Independence Monument | 37.881178, 58.382349 | Ribbed dome and tall fluted spire |
+| Wedding Palace | 37.926472, 58.341460 | Stepped eight-point terraces and a gold globe in a white frame |
+| Independence Square | 37.937757, 58.378924 | Patterned paving in open areas |
+| Older residential district | 37.960100, 58.326100 | Soviet panel flats, enclosed balconies and plaster finishes |
+
+Government offices, glass towers, hotels, shopping centers and crowned apartment blocks fit eligible building footprints. The southern avenues and government quarter favor monumental buildings. Glass has its own roughness treatment. Warm gold bands, window lights and cool accents follow the existing evening, late night and dawn cycle.
+
+Look for formal gardens, clipped hedges, fountains, illuminated trim, flags, white and gold lamps and decorative pedestrian railings. Wider carriageways require an already divided arterial with enough room, no mapped lane count and no measured width. Tree rows need usable sidewalk geometry and trees enabled. Median gardens and roundabout centers need clearance. The underpass models mark pedestrian entrances and do not cut tunnels into the terrain.
+
+The landmarks are stylized models. Districts are approximate. The preview uses a software renderer and approximates night lighting. City locations and street data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/).
+
+## Turkmenistan homes and courtyards • v93
+
+[Preview the homes and a connected street](docs/turkmenistan-homes.jpg) · [Browse the 32 carpet designs](docs/turkmenistan-carpets.jpg)
+
+Turkmenistan starts with residential streets. Seven house styles and nine apartment styles use the same footprint eligibility and replacement rates as Uzbekistan. The ten architectural areas are approximate, with national boundaries checked separately. The new scenery covers housing, residential shopfronts and courtyards. Other Turkmen scenery will follow in later updates.
+
+| Try this area | What to look for |
+|---|---|
+| Ashgabat · 37.9601, 58.3261 | White marble, gold trim, stepped rooftop ornaments and modern apartments |
+| Arkadag · 38.0560, 58.0630 | Green roofs and white residential blocks |
+| Mary · 37.6001, 61.8350 | Verandas, adjoining courtyard walls and ornamental green and gold gates |
+| Türkmenabat · 39.0880, 63.5700 | Whitewashed homes, apartment screens, carpet panels and street shops |
+| Daşoguz · 41.8400, 59.9700 | Older panel blocks and enclosed balconies |
+
+In the Karakum, look for sandy adobe, flat parapets and occasional worn plaster. In rural compounds with room behind the house, the generator can add a shaded pergola, a small shed, an outdoor kitchen or a rare felt yurt. Walls meet along clear residential frontages and leave gaps at detected access roads, paths and parking ramps. Open gates provide a driving lane. Windows use the existing day and night cycle.
+
+Close the game and the previous world server, start **Start Russia.cmd**, leave **Buildings** enabled and reload the area. These are example neighborhoods. Available buildings depend on local map coverage and terrain.
 
 ## Uzbekistan border crossings • v92
 

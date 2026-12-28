@@ -123,7 +123,8 @@ def add(frame,box,elev,pav,put,out,vfs,*,cc='KZ',catalogue=None,make_face=face,p
     x,y,X,Y=box
     lat,lon,_=frame.enu_to_geodetic((x+X)/2,(y+Y)/2,0.)
     rows=[p for p in pav if not p[1].link and not getattr(p[1],'tunnel',False) and not getattr(p[1],'bridge',False)]
-    classes=('motorway','trunk','primary','secondary') if cc in ('KG','TJ','UZ') else ('motorway','trunk','primary')
+    classes=('motorway','trunk','primary','secondary') if cc in ('KG','TJ','UZ','TM') else ('motorway','trunk','primary')
+    if cc=='MD':classes=('motorway','trunk','primary','secondary','tertiary')
     main=[p for p in rows if p[1].cls in classes]
     def close(a,b,r):return abs(a-lat)*110000<(Y-y)/2+r and abs(b-lon)*61000<(X-x)/2+r
     for la,lo,dy,dx,ref,intl,name,km in catalogue.get('guides',()):
@@ -133,6 +134,7 @@ def add(frame,box,elev,pav,put,out,vfs,*,cc='KZ',catalogue=None,make_face=face,p
         v/=np.linalg.norm(v)
         hits=[]
         for row in main:
+            if cc=='TM' and (row[1].cls=='motorway')!=bool(not ref):continue
             hit=ex._nearest(p,[row])
             if not hit or hit[0]>18:continue
             sp=hit[2]
@@ -140,7 +142,7 @@ def add(frame,box,elev,pav,put,out,vfs,*,cc='KZ',catalogue=None,make_face=face,p
             if d@v>=.93:hits.append((hit[0],sp,hit[6],d))
         if not hits:continue
         _,sp,q,d=min(hits,key=lambda h:h[0])
-        board=ruguides.panel(0,[name],[ref]+(intl[:2] if cc in ('KG','TJ','UZ') else intl[:1]),str(km)+(' km' if cc=='UZ' else ' км'),
+        board=ruguides.panel(0,[name],([ref] if ref else [])+(intl[:2] if cc in ('KG','TJ','UZ','TM','MD') else intl[:1]),str(km)+(' km' if cc in ('UZ','TM','MD') else ' км'),
                             'freeway' if sp.cls=='motorway' else 'road',out,vfs,profile or ruguides.PROFILES[cc])
         put(q,d,sp,board,(name,ref,km))
     streets=[p for p in rows if p[1].cls in ('primary','secondary','tertiary','unclassified','residential')]

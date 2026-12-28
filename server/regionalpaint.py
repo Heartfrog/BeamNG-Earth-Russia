@@ -33,6 +33,8 @@ PROFILES = {
     'AZ': Profile('1.17'),
     'KZ': Profile('1.17', 'yellow', True),
     'KG': Profile('1.17'),
+    'MD': Profile(''),
+    'TM': Profile(''),
     'UZ': Profile(''),
     'TJ': Profile(''),  # No inferred bus markings or coloured crossings.
 }
@@ -52,6 +54,15 @@ def data():
     if not any(r[0]=='UZ' for r in cities):
         cities.extend([['UZ','Tashkent',41.311,69.276,'centre'],['UZ','Samarkand',39.6554,66.9776,'city'],
                        ['UZ','Nukus',42.46,59.61,'city'],['UZ','Bukhara',39.775,64.416,'city']])
+    if not any(r[0]=='TM' for r in cities):
+        cities.extend([['TM','Aşgabat',37.94,58.38,'centre'],['TM','Arkadag',38.059,58.07,'city'],
+                       ['TM','Mary',37.60,61.83,'city'],['TM','Türkmenabat',39.08,63.58,'city'],
+                       ['TM','Daşoguz',41.84,59.97,'city'],['TM','Türkmenbaşy',40.01,52.97,'city']])
+    if not any(r[0]=='MD' for r in cities):
+        cities.extend([['MD','Chișinău',47.0246,28.8323,'centre'],['MD','Bălți',47.76,27.93,'city'],
+                       ['MD','Tiraspol',46.84,29.61,'city'],['MD','Bender',46.83,29.48,'city'],
+                       ['MD','Cahul',45.907,28.194,'town'],['MD','Orhei',47.38,28.82,'town'],
+                       ['MD','Comrat',46.30,28.66,'town'],['MD','Soroca',48.16,28.3,'town']])
     return cities, raw['ways'], np.array([p[0] for p in points]), points
 
 
@@ -179,7 +190,7 @@ def unmarked(tags):
     return tags.get('lane_markings') in ('no','false','0')
 
 
-def mapped_lanes(spec,tags,drive,lanes):
+def mapped_lanes(spec,tags,drive,lanes,fresh=False):
     """The stock class whitelist omits local streets even with mapped lanes."""
     tags = tags or {}
     if (spec.cls not in ('residential','unclassified') or spec.kind!='paved' or spec.link
@@ -188,7 +199,10 @@ def mapped_lanes(spec,tags,drive,lanes):
     explicit = tags.get('lane_markings') in ('yes','true','1')
     connector = (spec.cls=='unclassified' and spec.urban and drive>=6.
                  and (spec.kmh or 0)>=40)
-    return explicit or (spec.lanes==lanes and (spec.oneway or lanes>=3 or connector))
+    # Resurfaced two-way streets were assigned dark asphalt but excluded
+    # by the native centre-line class list. Never infer a lane count from colour.
+    resurfaced=fresh and lanes==2 and drive>=5.6 and spec.lanes==2
+    return explicit or resurfaced or (spec.lanes==lanes and (spec.oneway or lanes>=3 or connector))
 
 
 class Plan:

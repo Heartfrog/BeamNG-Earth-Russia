@@ -54,7 +54,7 @@ def classify():
     assert not layers(tile('asphalt','bad',frame=JP)[0])
     with patch.object(roadwear,'ENV_TIER',0):
         assert not layers(tile('asphalt','bad')[0])
-    print('All eight countries, outskirts weighting, smoothness, road detail and exclusions passed')
+    print('All supported countries, outskirts weighting, smoothness, road detail and exclusions passed')
 
 
 def seams():

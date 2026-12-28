@@ -60,6 +60,10 @@ def material_files(added):
         mask = key+'_o.data.png'
         if key in added and added[key]['Stages'][0].get('opacityMap')=='/'+REL.as_posix()+'/'+mask:
             files.append(mask)
+    if 'bne_tm_city' in added:
+        mask='bne_tm_city_r.data.png'
+        if added['bne_tm_city']['Stages'][0].get('roughnessMap')=='/'+REL.as_posix()+'/'+mask:
+            files.append(mask)
     files.extend(night_materials(added))
     return files
 

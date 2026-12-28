@@ -27,7 +27,11 @@ REGIONS={('RU',z):Profile(0,1,1.12,.15,48.,.065,True)
 def profile(frame,box):
     x,y,X,Y=box
     la,lo,_=frame.enu_to_geodetic((x+X)/2,(y+Y)/2,0.)
-    import azguides,kzguides,kgguides,tjguides,uzguides
+    import azguides,kzguides,kgguides,tjguides,uzguides,tmguides
+    if 45.35<la<48.6 and 26.5<lo<30.3:
+        import mdguides
+        if mdguides.interior(frame,box):return 'MD',Profile(0,1,1.04,.15,50.,.06)
+    if tmguides.interior(frame,box):return 'TM',Profile(0,1,1.08,.15,80.,.065)
     if uzguides.interior(frame,box):return "UZ",Profile(0,1,1.08,.15,46.,.065)
     if tjguides.interior(frame,box):return "TJ",Profile(0,1,1.08,.15,46.,.065)
     if kgguides.interior(frame,box):return "KG",Profile(0,1,1.08,.15,46.,.065)
@@ -101,7 +105,7 @@ def plan(frame,box,roads,props,barriers,obstacles,rings,ground,bands=None):
                      17 if str(r[0]).startswith('eu_marker') else 3 for r in existing])
     sites=[]
     for kind,xy,travel,road,divided,fid in itertools.chain(
-            kmplates.candidates(frame,box,roads,cc), () if cc in ('TJ','KG','UZ') else candidates(roads,box,style)):
+            kmplates.candidates(frame,box,roads,cc), () if cc in ('TJ','KG','UZ','TM','MD') else candidates(roads,box,style)):
         if not pavement.clear(xy,fid,5.):continue
         if not pavement.clear(xy,None,.85) or not blocked.clear(xy,None,3.):continue
         if euguardrails._near_barrier(xy,rails,.88 if isinstance(kind,int) else 2.2):continue
@@ -121,7 +125,7 @@ def plan(frame,box,roads,props,barriers,obstacles,rings,ground,bands=None):
     for i,(kind,q,d,road,divided) in enumerate(sites):
         if skip[i] or not np.isfinite(z[:,i]).all():continue
         if np.ptp(z[:5,i])>.23 or abs(z[0,i]-z[-1,i])>.85:continue
-        if (russian.borders().at if cc in ("AZ","KZ","KG","TJ","UZ") else russian.country)(float(lat[i]),float(lon[i]))!=cc:continue
+        if (russian.borders().at if cc in ("AZ","KZ","KG","TJ","UZ","TM","MD") else russian.country)(float(lat[i]),float(lon[i]))!=cc:continue
         out.append((kind,np.r_[q,z[0,i]],d,style,divided))
     return out
 

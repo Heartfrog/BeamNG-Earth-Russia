@@ -1,7 +1,7 @@
-"""Plan Uzbek frontages from road and lot geometry, including neighbours across tile seams."""
+"""Plan Uzbek, Turkmen and Moldovan frontages from road and lot geometry, including neighbours across tile seams."""
 import math
 import numpy as np
-import uzbekistan as uz, yards
+import uzbekistan as uz, turkmenistan as tm, yards, moldova
 
 
 def candidate(r,A,D,L2,half,streets,valley=False):
@@ -45,6 +45,8 @@ def plan(items,frame,origin,box,A,B,D,L2,half,streets,bands,fast,neighbours=(),d
     for s,lo,hi in items:
         if (s.min_h or 0)>.5:continue
         house=s.uz_zone and not s.uz_farm and not s.uz_silk and not s.shop and hi-lo<1.1 and uz.choose(s,lo,hi) in uz.HOUSES
+        if s.tm_zone and not s.shop and hi-lo<1.1:house=tm.choose(s,lo,hi) in tm.HOUSES
+        if s.md_zone and not s.shop and hi-lo<1.1:house=moldova.choose(s,lo,hi) in moldova.HOUSES
         consider(s,s.ring+origin,house)
     if not offers:return
     # A neighbour is geometry only. Never export its building or a second pair of gates.
@@ -71,7 +73,7 @@ def plan(items,frame,origin,box,A,B,D,L2,half,streets,bands,fast,neighbours=(),d
     def samples(p,q):
         return np.linspace(p,q,max(2,1+math.ceil(np.linalg.norm(p-q)/.68)))
 
-    def clear(points):
+    def clear(points,host):
         if np.asarray(fast.points_near_segments(np.ascontiguousarray(points,float),aa,bb,widths)).any():return False
         if bands and bands.intersects(points.tolist(),.48):return False
         if paths and any(exitsigns._on_deck(p,paths,.54) for p in points):return False
@@ -81,13 +83,16 @@ def plan(items,frame,origin,box,A,B,D,L2,half,streets,bands,fast,neighbours=(),d
         if len(ids):
             near=signroads.Outlines([bounds[i] for i in ids])
             if not all(exitsigns._clear(p,.57,near) for p in points):return False
-        lat,lon,_=frame.enu_to_geodetic(*points[::3].T,0.)
-        return uz.inside(lat,lon)
+        lat,lon,_=frame.enu_to_geodetic(*np.vstack((points[::3],points[-1])).T,0.)
+        return host.inside(lat,lon)
 
     centres=np.array([row[2] for row in offers])
     axes=np.array([row[3] for row in offers])
     plots={}
     for i,(s,r,c,u,n,L,gap,back) in enumerate(offers):
+        region=s.tm_zone if s is not None else tm.zone(*frame.enu_to_geodetic(*c,0.)[:2])
+        md=s.md_zone if s is not None else moldova.zone(*frame.enu_to_geodetic(*c,0.)[:2])
+        host=moldova if md else tm if region else uz
         # Match only parallel neighbours facing the same side of this street.
         delta=centres-c
         along=delta@u
@@ -105,7 +110,7 @@ def plan(items,frame,origin,box,A,B,D,L2,half,streets,bands,fast,neighbours=(),d
         w=min(limit,max(6.2,L+1.8))
         # A short return at a junction can still fit a narrower pair of gate wings.
         for span in (w,max(5.4,w*.72),5.4):
-            if clear(samples(c-u*span/2,c+u*span/2)):
+            if clear(samples(c-u*span/2,c+u*span/2),host):
                 w=span
                 break
         else:continue
@@ -123,12 +128,13 @@ def plan(items,frame,origin,box,A,B,D,L2,half,streets,bands,fast,neighbours=(),d
         s,r,c,u,n,L,gap,back=offers[i]
         w,peers=plots[i]
         if s is None:continue
+        host=moldova if s.md_zone else tm if s.tm_zone else uz
         k=uz.shared.seed(s)
         opened=gap>3.65 and k%5>=3
         off=min(w*.24,w*.5-yards.HALF_SPAN-.56)*(1 if k//13%2 else -1) if k//23%3 else 0.
         if opened:
             # Swing leaves inward only where both hinge paths are clear.
-            opened=all(clear(samples(c+u*(off+sign*1.94),c+u*(off+sign*1.94)+2.12*n)) for sign in (-1,1))
+            opened=all(clear(samples(c+u*(off+sign*1.94),c+u*(off+sign*1.94)+2.12*n),host) for sign in (-1,1))
         sides=[]
         def run(p,q):
             v=q-p
@@ -138,6 +144,7 @@ def plan(items,frame,origin,box,A,B,D,L2,half,streets,bands,fast,neighbours=(),d
         # A full rear enclosure is optional. A blocked return must not suppress the frontage.
         front=samples(c-u*w/2,c+u*w/2)
         if conflict(front,occupied):continue
+        prior=len(occupied)
         reserve(front)
         if w>L+1.36:
             for extra in (5.1,3.35,1.45):
@@ -146,7 +153,7 @@ def plan(items,frame,origin,box,A,B,D,L2,half,streets,bands,fast,neighbours=(),d
                 a,b=c-u*w/2,c+u*w/2
                 edges=[(b,b+n*depth),(b+n*depth,a+n*depth),(a+n*depth,a)]
                 fence=np.vstack([samples(p,q) for p,q in edges])
-                if not clear(fence):continue
+                if not clear(fence,host):continue
                 if conflict(fence,occupied[:-1]):continue
                 # Do not enclose a second mapped building or shed.
                 low=np.array([a,b,a+n*depth,b+n*depth]).min(0)
@@ -166,6 +173,15 @@ def plan(items,frame,origin,box,A,B,D,L2,half,streets,bands,fast,neighbours=(),d
             q=centres[other]-axes[other]*sign*plots[other][0]/2
             delta=q-p
             if delta@u*sign<.28 or np.linalg.norm(delta)>(15 if valley else 12) or abs(delta@n)>2.15:continue
-            if not clear(samples(p,q)):continue
+            if not clear(samples(p,q),host):continue
             sides.append(run(p,(p+q)*.5))
+        if s.md_zone:
+            def available(points):
+                # Beside our own wall a roof overhang may be within 0.59 m.
+                # The local layout leaves the gate and both returns clear.
+                if not clear(points,host) or conflict(points,occupied[:prior]):return False
+                reserve(points)
+                return True
+            props=moldova.front_objects(s,c,u,n,w,gap,off,opened,k,available)
+            s.md_props=[(kind,p-origin,*args) for kind,p,*args in props]
         s.ps_yard=(c-origin,u,w,off,90 if opened else 0,k,None,sides)

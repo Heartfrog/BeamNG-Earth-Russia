@@ -249,6 +249,19 @@ def texture(kind):
     return out
 
 
+def fresh_paint(mats):
+    # Built-in line decals and the resurfacing ribbon can blend in either order.
+    # The ribbon geometry already provides the silhouette, including each dash.
+    name='bne_rs_fresh_white'
+    grain=np.random.default_rng(105).normal(230,6,(512,128))
+    albedo=np.clip(grain[:,:,None]+np.array([2,1,-4]),180,250).astype('uint8')
+    Image.fromarray(albedo).save(ROOT/f'textures/{name}.color.png')
+    stage=dict(baseColorMap=ASSETS+name+'.color.png',baseColorFactor=[1,1,1,1],
+               roughnessFactor=.82,metallicFactor=0)
+    mats[name]=dict(name=name,mapTo=name,version=1.5,persistentId=str(uuid.uuid5(uuid.NAMESPACE_URL,name)),
+                    Stages=[stage],translucent=False,castShadows=False,**{'class':'Material'})
+
+
 def generate():
     global rand,rng
     mats = json.loads(MATS.read_bytes())
@@ -268,6 +281,7 @@ def generate():
                           Stages=[stage],translucent=True,translucentZWrite=False,castShadows=False,
                           translucentRecvShadows=True,**{'class':'Material'})
         print(kind,flush=True)
+    fresh_paint(mats)
     MATS.write_bytes((json.dumps(mats,indent=2,ensure_ascii=False)+'\n').encode())
 
 

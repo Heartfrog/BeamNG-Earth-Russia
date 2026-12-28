@@ -23,12 +23,14 @@ def example(lat,lon):
 
 def geometry():
     for lat,lon in [(55.75,37.62),(53.90,27.56),(50.45,30.52),(41.70,44.80),
-                    (40.18,44.51),(40.39,49.85),(43.23,76.94),(42.88,74.59),(41.32,69.22)]:
+                    (40.18,44.51),(40.39,49.85),(43.23,76.94),(42.88,74.59),(41.32,69.22),(37.96,58.32),(47.01,28.86)]:
         mesh=example(lat,lon)
         lit=nw.select(mesh)
         assert all(np.array_equal(mesh[i],lit[i]) for i in (0,1,2,5))
         assert np.array_equal(lit[3],nw.select(mesh)[3])
         ix=np.flatnonzero(lit[3]!=mesh[3])
+        if lat==47.01:assert "bne_md_homes_lit" in {lit[4][i] for i in lit[3]}
+        if lat==37.96:assert "bne_tm_homes_lit" in {lit[4][i] for i in lit[3]}
         assert len(ix)>0 and len(ix)%2==0 and np.all(ix[::2]+1==ix[1::2])
         assert all(lit[4][lit[3][i]]==mesh[4][mesh[3][i]]+'_lit' for i in ix)
         with tempfile.TemporaryDirectory() as td:
@@ -48,7 +50,7 @@ def geometry():
             common=near.keys()&far.keys()
             assert len(common)>30 and all(near[k]==far[k] for k in common)
             print(len(common),'identical facade positions checked across LODs')
-    print('Nine-country building exports and unchanged collision materials passed')
+    print('Regional building exports and unchanged collision materials passed')
 
 
 def maps():

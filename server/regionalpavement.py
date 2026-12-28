@@ -160,10 +160,16 @@ def adjusted(cc,lat,lon,roll,outer):
 
 
 class Tile:
-    def __init__(self, frame, plan, seen, setting):
+    def __init__(self, frame, plan, seen, setting, ark_box=None):
         self.frame = frame
         self.cc = plan.cc if plan else None
         self.tier = roadwear.tier_of(setting) if plan else 0
+        if plan is None and ark_box is not None and setting:
+            import arkadag
+            if arkadag.tile(frame,ark_box):
+                self.cc='TM'
+                self.tier=roadwear.tier_of(setting)
+        self.national=plan is not None
         self.seen = seen
         self.selected = {}
         self.priority = {}
@@ -171,7 +177,7 @@ class Tile:
         self.skip_wear = set()
         self.chunks = []
         self.detail = []
-        self.centres = centres(plan.cc) if self.tier else ()
+        self.centres = centres(plan.cc) if self.tier and plan else ()
 
     def connect(self,network,straight_of,stems_of,excluded):
         """Assign one surface to a crossing, independently of feature order."""
@@ -278,6 +284,11 @@ class Tile:
                 quality = str(smooth[i]).lower().strip()
                 if quality in ('none','nan','unknown'):
                     quality = ''
+        if self.cc=='TM' and not self.national:
+            import arkadag
+            key=arkadag.surface(self.frame,points,spec,raw,quality) if self.tier>=2 else None
+            self.selected[fid]=key
+            return key
         outer = not spec.urban
         roll = furniture._h01(source,'pavement')
         if spec.cls in LOCAL and (spec.urban or not quality):
@@ -288,8 +299,17 @@ class Tile:
                                      for y,x,r in self.centres)
             if not quality:
                 roll = adjusted(self.cc,float(lat),float(lon),roll,outer)
+        if self.cc=='MD' and self.tier>=2 and not quality and source!=fid:
+            import mdpavement
+            quality=mdpavement.index()[1].get(str(source),'')
         key = select(spec,raw,quality,self.tier,outer,
                      roll,furniture._h01(source,'repairs'))
+        if self.cc=='MD' and self.tier>=2:
+            import mdpavement
+            key=mdpavement.select(self.frame,points,spec,source,key,quality,roll,raw)
+        if self.cc=='TM' and self.tier>=2:
+            import tmpavement
+            key=tmpavement.select(self.frame,points,spec,source,key,quality,roll,raw)
         if self.cc=='TJ' and self.tier>=2:
             import tjpavement
             key=tjpavement.select(self.frame,points,spec,source,key,quality,roll)
@@ -303,6 +323,7 @@ class Tile:
         # Keep the existing unpaved ribbon, including its corner rounding and end fades.
         if self.tier and look.get('aspect'):
             key = self.material(fid,spec,points)
+            if key=='sand':return dict(look,m='bne_tm_track',tl=18.)
             if key in ('gravel','earth'):
                 return dict(look,m=PREFIX+key,tl=round(17.+6*furniture._h01(fid,'rut'),3))
         return look
@@ -354,11 +375,14 @@ class Tile:
                     self.chunks.append(ch)
         if start==len(self.chunks):
             return None
+        if self.cc=='TM' and (not self.national or key=='new'):
+            self.skip_wear.add(fid)
+            return key
         if self.tier>=2 and spec.kind=='paved' and ws is None and not spec.link:
             self.detail.append((fid,spec,pts,key))
         # A regional replacement supplies its own wear. Standard asphalt and
         # roads without a replacement still get the player's stock overlays.
-        if key in CONCRETE or roadwear.SURFACE_V2 or roadwear.STRIPS_ON:
+        if (self.cc=='MD' and key=='new') or key in CONCRETE or roadwear.SURFACE_V2 or roadwear.STRIPS_ON:
             self.skip_wear.add(fid)
         return key
 
@@ -366,6 +390,14 @@ class Tile:
 def faded(ex,key,spec,cc=None):
     # Keep native high-contrast separators on through streets. Only distress
     # some centre dashes on worn, lower-speed two-lane roads.
+    if key=='new':
+        # Mark layer above the variation ribbon, retaining dash phase and cut geometry.
+        return [(dict(look,layer='mark',rs_fresh=True,p=max(6,look.get('p',0))),max(width,.15 if spec.cls=='motorway' else .135),pts)
+                if look.get('kind') in ('lane','centre','edge') and look.get('m')=='line_white'
+                else (look,width,pts) for look,width,pts in ex]
+    if cc=='TM' and key in ('repaired','weathered','poor','poor2') and not spec.urban and spec.cls!='motorway':
+        return [(dict(look,m='bne_rs_worn',layer='mark') if look.get('kind') in ('centre','lane')
+                 and look.get('dash') and look['m']=='line_white' else look,width,pts) for look,width,pts in ex]
     if cc=='UZ' and key in ('weathered','repaired','poor','poor2'):
         return [(dict(look,m='bne_rs_worn',layer='mark') if look.get('kind') in ('centre','lane')
                  and look.get('dash') and look['m']=='line_white' else look,width,pts) for look,width,pts in ex]

@@ -9,7 +9,7 @@ MAT='bne_az_industry'
 SIZES={'jack':(6,4,10),'rig':(5,5,27),'tank':(10,10,17),'plant':(13,9,24),
        'rack':(12,2,4),'shed':(11,7,10),'flare':(4,4,38),'stack':(4,4,34),
        'grid':(9,7,10),'crane':(14,7,32),'containers':(12,8,9)}
-def draw(m,mats,kind,c,u,g,k,lite=False,tok=None,length=0,dz=0,size=None,custom=None):
+def draw(m,mats,kind,c,u,g,k,lite=False,tok=None,length=0,dz=0,size=None,custom=None,material=MAT):
     a=gehomes.Kit(lite)
     solid=tok is not None
     A,B,H=size or SIZES.get(kind,(length*.5,.45,2.4))
@@ -208,4 +208,4 @@ def draw(m,mats,kind,c,u,g,k,lite=False,tok=None,length=0,dz=0,size=None,custom=
     xyz[:,:,:2]=xyz[:,:,:2]@np.array([u,[-u[1],u[0]]])+c
     xyz[:,:,2]+=g
     if solid:m.quads(xyz,np.zeros((len(t),4,2)),np.zeros(len(t),np.int64),[tok])
-    else:m.quads(xyz,gehomes.UV[list(t)],np.array(idx,np.int64),[(mats.index(MAT),tuple(bytes.fromhex(x))+(255,)) for x in colors])
+    else:m.quads(xyz,gehomes.UV[list(t)],np.array(idx,np.int64),[(mats.index(material),tuple(bytes.fromhex(x))+(255,)) for x in colors])

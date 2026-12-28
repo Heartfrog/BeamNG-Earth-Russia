@@ -154,7 +154,7 @@ def pergola(m,s,g,lite,materials):
                 beam(x+.35,x+.43,y-.05,y+.05,3.21,3.30,16)
     a.flush(m,materials)
 
-def cables(wires,frame,elev,az=False,kz=False,tj=False,uz=False):
+def cables(wires,frame,elev,az=False,kz=False,tj=False,uz=False,tm=False,md=False):
     """Attach lower bundles to existing concrete pole pairs."""
     import furniture as f,russian,runetwork
     seen=set();pending=[]
@@ -166,12 +166,12 @@ def cables(wires,frame,elev,az=False,kz=False,tj=False,uz=False):
         seen.add(key)
         if len(pending)>=160:break
         a,b=ends
-        country=russian.borders().at if az or kz or tj or uz else russian.country
-        if any(country(*map(float,frame.enu_to_geodetic(*p[1:3],0.)[:2]))!=('UZ' if uz else 'TJ' if tj else 'KZ' if kz else 'AZ' if az else 'GE') for p in ends):continue
-        if (az or kz or tj or uz) and math.dist(a[1:3],b[1:3])>94:continue
+        country=russian.borders().at if az or kz or tj or uz or tm or md else russian.country
+        if any(country(*map(float,frame.enu_to_geodetic(*p[1:3],0.)[:2]))!=('MD' if md else 'TM' if tm else 'UZ' if uz else 'TJ' if tj else 'KZ' if kz else 'AZ' if az else 'GE') for p in ends):continue
+        if (az or kz or tj or uz or tm or md) and math.dist(a[1:3],b[1:3])>94:continue
         anchors=[(0.,0.,7.75),(0.,0.,7.12)]
-        if az or kz or tj or uz:anchors.extend([(.12,0.,7.49),(-.12,0.,6.87)])
-        if math.dist(a[1:3],b[1:3])>53:anchors=anchors[:2 if az or kz or tj or uz else 1]
+        if az or kz or tj or uz or tm or md:anchors.extend([(.12,0.,7.49),(-.12,0.,6.87)])
+        if math.dist(a[1:3],b[1:3])>53:anchors=anchors[:2 if az or kz or tj or uz or tm or md else 1]
         lines=f.wire_lines([p[1:5] for p in ends],anchors,.014,max_span=94)
         if not lines:continue
         source=wire[0] if isinstance(wire,tuple) else wire

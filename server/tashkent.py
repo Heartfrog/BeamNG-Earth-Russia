@@ -105,10 +105,10 @@ def sites(items,frame,box,own,elev,plan):
 def entries():
     return np.array(json.loads((Path(__file__).parent/'data/tashkent_entrances.json').read_bytes())['points'])
 
-def entrances(frame,box,roads,free,ground):
+def entrances(frame,box,roads,free,ground,points=None):
     import furniture
     from geroadart import Job
-    pts=entries()
+    pts=entries() if points is None else points
     x,y,_=frame.geodetic_to_enu(*pts.T,0.)
     jobs=[]
     for k in np.flatnonzero((x>=box[0]-1)&(x<=box[2]+1)&(y>=box[1]-1)&(y<=box[3]+1)):

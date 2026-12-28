@@ -322,7 +322,7 @@ def solids(yard,g,wood=False,height=None):
     elif angle!=90:
         raise ValueError("Unsupported gate position")
     front=transform(np.array([q[0] for q in b.faces],float),yard,g)
-    if len(yard)<8 or not yard[7]:return front
+    if len(yard)<8 or (not yard[7] and len(yard)<9):return front
     rows=[front]+[border(run,g,collision=True,wood=wood,height=height)[0] for run in yard[7]]
     for kind,pos,axis,width,depth,_,base in yard[8] if len(yard)>8 else ():
         if kind=='beds':continue
@@ -335,6 +335,22 @@ def solids(yard,g,wood=False,height=None):
             if kind=='kitchen':
                 block.box(-width/2,width/2,depth/2-.58,depth/2,base-.15,base+.9,59,True,True)
                 block.box(-width/2,width/2,depth/2-.15,depth/2,base+.9,base+2.06,59,True,True)
+        elif kind=='md_well':
+            block.box(-.59,.59,-.59,.59,base-.19,base+.92,59,True,True)
+            for x in (-.65,.65):block.box(x-.054,x+.054,-.064,.064,base-.16,base+2.19,59,True,True)
+            block.box(-.85,.85,-.75,.75,base+1.94,base+2.4,59,True,True)
+        elif kind=='md_vine':
+            for x in (-width/2,width/2-.1):
+                for y in (-depth/2,depth/2-.1):block.box(x,x+.1,y,y+.1,base-.19,base+2.86,59,True,True)
+            block.box(-width/2,width/2,-depth/2,depth/2,base+2.86,base+3.19,59,True,True)
+        elif kind=='md_cellar':
+            block.box(-width/2,width/2,-depth/2,depth/2,base-.2,base+.59,59,True,True)
+            block.box(-width/2,width/2,.0,depth/2,base+.59,base+1.34,59,True,True)
+        elif kind=='tm_yurt':
+            # Three strips keep the round corners open for vehicles.
+            for lo,hi,span in ((-.49,-.27,.32),(-.27,.27,.47),(.27,.49,.32)):
+                block.box(lo*width,hi*width,-span*depth,span*depth,base-.16,base+1.62,59,True,True)
+            block.box(-width*.28,width*.28,-depth*.28,depth*.28,base+1.62,base+2.19,59,True,True)
         else:block.box(-width/2,width/2,-depth/2,depth/2,base-.22,base+(2.04 if kind=='shed' else 1.53),59,True,True)
         rows.append(np.asarray([q[0] for q in block.faces],float))
     return np.concatenate(rows)

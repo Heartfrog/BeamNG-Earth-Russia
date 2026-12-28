@@ -1,7 +1,7 @@
 """Address plaques in building-local coordinates. No invented house numbers."""
 import re,logging,georgia,belarus,russian,ukraine
 import numpy as np
-import azguides,kzguides,kgguides,tjguides,uzguides
+import azguides,kzguides,kgguides,tjguides,uzguides,tmguides,mdguides
 import ruaddressdata as data, rusigns
 MAT='bne_ru_addresses'
 CHARS=' АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ0123456789-./_' + "ІЎ'ЇЄҐ"
@@ -21,7 +21,7 @@ def number(s):
 def valid(s):
     return 3<=len(s)<=34 and re.search('[А-ЯЁІЎ]',s) and all(ch in CHARS and ch!='_' for ch in s)
 
-def plaque(center,normal,label,num,style=0,scale=1.,back=False,az=False,kz=False,tj=False,uz=False):
+def plaque(center,normal,label,num,style=0,scale=1.,back=False,az=False,kz=False,tj=False,uz=False,tm=False,mdchars=None):
     # UV cells are padded, with separate strips for the enamel and border.
     ge=bool(re.search('[ა-ჰ]',label))
     if ge:style%=2
@@ -29,7 +29,7 @@ def plaque(center,normal,label,num,style=0,scale=1.,back=False,az=False,kz=False
     def quad(x,y,w,h,z,ch,paint=None):
         color=style if paint is None else paint
         if ge and 'A'<=ch<='Z':color+=2
-        i=(georgia.GLYPHS[color//2] if ge else uzguides.CHARS if uz else tjguides.CHARS if tj else kzguides.CHARS if kz else azguides.CHARS if az else CHARS).index(ch)
+        i=(mdchars if mdchars else georgia.GLYPHS[color//2] if ge else tmguides.CHARS if tm else uzguides.CHARS if uz else tjguides.CHARS if tj else kzguides.CHARS if kz else azguides.CHARS if az else CHARS).index(ch)
         R=.35 if ch in ' _' else .465
         a,b=i%8+.5,i//8+.5
         for j,k in [(-1,-1),(1,-1),(1,1),(-1,1)]:
@@ -38,7 +38,7 @@ def plaque(center,normal,label,num,style=0,scale=1.,back=False,az=False,kz=False
     def text(s,x,y,h,limit,band,paint=None):
         def fill(*args):quad(*args,paint=paint)
         steps=np.array([.37 if c in '. ' else .56 if c in '1ГТ-' else .75 for c in s])*h
-        if uz:
+        if uz or tm:
             # Narrow apostrophes and keep the Oʻ and Gʻ digraphs together.
             steps=np.array([.31 if c in '. ʻʼ' else .41 if c in 'I1' else .76 for c in s])*h
         steps*=min(1.,(limit-.048)/steps.sum())
@@ -64,7 +64,7 @@ def plaque(center,normal,label,num,style=0,scale=1.,back=False,az=False,kz=False
     if ge:
         text(label,-side*split/2,.119,.214,field,.238)
         text(georgia.latin(label).upper(),-side*split/2,-.119,.206,field,.238)
-    elif len(label)>(12 if uz else 16) and ' ' in label:
+    elif len(label)>(12 if uz or tm or mdchars else 16) and ' ' in label:
         cut=min((j for j,c in enumerate(label) if c==' '),key=lambda j:abs(j-len(label)/2))
         for line,y in [(label[:cut],.119),(label[cut+1:],-.119)]:
             text(line,-side*split/2,y,.214,field,.238)
@@ -153,10 +153,14 @@ class Batch:
         self.kg=kgguides.interior(frame,box)
         self.kz=kzguides.interior(frame,box)
         self.tj=tjguides.interior(frame,box)
+        self.tm=tmguides.interior(frame,box)
+        self.md=mdguides.interior(frame,box)
+        self.east=self.md and mdguides.dniester.inside(*frame.enu_to_geodetic((box[0]+box[2])/2,(box[1]+box[3])/2,0.)[:2])
+        self.mdchars=(mdguides.RU if self.east else mdguides.RO) if self.md else None
         self.uz=uzguides.interior(frame,box)
         self.kaa=self.uz and uzguides.karakalpak(*frame.enu_to_geodetic((box[0]+box[2])/2,(box[1]+box[3])/2,0.)[:2])
-        central=self.uz or self.tj or self.kg or self.kz
-        normalize=uzguides.street if self.uz else tjguides.street if self.tj else kgguides.street if self.kg else kzguides.street if self.kz else azguides.street if self.az else georgia.street if self.ge else ukraine.street if ua else belarus.street if by else street
+        central=self.md or self.tm or self.uz or self.tj or self.kg or self.kz
+        normalize=(lambda s:mdguides.street(s,self.east)) if self.md else tmguides.street if self.tm else uzguides.street if self.uz else tjguides.street if self.tj else kgguides.street if self.kg else kzguides.street if self.kz else azguides.street if self.az else georgia.street if self.ge else ukraine.street if ua else belarus.street if by else street
         aliases={}
         self.signs=[];self.labels=[]
         origin=np.asarray(box[:2])
@@ -176,7 +180,7 @@ class Batch:
                 if not mask[lo:hi].any():continue
                 label=normalize(name)
                 if central:
-                    field='name_uz' if self.uz else 'name_tg' if self.tj else 'name_ky' if self.kg else 'name_kk'
+                    field=('name_ru' if self.east else 'name_ro') if self.md else 'name_tk' if self.tm else 'name_uz' if self.uz else 'name_tg' if self.tj else 'name_ky' if self.kg else 'name_kk'
                     local=normalize(road.attrs[field][j]) if field in road.attrs else ''
                     ru=normalize(road.attrs['name_ru'][j]) if 'name_ru' in road.attrs else ''
                     best=local or label or ru
@@ -197,12 +201,15 @@ class Batch:
                     for line in part:
                         if len(line)<2:continue
                         starts.extend(line[:-1]);ends.extend(line[1:]);names.extend([label]*(len(line)-1))
+        if self.md:rows.extend(mdguides.addresses(frame,box))
+        if self.tm:rows.extend(tmguides.addresses(frame,box))
         if self.uz:rows.extend(uzguides.addresses(frame,box))
         elif self.tj:
             # Keep original geocoded address points. Conflicting addresses inside one
             # footprint still fail the existing ambiguity test.
             rows.extend(tjguides.nearby(frame,box,tjguides.data('addresses')['cells'],lon_first=True))
         self.a=np.array(starts);self.b=np.array(ends);self.names=np.array(names)
+        if self.md:self.mdkeys=np.array([re.sub(r'^(?:STR|УЛ)\. ','',s) for s in names])
         self.points=np.empty((0,2));self.addresses=[]
         if rows:
             lon,lat,_,_=zip(*rows)
@@ -217,6 +224,8 @@ class Batch:
                     num=re.sub(r'\s+','',str(rows[j][3] or '').lower())
                     if not re.fullmatch('[0-9]{1,5}[ა-ჰa-z]?(?:[/-][0-9]{1,4})?',num):num=''
                     num=re.sub('[a-z]',lambda m:m[0].upper(),num)
+                elif self.md:num=mdguides.number(rows[j][3],self.east)
+                elif self.tm:num=tmguides.number(rows[j][3])
                 elif self.uz:num=uzguides.number(rows[j][3])
                 elif self.tj:num=tjguides.number(rows[j][3])
                 elif self.kg:num=kgguides.number(rows[j][3])
@@ -226,6 +235,8 @@ class Batch:
                 self.addresses.append((name,num))
 
     def valid(self,label):
+        if self.md:return bool(mdguides.street(label,self.east))
+        if self.tm:return bool(tmguides.street(label))
         if self.uz:return bool(uzguides.street(label))
         if self.tj:return 2<=len(label)<=34 and bool(tjguides.street(label))
         if self.kg:return 2<=len(label)<=34 and bool(kgguides.street(label))
@@ -254,7 +265,7 @@ class Batch:
         if addr:
             label,num=next(iter(addr))
             if not self.valid(label) or not num:return
-            choices=np.flatnonzero(self.names==label)
+            choices=np.flatnonzero(self.mdkeys==re.sub(r'^(?:STR|УЛ)\. ','',label)) if self.md else np.flatnonzero(self.names==label)
             if not len(choices):return
             j=choices[dist[choices].argmin()]
         else:
@@ -271,7 +282,7 @@ class Batch:
                 mounted=None
         if mounted is not None:
             center,n,scale,where=mounted
-            self.signs.append(plaque(center,n,label,num,style,scale,True,az=self.az,kz=self.kz or self.kg,tj=self.tj,uz=self.uz))
+            self.signs.append(plaque(center,n,label,num,style,scale,True,az=self.az,kz=self.kz or self.kg,tj=self.tj,uz=self.uz,tm=self.tm,mdchars=self.mdchars))
             self.labels.append((label,center))
             LOG.debug('RU %s plaque %s %s',where,label,num)
             return
@@ -294,7 +305,7 @@ class Batch:
                     center=support(mesh,a+u*x,n,z)
                     if center is None:continue
                     if not num and any(l==label and np.linalg.norm(center-c)<65 for l,c in self.labels):return
-                    self.signs.append(plaque(center,n,label,num,style,az=self.az,kz=self.kz or self.kg,tj=self.tj,uz=self.uz))
+                    self.signs.append(plaque(center,n,label,num,style,az=self.az,kz=self.kz or self.kg,tj=self.tj,uz=self.uz,tm=self.tm,mdchars=self.mdchars))
                     self.labels.append((label,center))
                     LOG.debug('RU plaque %s %s',label,num)
                     return
@@ -303,4 +314,4 @@ class Batch:
         if not self.signs:return
         p,u=(np.vstack(a).astype(np.float32) for a in zip(*self.signs))
         t=(np.arange(0,len(p),4)[:,None]+[0,1,2,0,2,3]).reshape(-1,3)
-        return p,u,t,np.zeros(len(t),np.int32),('bne_uz_addresses' if self.uz else 'bne_tj_addresses' if self.tj else 'bne_kz_addresses' if self.kz or self.kg else 'bne_az_addresses' if self.az else MAT,),np.full((len(p),4),255,np.uint8)
+        return p,u,t,np.zeros(len(t),np.int32),('bne_md_east_addresses' if self.east else 'bne_md_addresses' if self.md else 'bne_tm_addresses' if self.tm else 'bne_uz_addresses' if self.uz else 'bne_tj_addresses' if self.tj else 'bne_kz_addresses' if self.kz or self.kg else 'bne_az_addresses' if self.az else MAT,),np.full((len(p),4),255,np.uint8)

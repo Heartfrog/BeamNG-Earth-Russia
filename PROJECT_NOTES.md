@@ -6,6 +6,221 @@ Start with [the player guide](README.md), then check `git status --short` and `g
 
 Include a road surface and marking review in each future country foundation. Follow [the eight-country study and its checklist](docs/road-study.md), add local and corridor locations to [the survey tool](docs/study_roads.py), and compare results with [the first sample](docs/road-samples.csv). Check national line patterns, regional exceptions, explicit unmarked roads, crosswalks, pavement quality and shoulders. Preserve local evidence and treat missing data as unknown.
 
+### v120 Chișinău historic center
+
+The Centru band in server/chisinau.py uses the footprint coordinates. It adds historic options to ordinary 1–5 floor outlines up to 5,500 m², including irregular blocks and flat courtyard buildings. Dated postwar buildings, dedicated uses and mapped industrial sites retain their previous paths. Eligible unclassified medium blocks close to the boulevard can also receive shops. server/mdcityart.py uses the Moldovan atlas for seven deterministic bay layouts. The existing roof, inner courtyard wall and collision paths follow the original outline.
+
+Run check_md_oldtown.py and check_chisinau.py for model and landmark checks. preview_md_oldtown.py builds the illustration from the actual meshes. The street composition is illustrative.
+
+Offline comparison of v119 and v120 using a local Moldova extract © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) under ODbL. A sample of 1,557 valid closed ways of at least 70 m² within 38 m of selected downtown street centerlines returned 1,281 and 1,472 custom model selections respectively. The 77 nearest to Ștefan cel Mare in that sample went from 48 to 73. This compares the planner with building class, levels, height and roof shape where available, with flat terrain and no inferred neighbors. Live tile data, building parts, terrain and landmarks can change the result. The test extract is excluded from the release.
+
+### v119 Moldovan highway shields
+
+The Moldovan branch in georgia.board uses mdguides.route_column for roadside and overhead signs. The roundabout generator calls the same plate renderer. Use SHIELD_REV to refresh both sets of DDS keys after artwork changes. The route parser and guide data are unchanged. The example M14 shield tests artwork only. The current mapped corridor uses M5.
+
+Run check_md_signs.py for sign geometry, legibility and localization, preview_md_signs.py for the exported texture sheet, and replay_mdsigns.py with the existing .runtime/mdrawways.json for the optional road replay.
+
+### v118 Moldovan border crossings
+
+- server/data/md_crossings.json records latitude, longitude, neighbor, local label, OSM ID, anchor type and opposite town for Romanian sites. A way is represented by the mean of the mapped outline. Three road nodes approximate the approaches at Larga, Grimăncăuți and Tudora. Keep internal Dniester checks separate from international stations.
+- Regenerate textures and the material entry with make_md_border.py after changing the Romanian site list. The order controls the paired canopy and secondary panel tiles. The Ukrainian pair shares a bilingual panel set. The booth accent uses slot 18 and the Romanian and Ukrainian customs panel uses 19. Existing Ukraine-side stations retain their own material. On split Moldovan approaches the planner checks both roof outlines for clearance.
+- Run check_mdborder.py and preview_mdborder.py. Optional validate_mdborder.py uses pyosmium and .runtime/md106.osm.pbf. Use --reuse for the subsequent local geometry replay. The simulation uses representative widths, mapped buildings and bridge lines, and level terrain.
+
+### v117 Moldovan vegetation and landscapes
+
+- Rebuild server/data/md_land.bin from the Moldova PBF at .runtime/md106.osm.pbf with extract_md_land.py (pyosmium) then pack_md_land.py. The second step also reads the v111 Gagauzia boundary from south_estates. Include attribution to OpenStreetMap contributors under ODbL. The compact index has land-cover bits at about 12 m resolution and 26,228 single-ring vineyard and orchard outlines. Larger plots and holes remain available to the native placement system.
+- prepare.py upgrades existing and fresh vegetation.py files. The mdland=1 cache revision covers forest composition, orchard and vine placement, river buffers and avenue rows. The mdnorth and mdsouth helpers retain legacy defaults for other callers. Terrain painting and color adjustment run in both server paths. The original elevation grid, bridges and road geometry remain unchanged.
+- mdsun uses the existing road-adjacent field planner and the neutral material tile from Sughd. Only unclassified fields or sunflower-compatible crops qualify. At most 32 strips per tile, 26,112 vertices nearby and 1,536 farther away. No solid mesh. Keep the northern depot model when the industrial fallback only indicates a generic warehouse.
+- Run prepare.py then check_mdland.py and preview_mdland.py. The optional validate_mdland.py uses the field export and the road samples from validate_mdindustry.py. The replay uses level ground, OSM parcels and representative road widths. Live Overture coverage can differ.
+
+### v116 Moldovan industrial and agricultural sites
+
+Rebuild using `extract_md_industry.py` then `pack_md_industry.py` with pyosmium 4, Shapely 2 and the same `.runtime/md106.osm.pbf` as the v114 guide data. Both scripts are build-only. Data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL, via [Geofabrik Moldova](https://download.geofabrik.de/europe/moldova.html). The compressed map index includes 6,661 areas, 9,089 facility and footprint records and 6,542 equipment candidates. These are overlapping inputs. A candidate still has to pass live placement checks.
+
+`mdindustry` combines map-based assignments on compatible footprints with equipment on industrial and farm plots. Direct site types and smaller plots take precedence. Keep the separate southern farm and winery models. The port and hydroelectric stations use multipolygons, including internal exclusions. The native powerline layer supplies the pole locations, height and wire endpoints. The existing Turkmen equipment placement function accepts a country profile and retains its original default. `make_md_industry.py` repacks neutral industrial finishes with regional masonry and product symbols. Other countries retain the original shared material.
+
+Use `check_mdindustry.py` for export, collision, fallback, country and clearance tests, and `preview_mdindustry.py` to render the models. The optional `validate_mdindustry.py` replay samples mapped footprint, track, road and power geometry at 57 locations. Run it without arguments for a fresh extract or with `--reuse` for a cached sample. The replay uses flat terrain and estimated widths. Some samples overlap.
+
+### v115 Moldovan street furniture
+
+Run `pack_md_street.py` with pyosmium and the same `.runtime/md106.osm.pbf` extract as v114. The prebuilt street index includes 17,894 observations including 98 explicitly unsheltered stops. Source data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL, via [Geofabrik Moldova](https://download.geofabrik.de/europe/moldova.html). No extract is needed for normal play.
+
+`make_md_street.py` builds the padded billboard, mosaic, shop and fuel atlas using existing neutral surface tiles. `mdstreetart` provides near, distant and collision meshes, with alternate Russian labels selected by the Dniester profile. The glass is tinted artwork. Tricolor decorations are omitted in the Dniester profile. Wash, winery and building supply tenants are sign-only. The additional gas runs are decorative and stay off the road. Flowers and trim have no new collision.
+
+`mdroads` passes earlier highway placements to `mdstreet` so it can skip occupied stops and businesses. The shared street planner checks props, parking, walks, obstacle geometry, building limits and foreign tiles. Active station areas and fuel triggers stay intact. Earlier yard wells reserve space near mapped wells. Concrete distribution spans use `runetwork` and `gestreet.cables`, with endpoint and terrain checks.
+
+Run `check_mdstreet.py` for collision, export, placement, language and utility fixtures. `preview_mdstreet.py` renders the model sheet. The optional `validate_mdstreet.py` replays 187 sample areas with OSM roads, paths and buildings, estimated widths and flat elevations. Samples overlap and do not represent a count of unique in-game props.
+
+### v114 Moldovan road signs
+
+Use the [national road list](https://midr.gov.md/files/shares/Lista_drumurilor_publice_na__ionale_din_Republica_Moldova.pdf#page=2) and [sign catalogue, 5.71](https://scoala-auto.md/storage/documents/pages/legislatie/anexa-3-rcr-indicatoare-rutiere.pdf#page=16) as references. M uses red, R blue and E green. Blue G and slate L are visual conventions for the add-on. The 16 local traffic faces share existing placement logic with matching exclusions in signstream. Keep the stock fallback for the other sign roles.
+
+To rebuild from [Geofabrik Moldova](https://download.geofabrik.de/europe/moldova.html), place the extract at `.runtime/md106.osm.pbf` and run `extract_md_guides.py` with pyosmium 4, then `pack_md_guides.py` with the prepared server available. The four md data files are derived from © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL. The release includes 1,715 localities, 615 approach candidates, 6,493 numbered marker records and 591 tourist sites including 52 wineries. Address data loads by cell. No extract is needed to play.
+
+`mdrefs` normalizes Romanian diacritics and validates route and address tokens. `mdguides` uses the Dniester region for language and the existing country boundary for placement. The distance graph follows mapped road direction and shared route references. It can miss destinations on disconnected sections. The shared clearance and spacing filters can skip signs. Gantries use the shared divided-road geometry checks.
+
+Run `make_md_signs.py` for static artwork, `check_md_signs.py` for server integration, and `preview_md_signs.py` for a sheet of sign textures. The diagram and service layouts on the sheet are examples. `replay_mdsigns.py` uses the extracted road geometry, estimated widths and flat terrain. It reproduced 583 candidate panels including 70 in the Russian-language region.
+
+### v113 Moldovan road environment
+
+`pack_md_roads.py moldova-latest.osm.pbf` rebuilds the local road index with pyosmium and Shapely. Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL, via [Geofabrik Moldova](https://download.geofabrik.de/europe/moldova.html). The current index includes 2,838 industrial polygons, 1,730 way conditions and candidate service, stop, parking and memorial sites. Use the same snapshot as the other Moldovan packs to reproduce the exact index.
+
+`regionalpaint` enables Moldova without inferring colored crossings or stop zigzags. `mdpavement` preserves existing materials and smoothness tags, filling missing conditions with way records and regional defaults. Untagged paved factory access roads can use slab textures. The existing opaque paint pass handles fresh asphalt. Industrial wheel wear uses cropped strips. `roadrelief` shares the visual classifier and existing contact and rut routines. Country selection uses a nine-point tile check and skips mixed border tiles.
+
+`mdroads` and `mdroadart` use the existing Moldovan atlas, native tree props, optional stand-ins for mapped services, draped parking pads and modular barriers. The ditch profile sits on the terrain. Culvert mouths are decorative and leave the native driveway surface intact. Roadside sites are candidates, subject to available space, active service props and terrain. Barrier and tree distribution is procedural. Run `check_md_roads.py` for coverage including an R30 geometry replay on level ground, and `preview_md_roads.py` for the near model sheet.
+
+### v112 Moldovan religious and cultural architecture
+
+`pack_md_culture.py` uses pyosmium and Shapely with a Geofabrik Moldova PBF. Geometry and tags derive from © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL. [Curchi Monastery](https://moldova.travel/en/experiences/178-curchi-monastery) informed the design of the Nativity church. The catalog excludes existing dedicated landmarks including the Tkachenko hall, the Chișinău cathedral and the Old Orhei churches.
+
+`mdculture.py` checks national boundaries and uses the shared site placement and tile ownership code. The current offline replay renders 509 parish churches, 31 chapels, 239 cultural halls and 16 monastery structures. These are individual models at mapped coordinates. Their proportions and details are artistic approximations. No interiors. Keep the base of gate 617885915 open over the service way. `mdmemorial.py` screens mapped cross points and cemetery polygons against nearby roads, terrain, obstructions and water, with a per-tile budget. It uses plain stones for unclassified cemetery plots. The asset pack reuses the existing Moldova atlas.
+
+Run `check_md_culture.py` for placement, gate clearance, collision export, duplicate checks and roadside detail tests. Run `preview_culture.py` to render the model sheet.
+
+### v111 Southern Moldova
+
+`pack_md_south.py` builds three local layers from a Geofabrik Moldova PBF with pyosmium, Shapely, Pillow and NumPy. Data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL. Relations 1699032 and 1699034 supply the Gagauzia and Cahul boundaries. The broad extract includes 5,185 closed vineyard ways and 359 site outlines, including 30 wine-related outlines. These are candidates before country and regional filtering. The [Valul lui Traian wine region](https://valulluitraian.com/) informed the visual direction. Individual buildings are modular interpretations.
+
+`mdsouth.py` and `southart.py` select production halls, cellars, sheds and barns on existing building outlines. Preserve housing, shops and civic uses. Rectangular silo and press compounds have an individual collision envelope. `mdsteppe.py` supplements native vine rows, skips blocked and already planted areas and checks row spans. The 18 m protection grid keeps open-land drying away from mapped settlements, wetlands, orchards and woods. Both terrain workers call the same paint function. The independent prepare hook upgrades already prepared northern Moldova installations.
+
+Run `check_md_south.py` and `check_scope.py` for placement, terrain, collision, preparation and cross-border tests. `preview_south.py` renders actual meshes and plots the generated vine segments over simulated obstacles on flat terrain. The grass diagram uses synthetic grass cover at real coordinates.
+
+### v110 Orhei, Soroca and central Moldova
+
+The shared Moldova placement code handles six landmarks. `server/mdcentral.py` holds the catalog, detailed and collision meshes, hill polygon and porch variations. The renderer shares the existing Moldova material and window atlas. The hill filter only runs on residential candidates in Moldova’s North profile. Mapped floor counts take precedence. Orhei and Codrii bias existing homes toward local limestone.
+
+Soroca's five towers follow the mapped ring and covered approach. The church, bell tower, two cliff façades and fragmentary Butuceni walls are stylized exteriors. Keep the ruins south of service way 72300030. Map positions and the hillside polygon derive from © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL, via Geofabrik Moldova. Inputs include relation 12593748 and ways 1368628367, 619554117, 905987143, 776777976, 125002446 and 72300025.
+
+References include [Soroca Fortress](https://turism.gov.md/en/obiective_turistice/cetatea-soroca/), [Old Orhei](https://orheiulvechi.com/en/cultural-heritage/) and [Soroca’s hill district](https://lim.md/en/explore/roma-hill/). Run `check_md_central.py` to check mesh detail levels, collision, service road clearance, tile ownership and regional eligibility. Run `preview_orhei.py` to render the model sheet.
+
+### v109 Bălți and northern Moldova
+
+`server/mdnorth.py` builds on the existing North and Bălți style zones inside Moldova. Keep Dniester and Chișinău out of this profile. Retail evidence uses mapped businesses within Bălți building outlines and matches the streamed footprint by position and approximate area. Explicit housing and civic uses take priority over district inference. `baltiart.py` uses modular façades and lightweight far meshes. `moldova.py` reuses the northern porch, shutter and apartment end-wall variants. The Romanian atlas uses the existing window night masks. Industrial fences share the concrete panel geometry from `dniesterstreet.py` through its perimeter-only mode. No checkpoints, flags or Russian signs are added by that path.
+
+`prepare.py` hooks `mdorchards.landscape` into the vegetation worker. Supplementary rows use its native orchard generator. Reserve existing trees, orchards, roads, buildings, water, vines and other mapped vegetation before adding trees. Skip extra trees if terrain is incomplete. The plate shows a synthetic flat-terrain clearance test on a real orchard outline west of Bălți. Most plots lack species tags, so the renderer uses the existing deciduous orchard group.
+
+The footprint evidence, districts, orchard polygons and wire spans derive from © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/), via [Geofabrik Moldova](https://download.geofabrik.de/europe/moldova.html). Run `python pack_md_north.py moldova.osm.pbf` with osmium and shapely to recreate the two compressed JSON files and wire data. Run `python make_md_north.py` for the textures. Visual inspiration includes the [Bălți shopping centre study](https://monumentalmodernism.com/entry/shopping-centre-balti). The ornament patterns are original designs.
+
+Test with check_md_north.py, check_chisinau.py, check_dniester.py, check_moldova.py, check_windows.py and check_scope.py. Render with preview_balti.py.
+
+### v108 Moldova • Dniester profile
+
+`server/dniester.py` tests OpenStreetMap relation 65335 inside the existing MD country mask. This replaces the rough Dniester longitude cutoff. It preserves the interior ring and declines regional buildings that straddle the boundary. No international borders, country codes or border UI changed. The 13 internal checkpoint nodes in `pack_dniester.py` are a reviewed subset. Avoid selecting all border_control nodes. A post needs a generated road and free space, with the barrier fixed upright. The mapped industrial edges are candidates for concrete wall sections, subject to clearance and slope filters. Trolleybus wires share the Chișinău planner with a separate network and older pole style.
+
+Bender’s inner citadel uses eight perimeter towers and a separate outer gate. Its collision geometry leaves the courtyard and gate passages open. The mapped museum and stage keep their own footprints. See the [Bender Fortress assessment](https://www.mec.gov.md/sites/default/files/09_twmd_activity3.6_report_benderfortress_2019_final_web.pdf#page=10) and [Tiraspol city centre reference](https://moldova.be/en/sights/tiraspol-centrum/). Models are simplified interpretations. Heights, walls, square paving and pole positions are approximate.
+
+Site positions, boundaries, contact spans, industrial edges and checkpoint points derive from © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/), via [Geofabrik Moldova](https://download.geofabrik.de/europe/moldova.html). Regenerate `server/data/dniester.json` and `dniester_wires.json` with `python pack_dniester.py moldova.osm.pbf` using osmium and shapely. Run `python make_dniester.py` after updating the Moldova atlas. The two atlases share window mask coordinates. Run check_dniester.py, check_moldova.py, check_chisinau.py, check_windows.py and check_scope.py, then preview_dniester.py for the model sheet.
+
+### v107 Chișinău
+
+`server/chisinau.py` selects modular façades and owns the fixed sites. The eight Dacia sections use separate elevations and local axes directed away from the centreline. Check the combined parent and split building parts before changing their overlap test. The four corners of the arch leave the middle open. `server/mdcityart.py` uses the Moldova housing atlas and existing night masks. Geometry and dimensions are approximate. See the municipal [City Gate reference](https://visit.chisinau.md/en/obiective_turistice/portile-orasului/).
+
+The site positions, footprint measurements and `server/data/chisinau.json` derive from [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) © OSM contributors, [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/), via [Geofabrik Moldova](https://download.geofabrik.de/europe/moldova.html). Rebuild the wire data using Python with osmium and `python pack_chisinau.py moldova.osm.pbf`. Each row stores two endpoints with latitude and longitude in ten-millionths of a degree, two normal components in thousandths per endpoint, then the one-way flag. Only trolley_wire=yes is included. Bridges and tunnels are skipped. `mdboulevard.py` also checks the generated road heading, proximity, terrain and post clearances. Avenue trees use the stock street tree and respect mapped trees where enabled.
+
+Run `python check_chisinau.py` and `python preview_chisinau.py` with the same base package as the Moldova checks. The Dacia fixture uses reconstructed roads and flat terrain. Check terrain alignment and contact wire continuity again in game after a map update.
+
+### v106 Moldova residential foundation
+
+`server/moldova.py` uses the existing MD boundary index, checks footprint vertices and picks from nine approximate regional mixes. The shared `armenia.family` function preserves the previous eligibility rules and replacement probabilities. Keep the residential renderer independent of the other country street and road profiles. The apartment renderer in `tajikistan.py` shares the balcony and window geometry. The six shop tiles and painted gates are in `bne_md_homes`. The matching night masks reuse the same window UVs as Uzbekistan.
+
+`mahalla.py` reserves neighboring plots, roads, driveways and walks. A roadside well may be just outside the wall or inside if there is room. Do not let the front wall veto its own well. A vine canopy requires a wide open gate and a clear approach. `gardens.fit` samples all four corners and the center. `yards.solids` and spawn guards follow the collision shapes. Regional names are style weights, not administrative borders.
+
+Rebuild the atlas with `make_md_homes.py`. Run `check_moldova.py`, `preview_moldova.py`, `check_windows.py`, `check_scope.py` and the Turkmen, Uzbek, Tajik and road checks sequentially. To replay real layouts run `validate_md_homes.py path/to/moldova.osm.pbf` with pyosmium. Source © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via [Geofabrik Moldova](https://download.geofabrik.de/europe/moldova.html). The raw extract and sample are excluded from the add-on. An offline sample with assumed road widths and level terrain replaced 1,042 of 1,176 residential-tagged footprints and 4,184 of 6,360 total footprints including outbuildings and nonresidential uses. Actual Overture classification, terrain and local settings can change those counts.
+
+### v105 Fresh asphalt paint
+
+The original Arkadag g17_86676_50526 skin already had the lines. Comparing the exported triangle centroids to overlapping fresh pavement showed about 28% below the surface. The stock paint and the regional overlay also used translucent materials. The v99 flat-road median test missed both issues.
+
+Keep line_white until after snowroad remapping. regionalpavement.faded flags only white lane, center and edge paint on new asphalt. pavementpatch.fresh_paint carries the flag through _chunk and swaps the remaining ground paint at roadmesh.build time. The dedicated opaque bne_rs_fresh_white is exempt from local alias creation. Raise it 9 mm after ground fitting and before vertex deduplication. No change to physics. make_pavement.fresh_paint generates the new texture and material.
+
+Run check_tmroads.py for the curved six-lane road with 1/128 m terrain rounding, export, snow override and lane suppressions. Run check_junctions.py, check_roadcontinuity.py, check_pavement.py, check_roadpaint.py, check_arkadag.py, check_launcher.py and check_scope.py sequentially. Recheck Akhan şaýoly visually after restarting the launcher and game.
+
+### v104 Turkmen border stations
+
+`server/data/tm_crossings.json` contains one OSM anchor per yard in latitude, longitude, neighboring country, local label and node ID order. Sourced from the Geofabrik Turkmenistan extract (© OpenStreetMap contributors, ODbL). Excluded railway and inland posts and a restricted approach tagged access=no. Serhetabat needs the 35.1° latitude floor. Keep the end of the Uzbekistan slice at TM_START. Turkmen stations use the shared road fit, collision and cross-tile ownership checks plus tmguides.interior. Do not put separate anchors on each carriageway.
+
+Run `make_tm_border.py` to rebuild the bilingual atlas. The Afghan row uses Dari and the Iranian row uses Persian, shaped before rasterization. Run `check_tmborder.py`, then `preview_tmborder.py`. Run `validate_tm_sites.py path/to/turkmenistan.osm.pbf` with the osmium Python package for an optional road and footprint replay. The development extract yielded 11 pairs of one-way canopies and two shared two-way canopies on flat test terrain with estimated widths. Different map versions or slopes may affect the result. Run tests sequentially because they rebuild the same runtime. The launcher owns the packaged texture and material, with no extra downloads.
+
+### v103 Turkmen landscape
+
+- Run `pack_tm_land.py` with the [Geofabrik Turkmenistan extract](https://download.geofabrik.de/asia/turkmenistan.html) at `.runtime/tm100.osm.pbf`. The compressed planting atlas uses independent 256 by 256 pages and a bounded cache. The game needs only the packed data. Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL 1.0.
+- The snapshot includes 104 open sections tagged as the main canal. Centerline buffers are estimates. Separate water polygons and the client's water mask keep new plantings off the water. The greenery and texture pass does not excavate channels or add a water surface. Keep it paired with v102's irrigation meshes. Exclude drainage collectors, buried sections and industrial land.
+- `prepare.py` connects the planting pass to the native vegetation cache. `server/earthd.py` and `server/blockworker.py` share the terrain and aerial tint functions. Overture farmland supplies the field geometry. The local index adds crop exclusions and supplemental orchard rows. Unknown crops use the parcel ID for stable regional variation. Coastal salt-tolerant scrub is represented by shorter native desert shrubs.
+- Run `check_tmland.py` for terrain, crop meshes, country scope, vegetation export and clearances. Run `validate_tmland.py` for the optional OSM bridge replay. It tests 31 bridge samples in this extract against a buffered roadway and simulated dry cover on flat ground. `preview_tmland.py` draws the [offline illustration sheet](docs/tm-land.jpg). Run `check_scope.py` to check offline startup and restoration.
+
+### v102 Turkmen industry and agriculture
+
+- Run `pack_tm_industry.py` with the [Geofabrik Turkmenistan extract](https://download.geofabrik.de/asia/turkmenistan.html) at `.runtime/tm100.osm.pbf`. The builder uses osmium and Shapely. The runtime only needs `server/data/tm_industry.bin`. Data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL 1.0.
+- The snapshot contains 987 areas, 832 point or footprint records, 2,651 equipment candidates and 3,402 corridor segments before terrain and access filtering. These layers overlap. No national spawn total is implied. The index uses OSM nodes and ways. Untyped wells outside the western oil region receive neutral collection equipment. Buried lines, offshore platforms and pipelines without above-ground evidence are excluded.
+- The TM industry pass uses the shared Caspian industrial material and existing low-detail and collision exports. It owns surface pipes and regional transmission upgrades across Turkmenistan, including the Karakum. The legacy desert index can still contain pipe records. Do not emit them a second time. Keep the native pylon if the replacement cannot be exported.
+- Run `check_tmindustry.py`, `check_turkmenistan.py`, `check_karakum.py`, `check_tmstreet.py` and `check_scope.py`. Run `preview_tmindustry.py` for the [mesh sheet](docs/tm-industry.jpg). The optional `validate_tmindustry.py` replay samples 75 locations using OSM footprints, road and rail geometry, estimated widths and flat ground. It does not simulate live streaming or terrain.
+
+### v101 Turkmen street furniture
+
+- Run `make_tm_street.py` to rebuild the atlas, `check_tmstreet.py` for placement, materials, collision and wiring checks, and `preview_tmstreet.py` for the [model sheet](docs/tm-street.jpg). Run `check_scope.py` to test offline startup, texture installation and restoration.
+- Run `pack_tm_street.py` with the v100 [Geofabrik extract](https://download.geofabrik.de/asia/turkmenistan.html) at `.runtime/tm100.osm.pbf` and the build-only osmium dependency. The game only needs the packed index. Data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) under ODbL 1.0.
+- `validate_tmstreet.py` replays roads, paths and buildings near 45 locations in this snapshot with estimated widths and flat ground. It does not run the game. The source includes 1,456 bus stop candidates and 16 explicit no-shelter locations. These are placement inputs, not guaranteed spawn counts.
+- `tmstreet.py` uses the shared street planner. Keep the Arkadag, motorway and Karakum placement records ahead of this pass so their shelters and stations take priority. Preserve the native station collision and pump triggers. Only supported existing canopies receive fascia trim. TM flags, banners, stall variants and the mix of playgrounds and shaded seating are procedural.
+
+### v100 Turkmen signs
+
+- Run `check_tmsigns.py --preview` after preparing the local client. It checks bilingual DDS rendering, measured distances, roundabouts, motorway and airport boards, kilometre plates, the Turkmen alphabet, localized Overture street labels and OSM address matches. `make_tm_signs.py` rebuilds the four plaque palettes. The TM sign pass shares the existing regional pole, service, airport, diagram and gantry systems.
+- The offline data covers 2,019 localities, 767 candidate advance boards including 63 motorway approaches, 119 tourist sites, 11 passenger terminal locations, 1,169 services, 4,917 addresses and 596 estimated kilometre positions per carriageway. Distances can be missing on ambiguous routes. A roundabout's names can come from posted destinations, nearby facilities or the bearing of a single clear departure. Warnings are sparse procedural cues.
+- For a rebuild use the [Geofabrik Turkmenistan extract](https://download.geofabrik.de/asia/turkmenistan.html) as `.runtime/tm100.osm.pbf` with build-only osmium 4. Run `extract_tm_guides.py`, then `pack_tm_guides.py` and `replay_tmsigns.py`. Check the two motorway chains for disconnected or branched ways after a data refresh. Existing toll locations from v99 provide the canopy exclusions. The replay uses real mainline geometry, 11.25 m widths and flat terrain. Packed files are sufficient at runtime. © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) under ODbL 1.0.
+
+### v99 Turkmen roads and dark asphalt markings
+
+- Run `check_tmroads.py` for white-line elevation and order, suppression tags, surface selection, missing lane counts, collision geometry, .ter round trips and sand contact. Run `check_junctions.py` to check all registered countries. `preview_tmroads.py` renders the motorway kit and illustrative road strips at independent scales.
+- `pavementpatch.py` applies the fresh-asphalt hook after Arkadag. `server/tmpavement.py` handles geographic treatments, drift heights and native SAND pixels in both ground generation paths. `server/tjpavement.py` supplies the shared physical profiles. Stronger distress stays off motorways. Verify handling on a live client before tuning amplitudes.
+- To rebuild the offline motorway index, save Overpass responses to QUERY and TOLL_QUERY from `pack_tmroads.py` as `.runtime/tmroads99.json` and `.runtime/tmtoll99.json` respectively. Run that script with Shapely 2 then `replay_tmroads.py` for a flat-terrain clearance replay using the source alignments. The reference snapshot pairs 18 toll nodes into nine plazas. Check counts again when refreshing. Players need only the packed data. © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL 1.0.
+- `make_karakum.py` builds the shared atlas and track material. `server/tmroads.py` checks site ownership, approach geometry and clearances. `server/tmawtart.py` generates open-span toll collisions and service models. The tolls are decorative.
+
+### v98 Rural Turkmenistan and the Karakum
+
+server/karakum.py supplies the common ground displacement, dry-pixel tint, terrain classes and tile placements. Keep earthd.py and blockworker.py aligned. The roadrelief key invalidates the previous terrain. prepare.py trims vegetation scatter in open desert. server/karart.py supplies modular scenery and the inner crater skin. bneWelcome.lua manages engine emitters and lights within 475 m and checks ground height after rebases. The terrain owns crater collision. Do not place a solid cap over it.
+
+Run make_karakum.py for the two textures. For a data refresh, save the four Overpass responses named in pack_karakum.py in .runtime/ as kar98.json, lines98.json, darvaza98.json and high98.json, then run the packer with Shapely 2 and NumPy. The derived server/data/karakum.bin is © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) under ODbL 1.0. The runtime does not require the extracts.
+
+Run check_karakum.py with Lupa for the simulated Lua lifecycle and terrain tests. replay_karakum.py optionally uses high98.json to check a north–south strip of highway on flat ground. preview_karakum.py renders actual mesh geometry without the game particles. In game, check a night approach to Darvaza, the camp tracks and the spacing of isolated services. Placement uses approximate regional masks and building clearances. Dunes are limited to the central core and require active road grading.
+
+### v97 Turkmen heritage
+
+server/tmheritage.py indexes server/data/tmheritage.json and handles tile ownership. server/tmhart.py builds the near, distant and collision geometry with shared Silk Road primitives. The cached placement data derives from © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) under ODbL 1.0. To rebuild, save the four Overpass responses listed in pack_tmheritage.py as .runtime/tm{key}97.json and run that script with NumPy and Shapely 2. Run make_tmheritage.py for the texture atlas, check_tmheritage.py for coverage and preview_tmheritage.py for the contact sheet.
+
+The ramparts use sampled terrain at both ends. Cemetery clusters are illustrative placements inside mapped plots. Individual building heights and ruins are estimates. Keep the Beni Makhan override as long as the map tags it as an active mosque. In game, check terrain around Old Nisa, the Dayahatyn gateway and road clearances near the horse monuments.
+
+### v96 Türkmenbaşy and Awaza
+
+The local TM coastal profile in server/tmcoast.py handles footprint classes and tile-owned outdoor props. server/tmseaart.py shares the city glass, marble and night masks. The extra sign atlas uses stable slots sorted by map ID. Keep the sign art and server/data/tmcoast.json together. The packaged data derives from © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) under ODbL 1.0. Furniture positions are generated candidates. Crane and navigation light positions use mapped points.
+
+To rebuild, save the MAIN and DETAIL Overpass query responses from pack_tmcoast.py as .runtime/tmsea96.json and .runtime/tmcoast96.json respectively. Run pack_tmcoast.py with Shapely 2 and NumPy, then make_tmcoast.py. The runtime uses the small prepared JSON only. Run check_tmcoast.py for normal tests. Add --replay for the optional map sample on level ground. Run preview_tmcoast.py --mapped after replay to use map outlines for the hotels, or omit --mapped to use rectangular fixtures.
+
+Recheck check_turkmenistan.py, check_arkadag.py, check_ashgabat.py, check_windows.py and check_scope.py before packaging. Test the resort approach at night, coastline water masks and terminal clearances in game. Ship and cargo operations are outside this update.
+
+### v95 Arkadag
+
+The reusable DistrictGrid in server/neighborhood.py rotates geographic centers into local meters and groups them by street dividers. Arkadag uses a 48-degree alignment and approximate avenue boundaries. The grouping does not depend on tile origins, generation order or the seed used by individual buildings. The planned development uses server/arkadag.py and server/arkart.py with the existing Ashgabat material, glass roughness map and day/night atlas. The approach roundabouts use the circular clearance option of the shared planner.
+
+The pavement hook upgrades the existing runtime after the v94 width pass. Keep the change local to Arkadag. It adds a pavement-only profile and skips the regional wear details that need a paint plan. Stock markings, road physics and traffic stay with BeamNG.Earth. The shelter replacement preserves the curb pose and removes its stock counterpart only after mesh attachment succeeds.
+
+Run check_arkadag.py, check_ashgabat.py, check_turkmenistan.py, check_windows.py, check_scope.py and preview_arkadag.py. For the optional map test save the Overpass JSON response to QUERY in check_arkadag.py as .runtime/ark95.json and run check_arkadag.py --replay. The sample contains 137 apartment and 120 house footprints on simulated level ground. The civic test treats mapped public buildings as generic outlines. The map extract is excluded from the distribution. Data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL 1.0.
+
+### v94 Ashgabat
+
+The capital profile in server/ashgabat.py uses the TM country and city checks, the common boulevard planner and the Tashkent underpass fitter. server/ashart.py generates three independent landmark meshes and five modular facade families. Upstream road geometry gets the width adjustment before measurements. pavementpatch.uz_widths also upgrades a prepared v93 runtime. Preserve both the spec cache version and the blockworker cache version when changing placement.
+
+The fixture data in server/data/ashgabat.json derives from © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) under ODbL 1.0. Run the Overpass query stored in pack_ashgabat.py and pass the resulting JSON file as its first argument to rebuild the candidate list. The landmark and square centers correspond to ways 257737556, 259552289, 257735550 and 250283294. Underpass positions approximate outer tunnel endpoints. Roundabouts require complete rings. Ground, slope and road checks can remove candidates.
+
+Run make_ashgabat.py to rebuild the atlas, roughness map and night masks. Test with check_ashgabat.py, check_turkmenistan.py, check_windows.py, check_tashkent.py, check_dushanbe.py and check_scope.py. Run preview_ashgabat.py for the model sheet. In-game verification should cover a night drive, a pair of divided avenues and the three landmark approaches.
+
+### v93 Turkmenistan housing
+
+The building planner uses the TM country index and checks footprint vertices before applying the ten approximate style zones in server/turkmenistan.py. Keep TM separate from the UZ street, culture and industry layers. The shared Central Asian facade builder in server/tajikistan.py handles modular bays and glazing. The TM profile supplies wall finishes, carpet panels, parapets, rooftop details, gates and rear buildings. server/mahalla.py fits neighboring fronts to street geometry. server/gardens.py fits annexes to terrain and server/yards.py handles collision.
+
+Run make_tm_homes.py to reproduce the Turkmen facade and carpet atlases. Keep the shared window UVs and night mask alias in make_windows.py. Run check_turkmenistan.py, check_windows.py, check_scope.py and preview_turkmenistan.py against the prepared runtime. Keep regression coverage for Uzbekistan and Tajikistan.
+
+For optional map replay, save the response to QUERY in validate_tm_homes.py under .runtime/tmhomes.json and run that script. It uses public [OpenStreetMap](https://www.openstreetmap.org/copyright) footprints and roads with assumed widths and level terrain. The total includes nonresidential footprints. No map extract is needed by the preview or included in the package.
+
 ### v92 Uzbekistan border crossings
 
 Run make_uz_border.py to rebuild the atlas. The renderer uses Segoe UI Bold and Arial Bold and joins Dari glyphs before baking. Keep the BOARDS order aligned with UZ_ROWS in server/ruborder.py. Run check_uzborder.py and preview_uzborder.py after changes. Recheck TJ, KG and KZ stations whenever paired host logic changes.

@@ -80,6 +80,9 @@ def build():
     if "AS name_uz" not in localized:
         localized=(localized.replace("names.common['tg'] AS name_tg,", "names.common['tg'] AS name_tg, names.common['uz'] AS name_uz, names.common['kaa'] AS name_kaa,")
                    .replace('"name_tg", "name_ru", "src_dataset"', '"name_tg", "name_uz", "name_kaa", "name_ru", "src_dataset"'))
+    if "AS name_tk" not in localized:
+        localized=(localized.replace("names.common['kaa'] AS name_kaa,", "names.common['kaa'] AS name_kaa, names.common['tk'] AS name_tk,")
+                   .replace('"name_kaa", "name_ru", "src_dataset"', '"name_kaa", "name_tk", "name_ru", "src_dataset"'))
     if localized!=source:data.write_text(localized,'utf8')
     # Town entry and exit plates share the base game's pole, shape and exit slash.
     entry=RUN/'server/townentry.py'
@@ -332,6 +335,114 @@ def build():
         patched=patched.replace(farm,farm+'\n            hedges=uzland.field_edges(hedges)')
         compile(patched,str(vegetation),'exec')
         vegetation.write_text(patched,'utf8')
+    original=vegetation.read_text('utf8')
+    if 'karakum.sparse(' not in original:
+        anchor='            uzland.scatter_rates(lon,lat,cls,free,u,pb,pr)'
+        if original.count(anchor)!=1:raise RuntimeError('Unsupported Karakum vegetation hook')
+        patched=original.replace(anchor,anchor+'''
+        if lon1>53 and lon0<63.4 and lat1>38.6 and lat0<41.7 and os.environ.get('BNE_PS_FLATS')=='russia':
+            import karakum
+            karakum.sparse(lon,lat,cls,free,pb,pr)''')
+        compile(patched,str(vegetation),'exec')
+        vegetation.write_text(patched,'utf8')
+    original=vegetation.read_text('utf8')
+    if 'tmland.landscape(' not in original:
+        patched=original
+        def tm_hook(old,new):
+            nonlocal patched
+            if patched.count(old)!=1:raise RuntimeError('Unsupported Turkmen vegetation hook '+old[:48])
+            patched=patched.replace(old,new)
+        tm_hook('uzland=2,aral=1)','uzland=2,aral=1,tmland=1)')
+        anchor='        road_cells = []\n        clump_roads = []'
+        tm_hook(anchor,'''        tm_region=(lon1>52 and lon0<66.9 and lat1>35.1 and lat0<43
+                   and os.environ.get('BNE_PS_FLATS')=='russia')
+        if tm_region:
+            import tmland
+            tm_region=tmland.intersects((lon0,lat0,lon1,lat1))
+        if tm_region:
+            tm_stream=np.zeros(h.shape,bool)
+            tm_heights=self._heights if self.dem is not None else None
+'''+anchor)
+        anchor='                road_cells.append(c2.layers.get("roads"))'
+        tm_hook(anchor,'''                if tm_region:
+                    _mask_near(c2.layers.get("water"),tm_stream,chm,3.)
+'''+anchor)
+        anchor='        if uz_region:\n            import uzland'
+        tm_hook(anchor,'''        if tm_region:
+            tmland.canopy(tree,lcls,code,tm_heights)
+'''+anchor)
+        anchor="                None if getattr(self._tl,'short',False) else uz_heights,uz_water,clump_roads,extra)"
+        tm_hook(anchor,anchor+'''
+        if tm_region:
+            planted,scatter,edge,hedges,bales=tmland.landscape(
+                bounds,lu,chm,blocked|tm_stream,paved,road,orchard,vines,lc,
+                tree,scatter,edge,planted,hedges,rows,bales,
+                None if getattr(self._tl,'short',False) else tm_heights,clump_roads,extra)''')
+        compile(patched,str(vegetation),'exec')
+        vegetation.write_text(patched,'utf8')
+    original=vegetation.read_text('utf8')
+    if 'mdorchards.landscape(' not in original:
+        anchor='        if natural.VEG_ON:              # (the sources, natural.S_*:'
+        if original.count(anchor)!=1 or original.count('uzland=2,aral=1,tmland=1)')!=1:
+            raise RuntimeError('Unsupported northern Moldova vegetation hook')
+        original=original.replace('uzland=2,aral=1,tmland=1)','uzland=2,aral=1,tmland=1,mdnorth=1,mdcentral=1)')
+        patched=original.replace(anchor,'''        if (lon1>26.55 and lon0<29.24 and lat1>47.57 and lat0<48.55
+            and os.environ.get('BNE_PS_FLATS')=='russia' and not getattr(self._tl,'short',False)):
+            import mdorchards
+            planted=mdorchards.landscape(bounds,chm,blocked|road|paved|orchard|vines,lc,planted,
+                (tree,scatter,edge,hedges,rows,bales,*extra),self._heights if self.dem is not None else None)
+'''+anchor)
+        compile(patched,str(vegetation),'exec')
+        vegetation.write_text(patched,'utf8')
+    # Upgrade previously prepared Moldova runtimes as well as fresh installs.
+    original=vegetation.read_text('utf8')
+    if 'mdsteppe.supplement(' not in original:
+        anchor='        if natural.VEG_ON:              # (the sources, natural.S_*:'
+        if original.count(anchor)!=1 or original.count('mdnorth=1')!=1:
+            raise RuntimeError('Unsupported southern Moldova vegetation hook')
+        original=original.replace('mdnorth=1)','mdnorth=1,mdcentral=1)').replace(
+            'mdnorth=1,mdcentral=1)','mdnorth=1,mdcentral=1,mdsouth=1)')
+        patched=original.replace(anchor,'''        if (lon1>27.65 and lon0<30.15 and lat1>45.4 and lat0<46.78
+            and os.environ.get('BNE_PS_FLATS')=='russia' and not getattr(self._tl,'short',False)):
+            import mdsteppe
+            rows,tree,scatter,edge,bales=mdsteppe.supplement(bounds,chm,blocked|road|paved|orchard,
+                vines,rows,tree,scatter,edge,bales,self._heights if self.dem is not None else None)
+'''+anchor)
+        compile(patched,str(vegetation),'exec')
+        vegetation.write_text(patched,'utf8')
+    original=vegetation.read_text('utf8')
+    if 'mdland.landscape(' not in original:
+        start=original.index('        if (lon1>26.55 and lon0<29.24 and lat1>47.57')
+        end=original.index('        if natural.VEG_ON:              # (the sources, natural.S_*:',start)
+        patched=original[:start]+'''        if md_region and not getattr(self._tl,'short',False):
+            import mdorchards,mdsteppe
+            md_heights=self._heights if self.dem is not None else None
+            md_busy=blocked|road|paved|md_water
+            planted=mdorchards.landscape(bounds,chm,md_busy|orchard|vines,lc,planted,
+                (tree,scatter,edge,hedges,rows,bales,*extra),md_heights,list(mdland.fields(bounds,'orchard')))
+            rows,tree,scatter,edge,bales=mdsteppe.supplement(bounds,chm,md_busy|orchard,
+                vines,rows,tree,scatter,edge,bales,md_heights,list(mdland.fields(bounds,'vineyard')))
+            planted,hedges,bales=mdland.landscape(bounds,chm,md_busy,orchard,vines,lc,tree,
+                scatter,edge,hedges,rows,bales,planted,extra,md_heights,clump_roads)
+'''+original[end:]
+        for old,new in [
+            ('mdsouth=1)','mdsouth=1,mdland=1)'),
+            ('        road_cells = []', '''        md_region=(lon1>26.55 and lon0<30.22 and lat1>45.4 and lat0<48.55
+                   and os.environ.get('BNE_PS_FLATS')=='russia')
+        if md_region:
+            import mdland
+            md_water=np.zeros(h.shape,bool)
+        road_cells = []'''),
+            ('                road_cells.append(c2.layers.get("roads"))','''                if md_region:
+                    _mask_near(c2.layers.get("water"),md_water,chm,3.)
+                road_cells.append(c2.layers.get("roads"))'''),
+            ('            tmland.canopy(tree,lcls,code,tm_heights)','''            tmland.canopy(tree,lcls,code,tm_heights)
+        if md_region:
+            mdland.canopy(tree,code)''')]:
+            if patched.count(old)!=1:raise RuntimeError('Unsupported Moldovan vegetation hook '+old[:55])
+            patched=patched.replace(old,new)
+        compile(patched,str(vegetation),'exec')
+        vegetation.write_text(patched,'utf8')
     import paintpatch
     paintpatch.patch(RUN/'server')
     import pavementpatch
@@ -346,6 +457,9 @@ def build():
     junctionpatch.patch(RUN/'server')
     pavementpatch.connect(RUN/'server/roads.py')
     pavementpatch.uz_widths(RUN/'server/roads.py')
+    pavementpatch.arkadag(RUN/'server/roads.py')
+    pavementpatch.turkmenistan(RUN/'server/roads.py')
+    pavementpatch.fresh_paint(RUN/'server')
     stock_sign_hook(RUN/'server/roadsigns.py')
     for src in (ROOT/'server').rglob('*'):
         if src.is_file() and src.suffix in ('.py','.bin','.json'):

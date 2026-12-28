@@ -202,6 +202,7 @@ def attach(bld,jobs,box,kit=art):
         # The tile has already consumed all shape slots. Merge into a compatible part.
         def combine(m,extra):
             mats=list(m[4])
+            if tuple(mats)==tuple(extra[4]):return b._concat([m[:6],extra[:6]])
             idx=mats.index(kit.MAT)
             return b._concat([m[:6],(*extra[:3],np.full_like(extra[3],idx),mats,extra[5])])
         for i,m in enumerate(parts):

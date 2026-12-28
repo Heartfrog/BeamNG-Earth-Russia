@@ -66,7 +66,8 @@ def plan(frame,box,lines,rings,props,park,blocks,barriers,ground,bands=None,sea=
     pins=profile.nearby(frame,box)
     native={s.group:s for s in shelters.SHELTERS.values()}
     bare=[p for k,p,_ in pins if k=='bare']
-    stops=[];ads=[];shops=[];sites=[];occupied=[];pumps=[]
+    stops=[j.c for j in previous if j.kind in ('shelter','stop')];ads=[];shops=[];sites=[];occupied=[];pumps=[]
+    wells=profile.existing_wells(items,box) if hasattr(profile,'existing_wells') else []
     def record(job,depth):
         jobs.append(job)
         occupied.append((job.c,math.hypot(job.width/2,depth)))
@@ -108,7 +109,10 @@ def plan(frame,box,lines,rings,props,park,blocks,barriers,ground,bands=None,sea=
             w,d=14*sx,8.61*sy
             if 4<w<48 and 2<d<23 and abs(sz-1.)<.01 and profile.inside(frame,footprint(p,u,w,d)):
                 record(Job('fascia',p,u,r['pos'][2],w,height=d,seed=seed),d)
-    if not lines or (not pins and not sites and extra is None):return jobs,taken
+    def finish():
+        if hasattr(profile,'finish'):profile.finish(zone,jobs)
+        return jobs,taken
+    if not lines or (not pins and not sites and extra is None):return finish()
     obstacles=list(blocks)
     for r in walks or ():
         if len(r.get('pts',()))>=2:obstacles.append(dict(n=r['pts'],w=r['w']))
@@ -120,6 +124,7 @@ def plan(frame,box,lines,rings,props,park,blocks,barriers,ground,bands=None,sea=
         w,d,h=art.SIZE[kind]
         radius=math.hypot(w/2,d)
         if any(np.linalg.norm(p-q)<radius+r+.45 for q,r in occupied):return False
+        if wells and near(p,wells,16 if kind=='fountain' else radius+1.3):return False
         if near(p,pumps,radius+4.5) or (len(cars) and np.min(np.linalg.norm(cars-p,axis=1))<radius+2.85):return False
         count=math.ceil(w/max(.7,d))
         r=math.hypot(w/(2*count),d)+.16
@@ -133,7 +138,9 @@ def plan(frame,box,lines,rings,props,park,blocks,barriers,ground,bands=None,sea=
         record(Job(kind,p,u,float(z.max())-.03,w,height=index,seed=k),d)
         return True
     # The earlier highland layer and the southern bazaar layer have first claim.
-    mountain=[j.c for j in previous if j.kind in ('cafe','fuel')]
+    mountain=[j.c for j in previous if j.kind in ('cafe','fuel','station','rest')]
+    if hasattr(profile,'retail_spacing'):
+        shops.extend(j.c for j in previous if j.kind in profile.retail_spacing)
     pylons=[]
     def pylon(p,k,hit):
         if near(p,pylons,45):return
@@ -173,7 +180,20 @@ def plan(frame,box,lines,rings,props,park,blocks,barriers,ground,bands=None,sea=
                 if place(style,edge-v*off,u,k,profile.mural(zone,k)):
                     stops.append(p);break
             continue
+        if kind=='fuel' and getattr(profile,'fuel_pylon',False):
+            # A mapped forecourt often has its own roof and one or more service lanes.
+            if not gas or near(p,mountain,profile.forecourt_gap) or near(p,pumps,56) or near(p,[q for q,_ in sites],60):continue
+            if dist>=sp.width/2+5.3 and abs((p-base)@u)<=5 and place('fuel',p,u,k):
+                sites.append((p,k))
+            approach=ex._nearest(p,[r for r in lines if r[1].cls in ('trunk','primary','secondary','tertiary','residential','unclassified')
+                                    and not r[1].link and not getattr(r[1],'bridge',False) and not getattr(r[1],'tunnel',False)])
+            if approach and approach[2].width/2<approach[0]<58 and abs((p-approach[6])@approach[7])<6:
+                pylon(p,k,approach)
+            continue
         if dist<sp.width/2+1 or abs((p-base)@u)>5:continue
+        if kind=='bins':
+            court(p,u,k,kind)
+            continue
         if kind=='fountain':
             if dist<=36 and not near(p,[j.c for j in jobs if j.kind==kind],16):place(kind,p,u,k)
             continue
@@ -198,7 +218,7 @@ def plan(frame,box,lines,rings,props,park,blocks,barriers,ground,bands=None,sea=
             if profile.market(place,kind,k,p,edge,u,v,zone):
                 shops.append(p)
                 continue
-        elif place(kind,p,u,k):
+        elif kind not in getattr(profile,'board_only',()) and place(kind,p,u,k):
             shops.append(p);continue
         # Try a short shift towards the street for a mobile vendor. Keep the same
         # frontage and recheck every candidate against paths, roads and obstacles.
@@ -219,10 +239,12 @@ def plan(frame,box,lines,rings,props,park,blocks,barriers,ground,bands=None,sea=
             return (free(p,r) and not euguardrails._near_barrier(p,rails,r+.25)
                     and not near(p,pumps,r+4.5) and not near(p,cars,r+2.8)
                     and not any(np.linalg.norm(p-c)<r+radius for c,radius in occupied))
-        if hasattr(profile,'streetscape'):
+        if hasattr(profile,'avenue'):
+            profile.avenue(place,zone,lines,box,jobs,ads)
+        elif hasattr(profile,'streetscape'):
             profile.streetscape(frame,box,zone,lines,ground,sea,channel_clear,jobs,props,walks)
         else:profile.channels(frame,box,zone,lines,ground,sea,channel_clear,jobs)
-    return jobs,taken
+    return finish()
 
 def apply(bld,frame,box,lines,items,rings,props,*args,base_boxes=0,profile=None):
     limits=list(rings)

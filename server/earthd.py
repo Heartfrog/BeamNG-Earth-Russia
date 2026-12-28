@@ -4565,6 +4565,9 @@ class Server:
             z = blockworker._level_yards_of(self, z, la, lo)
         if self.sea is not None:
             z = self.sea.carve(la, lo, z)
+        if os.environ.get('BNE_PS_FLATS')=='russia':
+            import karakum
+            z=karakum.relief(la,lo,z,grader)
         return z
 
     def grader_for(self, anchor):
@@ -5362,6 +5365,10 @@ class Server:
                 idx=tjland.paint(idx,keep,anchor.frame)
                 import uzland
                 idx=uzland.paint(idx,keep,anchor.frame)
+                import tmland
+                idx=tmland.paint(idx,keep,anchor.frame)
+                import mdland
+                idx=mdland.paint(idx,keep)
             if (naturalmod.GROUND or naturalmod.CLIFFS) and hasattr(self.surface, "natural_land"):
                 land = self.surface.natural_land(keep["lat"], keep["lon"])     # (mapped rock, sand ...: natural.py)
                 if land:
@@ -5372,10 +5379,14 @@ class Server:
                 idx = surfacemod.paint_grass(idx, keep["lat"], keep["lon"], lots)  # (PR #505's mapped lawns)
                 idx = surfacemod.paint_golf(idx, keep["lat"], keep["lon"], lots)   # (golf over it: courses win)
             if road_feats:              # (provisional: the widths' guesses, not measured between the buildings)
+                before = idx
                 idx = surfacemod.paint_roads(idx, keep["lat"], keep["lon"], road_feats, heightmap.SQUARE,
                                              self.surface.urban, None if provisional else self.road_widths,
                                              blockworker._open_tunnels(g, keep), quick=provisional,
                                              v3=(anchor.frame, self.surface))
+                if os.environ.get('BNE_PS_FLATS')=='russia':
+                    import tmpavement
+                    idx=tmpavement.traction(idx,before,keep)
             idx = surfacemod.paint_lots(idx, keep["lat"], keep["lon"], lots,
                                         blockworker._us_square_looks(anchor.frame)) if lots else idx
             if hasattr(self.surface, "paint_ground_pads"):
@@ -6601,6 +6612,11 @@ class Server:
         stamps = [("imagery", time.perf_counter())]
 
         def prepare(rgb):
+            if os.environ.get('BNE_PS_FLATS')=='russia':
+                import tmland
+                rgb=tmland.tint(rgb,anchor.frame,x0,y0,size)
+                import mdland
+                rgb=mdland.tint(rgb,anchor.frame,x0,y0,size)
             if self.buildings and self.mapdata is not None and not quick:   # no roofs beside the 3D buildings
                 try:
                     mask = buildingsmod.photo_mask(anchor.frame, x0, y0, size, BASE_RENDER_PX, self.mapdata)

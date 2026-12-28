@@ -84,7 +84,9 @@ def apply(grid,x,y,step,network,tile):
         if (sp.link or sp.cls in ('motorway','taxiway','runway','raceway') or sp.kind not in ('dirt','gravel','paved')
             or not 2.75<=sp.width<=12.5 or (sp.kmh or 0)>90):continue
         key=tile.material(fid,sp,line)
-        if key not in ('poor','poor2','repaired','gravel','earth'):continue
+        sand=tile.cc=='TM' and key=='sand'
+        edge=tile.cc=='TM' and key=='weathered' and not sp.urban
+        if key not in ('poor','poor2','repaired','gravel','earth') and not sand and not edge:continue
         if sp.urban and key=='repaired':continue
         arc=ft._arclen(line)
         if arc[-1]<16:continue
@@ -116,7 +118,14 @@ def apply(grid,x,y,step,network,tile):
         good=~cuts.inside(xy)
         if not good.any():continue
         phase=ft._h01(fid,'tj-road')*2*np.pi
-        dz=profile(s[ix][good],v[ix][good],half,arc[-1],step,key,phase,joins[fid])
+        dz=profile(s[ix][good],v[ix][good],half,arc[-1],step,'earth' if sand else key,phase,joins[fid])
+        if edge and sp.cls in ('primary','trunk'):
+            # Allow shoulder settlement but keep the through lanes smooth.
+            dist=half-np.abs(v[ix][good])
+            dz=np.minimum(0.,dz)*np.clip((1.22-dist)/.49,0.,1.)*.7
+        if sand:
+            import tmpavement
+            dz=np.clip(dz+tmpavement.drift_height(tile.frame,xy[good],s[ix][good],v[ix][good],half,arc[-1]),-.059,.083)
         dz=rr._remaining_damage(tile.frame,sp,xy[good],dz)
         for op,layer in [(np.maximum,0),(np.minimum,1)]:
             op.at(grid[layer],(j[good],i[good]),dz)

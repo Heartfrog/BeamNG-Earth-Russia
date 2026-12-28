@@ -47,8 +47,17 @@ SITES.extend(row[:4] for row in json.loads((Path(__file__).parent/'data/tj_cross
 UZ_START=len(SITES)
 UZ_ROWS=('KZ','KG','TJ','AF','TM')
 SITES.extend(row[:4] for row in json.loads((Path(__file__).parent/'data/uz_crossings.json').read_bytes()))
+TM_START=len(SITES)
+TM_ROWS=('KZ','UZ','AF','IR')
+SITES.extend(row[:4] for row in json.loads((Path(__file__).parent/'data/tm_crossings.json').read_bytes()))
+MD_START=len(SITES)
+# Seven Romanian station pairs share a language. Their second line identifies the two towns.
+MD_DATA=json.loads((Path(__file__).parent/'data/md_crossings.json').read_bytes())
+MD_ROWS=tuple(s[3] for s in MD_DATA if s[2]=='RO')+('UA',)
+SITES.extend(row[:4] for row in MD_DATA)
 PAIRED_HOSTS={'KZ':SITES[KZ_START:KG_START],'KG':SITES[KG_START:TJ_START],
-              'TJ':SITES[TJ_START:UZ_START],'UZ':SITES[UZ_START:]}
+              'TJ':SITES[TJ_START:UZ_START],'UZ':SITES[UZ_START:TM_START],'TM':SITES[TM_START:MD_START],
+              'MD':SITES[MD_START:],'UA':[s for s in SITES[UA_START:GE_START] if s[2]=='MD']}
 LL=np.array([r[:2] for r in SITES])
 COL=['ffffff','203348','e7e8e1','386487','142938','7095a3','e3ac30','b72329','244778','5ee999','566574','989f9d','f7faf8','287048','f2a800','0033a0','d90012','009bc9','ed2939','00a361']
 class Kit(streetkit.Kit):
@@ -80,10 +89,14 @@ def draw(m,code,w,base,roof,paired,collision=False,lite=False):
     kg=code.startswith('KG-')
     tj=code.startswith('TJ-')
     uz=code.startswith('UZ-')
-    central=kz or kg or tj or uz
-    trim=13 if tj else 7 if kg else 17 if az or kz or uz else 16 if am else 7 if ge else 8
+    tm=code.startswith('TM-')
+    md=code.startswith('MD-')
+    central=kz or kg or tj or uz or tm or md
+    trim=15 if md else 13 if tj or tm else 7 if kg else 17 if az or kz or uz else 16 if am else 7 if ge else 8
     closed=code in ('AM-TR','AM-AZ','AZ-AM')
-    if uz:k=2+2*UZ_ROWS.index(code[3:])
+    if md:k=2+2*MD_ROWS.index(code.partition(':')[2] if code.startswith('MD-RO:') else 'UA')
+    elif tm:k=2+2*TM_ROWS.index(code[3:])
+    elif uz:k=2+2*UZ_ROWS.index(code[3:])
     elif tj:k=2+2*TJ_ROWS.index(code[3:])
     elif kg:k=2+2*KG_ROWS.index(code[3:])
     elif kz:k=2+2*KZ_ROWS.index(code[3:])
@@ -106,6 +119,17 @@ def draw(m,code,w,base,roof,paired,collision=False,lite=False):
             # Matching roof fascia and gold edging, clear of the signs on both faces.
             block(left-.05,right+.05,-4.32,4.32,roof+.32,roof+1.04,trim)
             block(left-.09,right+.09,-4.34,4.34,roof+.97,roof+1.045,14)
+        if md:
+            # Blue canopy, slim yellow and red fascias and white raised cap.
+            block(left-.06,right+.06,-4.33,4.33,roof+.32,roof+.43,16)
+            block(left-.06,right+.06,-4.33,4.33,roof+.43,roof+.51,14)
+            block(left+.18,right-.18,-4.01,4.01,roof+1.19,roof+1.35,0)
+        if tm:
+            # A stepped white canopy with a green cap and red/gold edge bands.
+            block(left-.06,right+.06,-4.33,4.33,roof+.34,roof+.42,14)
+            block(left-.06,right+.06,-4.33,4.33,roof+.42,roof+.55,7)
+            block(left+.18,right-.18,-4.04,4.04,roof+1.19,roof+1.41,0)
+            block(left+.48,right-.48,-3.76,3.76,roof+1.41,roof+1.54,13)
         if uz:
             # Green and white bands with red pinstripes under the blue roof trim.
             for lo,hi,color in ((.32,.52,19),(.52,.55,18),(.55,.76,0),(.76,.79,18)):
@@ -154,10 +178,14 @@ def draw(m,code,w,base,roof,paired,collision=False,lite=False):
         b(-side*1.1-.09,-side*1.1+.09,-.82,.82,1.08,1.14,10)
         if central:
             for face in (-1,1):
-                m.panel(x-face*.96,x+face*.96,face*1.99,.55+base,1.035+base,12)
-                if kg or tj or uz:
+                m.panel(x-face*.96,x+face*.96,face*1.99,.55+base,1.035+base,18 if md else 12)
+                if md:
+                    # Customs text high enough to clear the striped boom.
+                    b(-1.04,1.04,face*3.36-.08,face*3.36+.08,4.9,5.57,1)
+                    m.panel(x-face*.99,x+face*.99,face*3.46,4.94+base,5.53+base,19 if code=='MD-UA' else k+1)
+                elif kg or tj or uz or tm:
                     # Face the road ahead of the support, above the raised boom.
-                    lift=.41 if tj or uz else 0.
+                    lift=.41 if tj or uz or tm else 0.
                     b(-1.04,1.04,face*3.36-.08,face*3.36+.08,4.47+lift,5.09+lift,1)
                     m.panel(x-face*.99,x+face*.99,face*3.46,4.51+base+lift,5.05+base+lift,k+1)
                 else:
@@ -167,7 +195,7 @@ def draw(m,code,w,base,roof,paired,collision=False,lite=False):
         for yy in (-3.05,3.05):
             # Diagonal struts from the post to the transverse beams.
             m.tube((x,yy,roof-1.55),(x-side*1.72,yy,roof+.06),.113,10)
-            for j,col in enumerate((19,0,17) if uz else (13,0,7) if tj else (trim,14,trim) if kz or kg else (19,18,17) if az else (14,15,16) if am else (0,7,0) if ge else (6,6,3) if ua else (13,7,7) if by else (7,8,0)):
+            for j,col in enumerate((15,14,16) if md else (13,14,7) if tm else (19,0,17) if uz else (13,0,7) if tj else (trim,14,trim) if kz or kg else (19,18,17) if az else (14,15,16) if am else (0,7,0) if ge else (6,6,3) if ua else (13,7,7) if by else (7,8,0)):
                 b(-.255,.255,yy-.255,yy+.255,3.55+j*.26,3.808+j*.26,col)
         # Raised boom, signal and striped protective bollards remain on the island.
         xx=-side*.74
@@ -182,7 +210,17 @@ def draw(m,code,w,base,roof,paired,collision=False,lite=False):
         for z,col in (((2.16,1),(2.57,16)) if closed else ((2.16,9),(2.57,1))):
             b(-.145,.145,side*4.64-.017,side*4.64+.017,z,z+.265,col)
 
-def choose(pav,point,buildings,allowed=None):
+def roof_clear(first,c,v,w):
+    """Separate asymmetric one-way roofs even where the customs lanes converge."""
+    p,d,width,_,_=first
+    def rect(p,v,w):
+        u=np.array([v[1],-v[0]])
+        return p+1.38*u, (u,v), np.array([w/2+1.68,4.57])
+    a,A,r=rect(p,d,width)
+    b,B,s=rect(c,v,w)
+    return any(abs((a-b)@axis)>abs(np.asarray(A)@axis)@r+abs(np.asarray(B)@axis)@s for axis in (*A,*B))
+
+def choose(pav,point,buildings,allowed=None,split_clear=False):
     """Best through road and, where divided, one adjacent opposing carriageway."""
     ranks={'motorway':0,'trunk':0,'primary':1,'secondary':2,'tertiary':3,'unclassified':4}
     candidates=[]
@@ -213,6 +251,7 @@ def choose(pav,point,buildings,allowed=None):
             p,d,width,_,_=out[0]
             if not oneway or v@d>-.84 or abs((p-c)@v)>90 or abs((p-c)@u)>95:continue
             if abs((p-c)@u)<(w+width)*.5-.5:continue
+            if split_clear and not roof_clear(out[0],c,v,w):continue
         # Sweep both islands and the full roof against existing footprints.
         if any(not ex._clear(c+v*t,3.1,buildings) for t in (-2,2)):continue
         def free(side):
@@ -233,13 +272,13 @@ def plan(md,frame,box,ground,sign_inputs,scenery):
     if not md or not sign_inputs:return []
     x,y,X,Y=box
     la,lo,_=frame.enu_to_geodetic((x+X)/2,(y+Y)/2,0.)
-    if not 36.5<la<72 or not 17<lo<136:return []
+    if not 35.1<la<72 or not 17<lo<136:return []
     ids=np.flatnonzero((abs(LL[:,0]-la)<.009)&(abs(LL[:,1]-lo)<.025))
     if not len(ids):return []
     result=[]
     for idx in ids:
         lat,lon,code,name=SITES[idx]
-        host='UZ' if idx>=UZ_START else 'TJ' if idx>=TJ_START else 'KG' if idx>=KG_START else 'KZ' if idx>=KZ_START else 'AZ' if idx>=AZ_START else 'AM' if idx>=AM_START else 'GE' if idx>=GE_START else 'UA' if idx>=UA_START else 'BY' if idx>=RU_COUNT else 'RU'
+        host='MD' if idx>=MD_START else 'TM' if idx>=TM_START else 'UZ' if idx>=UZ_START else 'TJ' if idx>=TJ_START else 'KG' if idx>=KG_START else 'KZ' if idx>=KZ_START else 'AZ' if idx>=AZ_START else 'AM' if idx>=AM_START else 'GE' if idx>=GE_START else 'UA' if idx>=UA_START else 'BY' if idx>=RU_COUNT else 'RU'
         point=np.array(frame.geodetic_to_enu(lat,lon,0.)[:2])
         if np.any(point<np.array([x,y])-160) or np.any(point>np.array([X,Y])+160):continue
         # Do not let two adjacent customs yards slide towards one another in search of
@@ -278,6 +317,12 @@ def plan(md,frame,box,ground,sign_inputs,scenery):
             if peer is not None and (c-point)@peer[0]>peer[1]*.5-20.:return False
             radius=w/2+6
             extent=(*(c-radius),*(c+radius))
+            if host=='MD':
+                import mdroads
+                return mdroads.interior(frame,extent)
+            if host=='TM':
+                import tmguides
+                return tmguides.interior(frame,extent)
             if host=='UZ':
                 import uzguides
                 return uzguides.interior(frame,extent)
@@ -302,7 +347,7 @@ def plan(md,frame,box,ground,sign_inputs,scenery):
                 import amguides
                 return amguides.interior(frame,extent)
             return streetkit.inside(frame,extent)
-        for c,v,w,paired,_ in choose(pav,point,signroads.Outlines(polys),allowed):
+        for c,v,w,paired,_ in choose(pav,point,signroads.Outlines(polys),allowed,split_clear=host=='MD'):
             if not roads.box_owns(box,*c):continue
             u=np.array([v[1],-v[0]])
             extent=w/2+3.1
@@ -319,7 +364,9 @@ def plan(md,frame,box,ground,sign_inputs,scenery):
             z=np.asarray(frame.geodetic_to_enu(lats,lons,np.asarray(ground(lats,lons),float))[2])
             if not np.isfinite(z).all() or np.ptp(z)>1.15:continue
             base=float(z[21:].max());roof=max(base+6.65,float(z.max())+6.8)
-            result.append((c-np.array([x,y]),u,code if host=='RU' else host+'-'+code,w,base,roof,paired))
+            style=code if host=='RU' else host+'-'+code
+            if style=='MD-RO':style+=':'+name
+            result.append((c-np.array([x,y]),u,style,w,base,roof,paired))
             LOG.info('Crossing %s %s %.5f %.5f width %.1f',name,code,lat,lon,w)
     return result
 
@@ -335,6 +382,12 @@ def mesh(jobs,Mesh,mats,collision=False,lite=False):
         kit.wall(c,u)
         draw(kit,*args,collision=collision,lite=lite)
     result=kit.mesh(Mesh,mats,collision)
+    if not collision and result and jobs[0][2].startswith('MD-'):
+        import belarus
+        return belarus.local_mesh(result,{MAT:'bne_md_border'})
+    if not collision and result and jobs[0][2].startswith('TM-'):
+        import belarus
+        return belarus.local_mesh(result,{MAT:'bne_tm_border'})
     if not collision and result and jobs[0][2].startswith('UZ-'):
         import belarus
         return belarus.local_mesh(result,{MAT:'bne_uz_border'})

@@ -124,14 +124,20 @@ def plan(frame,box,roads,walks,props,park,drives,obstacles,rings,walls,rails,ban
         if not kzhighways.dry(frame,[j.c],sea):continue
         jobs.append(j._replace(kind=j.kind[3:]))
     def fixed(kind,c,w,k,axis=None):
-        if not furniture._owns(box,*c) or not free(c,w*.71):return
-        if euguardrails._near_barrier(c,guards,w*.77):return
-        pts=c+np.array([[0,0],[-1,-1],[-1,1],[1,-1],[1,1]])*(w*.5)
+        circular=kind=='circle' and getattr(profile,'circular_clearance',False)
+        if not furniture._owns(box,*c) or not free(c,w*.5+1.5 if circular else w*.71):return
+        if euguardrails._near_barrier(c,guards,w*.5+1.8 if circular else w*.77):return
+        if circular:
+            angles=np.arange(12)*math.pi/6
+            pts=np.vstack((c,c+np.column_stack((np.cos(angles),np.sin(angles)))*(w*.5)))
+        else:pts=c+np.array([[0,0],[-1,-1],[-1,1],[1,-1],[1,1]])*(w*.5)
         if kind!='fountain' and not kzhighways.dry(frame,pts,sea):return
         z=np.asarray(ground(pts))
-        if np.isfinite(z).all() and np.ptp(z)<(.75 if kind=='fountain' else .21):
+        if np.isfinite(z).all() and np.ptp(z)<(.75 if kind=='fountain' else .42 if circular else .21):
             jobs.append(Job(kind,c,np.array([1.,0.]) if axis is None else axis,float(z.max()),w,seed=k))
     if profile:
+        for k,(y,x,w) in enumerate(getattr(profile,'CIRCLES',())):
+            fixed('circle',np.array(frame.geodetic_to_enu(y,x,0.)[:2]),w,k)
         for k,(y,x,w) in enumerate(profile.WATER):
             fixed('fountain',np.array(frame.geodetic_to_enu(y,x,0.)[:2]),w,k)
         # Reserve the whole feature even when its owning tile is over a seam.
